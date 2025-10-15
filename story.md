@@ -890,3 +890,170 @@ The game still doesn't have a final name. But it has:
 
 *To be continued...*
 
+## Chapter 12: Refinement and Evolution (October 15, 2025 - Late Session)
+
+### The Grid Transformation
+
+After the MVP session, Stephen continued testing and discovered an issue: "when the board is 10x10 I am not seeing all the fragments - perhaps the 'scattering' logic is hardcode to be the size of the old board?"
+
+**The problem:** Fragment positions were still using the 21-column addresses from the original 9×21 grid. Positions like 15, 18, 14 don't exist on a 10×10 board (max position is 9).
+
+**The systematic fix:**
+1. **Fragment positions** - Updated from old positions (8, 15, 4, 12, 18, 6, 11, 14) to new valid positions (3, 7, 2, 5, 8, 4, 6, 1)
+2. **Player starting positions** - Changed from positions like 16, 7, 5, 2 to positions like 7, 5, 3, 1
+3. **Wormhole positions** - Updated from (3, 7, 10) to (3, 7, 9)
+4. **AI finish line check** - Changed from `position === 20` to `position === 9`
+5. **Time Storm card** - Updated Time Machine placement from position 20 to position 9
+6. **HTML column headers** - Removed columns A-K, keeping only 0-9
+7. **CSS grid template** - Changed from `repeat(21, 50px)` to `repeat(10, 50px)`
+
+### The Wormhole Evolution
+
+Earlier in the session, we had implemented three key wormhole changes:
+
+**1. Mandatory Traversal**
+- Stephen: "I think I want to try out making wormholes mandatory (as you approach them, not if you only land on them) - so remove the choice"
+- Landing on a wormhole now **forces** traversal
+- No more choice between forward movement and wormhole use
+- Creates interesting strategic tension
+
+**2. Resource Scarcity**
+- Stephen: "I also want the players to only start with 1 wormhole"
+- Changed from 10 starting wormholes to just 1
+- Makes wormhole creation precious
+- AI strategy adjusted: only 10% chance to create (was 15%), only if `wormholes > 0` (was `> 5`)
+
+**3. Game End Condition**
+- Stephen: "also, make sure the game 'ends' now - when all fragments have been banked"
+- Fixed bug: banking multiple fragments only incremented counter once
+- Added loop to call `markFragmentCollected()` for each fragment banked
+- Game properly ends when all 8 fragments are collected
+- Shows final scores with proper ranking
+
+### The Board Size Rationale
+
+Stephen: "lets also see how the game flows when its a 10x10 grid instead"
+
+**Why 10×10?**
+- More compact, faster gameplay
+- Easier to visualize full board state
+- Loops complete more frequently (every 10 spaces vs 21)
+- Better fit for time-based racing mechanic
+- More tactical decisions per game session
+
+**The transformation:**
+- From: 9 timelines (A-I) × 21 positions (0-K)
+- To: 10 timelines (A-J) × 10 positions (0-9)
+- Loop calculation: position > 9 triggers completion
+- Finish line moved from position K (20) to position 9
+
+### The Documentation Update
+
+Stephen: "I need to go to bed, but I want to work next on 'player cards' and their mod's positive/negative attributes etc... - can you also make sure you update all the relevent markdown files (including story.md at the end) and then commit all of our work?"
+
+**CLAUDE.md updated:**
+- Board size: 10×10 grid specification
+- Turn flow: Complete arrow-based movement system
+- Resources: Full breakdown (Time Credits, Wormholes, Fixed Points, Fragments)
+- Wormhole mechanics: Mandatory traversal explained
+- Win condition: Fragment-based completion
+- Status: "Next: Player character cards with modifiers"
+
+**story.md (this chapter):**
+- Captured the late-session refinements
+- Grid transformation reasoning
+- Wormhole evolution (3 major changes)
+- The pattern of continuous improvement
+
+### The Next Phase: Character Cards
+
+From the very first design sessions, asymmetric player characters were a **high priority**:
+> "I really really like the idea of 'picking a character that suits you' at the start of the game, vs just 5 different colored tokens of equal properties"
+
+**The character card system (from CLAUDE.md):**
+- 10-20+ unique character cards
+- Each has 1 Strength (rated 6-10), 1 Weakness (rated 1-4), 1 Neutral Modifier
+- Balance rule: Strength + Weakness = 10-12 (±1 flexibility)
+- Must feel meaningfully different in playstyle
+
+**Stephen's wisdom:**
+> "lets not start making char cards... not until we know what is 'strong or weak' in the game"
+
+But now? **We have a working game.** We know what's valuable:
+- Movement speed
+- Wormhole resources
+- Time credits
+- Fixed point generation
+- Fragment collection bonuses
+- Time Machine advantages
+
+Character cards are no longer theoretical. They can be **tested**.
+
+### The Pattern of Progress
+
+**Session 1 (Early Oct 15):**
+- Fixed Time Machine persistence bug
+- Added visual markers
+- Created comprehensive documentation
+
+**Session 2 (Late Oct 15):**
+- Made wormholes mandatory
+- Reduced starting resources (scarcity)
+- Implemented proper game ending
+- Transformed grid from 9×21 to 10×10
+- Updated all documentation
+
+**Every session:** Problem → Investigation → Solution → Testing → Documentation
+
+**The rhythm:** Small focused changes, immediate testing, careful documentation.
+
+**The collaboration:** Clear requests, systematic fixes, no wasted effort.
+
+### What Changed in This Session
+
+**Gameplay:**
+- Tighter, faster board (10×10)
+- More strategic wormhole usage (scarcity + mandatory)
+- Proper game completion (fragment collection)
+
+**Technical:**
+- All position constants updated (9 instead of 20/21)
+- Fragment spawning fixed for smaller grid
+- AI behavior adjusted for new dynamics
+- HTML/CSS updated for visual accuracy
+
+**Documentation:**
+- CLAUDE.md reflects current mechanics
+- story.md captures the evolution
+- Ready for git commit with complete session history
+
+### The Commitment Ahead
+
+With the core mechanics working and documented, the next milestone is clear:
+
+**Player Character Cards** - Asymmetric abilities that create distinct playstyles
+
+This was always part of the vision. From the very first keyword discovery (ACCESSIBILITY), we knew:
+> "different engagement styles all feel valid"
+
+Character cards are how we deliver that promise.
+
+### The Quotable Moments
+
+- "when the board is 10x10 I am not seeing all the fragments"
+- "I think I want to try out making wormholes mandatory"
+- "I also want the players to only start with 1 wormhole"
+- "make sure the game 'ends' now - when all fragments have been banked"
+- "lets also see how the game flows when its a 10x10 grid instead"
+- "I need to go to bed, but I want to work next on 'player cards'"
+
+### Ready for Commit
+
+All changes documented. All mechanics tested. All files updated.
+
+Time to commit this evolution and prepare for the next phase.
+
+**Status:** Core mechanics refined, grid optimized, documentation complete, character cards next.
+
+*The game continues to reveal itself...*
+

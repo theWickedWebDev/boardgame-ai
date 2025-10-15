@@ -6,8 +6,8 @@
 // Import classes (will need to be loaded via script tags in HTML)
 // Assuming Player, Board, Game, Card, Deck are available globally
 
-const TIMELINES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
-const COLUMNS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'];
+const TIMELINES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+const COLUMNS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 // Global game instance
 let game = null;
@@ -86,8 +86,8 @@ function createCardDeck() {
       // 2. No one has collected it yet (no player has hasTimeMachine)
       const anyoneHasTimeMachine = game.players.some(p => p.hasTimeMachine);
       if (!game.board.timeMachine && !anyoneHasTimeMachine) {
-        game.board.placeTimeMachine(moveResult.finishLineTimeline, 20);
-        game.addLog(`Time Machine placed at ${moveResult.finishLineTimeline}-K!`, true);
+        game.board.placeTimeMachine(moveResult.finishLineTimeline, 9);
+        game.addLog(`Time Machine placed at ${moveResult.finishLineTimeline}-9!`, true);
       }
     }
 
@@ -119,8 +119,8 @@ function createCardDeck() {
         // 2. No one has collected it yet (no player has hasTimeMachine)
         const anyoneHasTimeMachine = game.players.some(p => p.hasTimeMachine);
         if (!game.board.timeMachine && !anyoneHasTimeMachine) {
-          game.board.placeTimeMachine(moveResult.finishLineTimeline, 20);
-          game.addLog(`Time Machine placed at ${moveResult.finishLineTimeline}-K!`, true);
+          game.board.placeTimeMachine(moveResult.finishLineTimeline, 9);
+          game.addLog(`Time Machine placed at ${moveResult.finishLineTimeline}-9!`, true);
         }
       }
     });
@@ -245,39 +245,64 @@ function initializeGame(playerNames = ['Alice', 'Bob', 'Carol', 'Diana']) {
   const board = new Board();
   game.setBoard(board);
 
-  // Create players with specific starting positions
-  // Player 1 (Alice) starts at C-G (position 16) - HUMAN - Time Machine will be at C-K (position 20)
+  // Create players with specific starting positions (10x10 grid: positions 0-9)
+  // Player 1 (Alice) starts at C-7 - AI (set to false for manual control)
   const player1 = new Player(1, playerNames[0], 'C');
-  player1.position = 16; // Position 16 = G (a few spots before K)
-  player1.isAI = false;
+  player1.position = 7; // Position 7 (a few spots before 9)
+  player1.isAI = true; // CHANGE THIS TO false FOR MANUAL CONTROL
+  // DEBUG: Give player 1 the Time Machine and 3 fixed points
+  player1.hasTimeMachine = true;
+  player1.modifyFixedPoints(3);
+  if (typeof logDebug !== 'undefined') {
+    logDebug(`[INIT] ${player1.name} starts with Time Machine and ${player1.fixedPoints} FP`);
+  }
   game.addPlayer(player1);
 
-  // Player 2 (Bob) starts at F-7 - AI
+  // Player 2 (Bob) starts at F-5 - AI
   const player2 = new Player(2, playerNames[1], 'F');
-  player2.position = 7;
+  player2.position = 5;
   player2.isAI = true;
   game.addPlayer(player2);
 
-  // Player 3 (Carol) starts at A-5 - AI
+  // Player 3 (Carol) starts at A-3 - AI
   const player3 = new Player(3, playerNames[2], 'A');
-  player3.position = 5;
+  player3.position = 3;
   player3.isAI = true;
   game.addPlayer(player3);
 
-  // Player 4 (Diana) starts at E-2 - AI
+  // Player 4 (Diana) starts at E-1 - AI
   const player4 = new Player(4, playerNames[3], 'E');
-  player4.position = 2;
+  player4.position = 1;
   player4.isAI = true;
   game.addPlayer(player4);
 
-  // Place some wormholes on the board
+  // Place some wormholes on the board (10x10 grid: positions 0-9)
   board.placeWormhole('C', 3, 1); // In column 3
-  board.placeWormhole('E', 7, 2); // In column 7 (different timeline from Player 2)
-  board.placeWormhole('B', 10, 3); // At column 10 (position A in hex)
+  board.placeWormhole('E', 7, 2); // In column 7
+  board.placeWormhole('B', 9, 3); // At column 9 (near finish line)
 
-  // Place Time Machine at C-K (position 20) for easy testing
-  board.placeTimeMachine('C', 20); // Position 20 = K
-  game.addLog('Time Machine placed at C-K for testing!', true);
+  // DEBUG: Don't place Time Machine on board - player 1 already has it
+  // board.placeTimeMachine('C', 20); // Position 20 = K
+  game.addLog('Alice starts with Time Machine and 3 fixed points (debug mode)!', true);
+
+  // Place Time Fragments on board (2 per player = 8 total)
+  // Spread them across different timelines and positions (10x10 grid: positions 0-9)
+  const fragmentPositions = [
+    { timeline: 'A', position: 3 },
+    { timeline: 'B', position: 7 },
+    { timeline: 'D', position: 2 },
+    { timeline: 'E', position: 5 },
+    { timeline: 'F', position: 8 },
+    { timeline: 'G', position: 4 },
+    { timeline: 'H', position: 6 },
+    { timeline: 'J', position: 1 }
+  ];
+  fragmentPositions.forEach((frag, index) => {
+    board.placeTimeFragment(frag.timeline, frag.position, index + 1);
+  });
+  if (typeof logDebug !== 'undefined') {
+    logDebug(`[INIT] Placed ${fragmentPositions.length} time fragments on board`);
+  }
 
   // Create deck with cards
   const cards = createCardDeck();
@@ -325,8 +350,13 @@ function rollDice(forcedRoll = null) {
 
   // Check if player is starting on a wormhole marker (exact timeline+position) - must traverse it
   if (game.board.hasWormhole(player.timeline, player.position)) {
+    const hasFixedPointHere = game.board.hasFixedPoint(player.timeline, player.position);
     player.mustTraverseWormhole = true;
-    game.addLog(`${player.name} must traverse wormhole!`, true);
+    if (hasFixedPointHere) {
+      game.addLog(`${player.name} must traverse wormhole (fixed point blocks forward movement)!`, true);
+    } else {
+      game.addLog(`${player.name} must traverse wormhole!`, true);
+    }
   }
 
   return {
@@ -339,6 +369,10 @@ function rollDice(forcedRoll = null) {
 /**
  * Move player in a direction
  * @param {string} direction - 'left', 'right', 'up', 'down', 'wormhole' (to create wormhole)
+ *
+ * FIXED POINT + WORMHOLE RULES:
+ * 1. Cannot create wormhole on a position with a fixed point
+ * 2. If a fixed point exists on a wormhole, players MUST traverse (cannot move forward through it)
  */
 function movePlayer(direction) {
   const player = game.getCurrentPlayer();
@@ -376,25 +410,73 @@ function movePlayer(direction) {
       return { success: false, reason: 'Already moved backward this turn - cannot move forward' };
     }
 
+    // Capture old position for checking pass-through
+    const oldPosition = player.position;
+    const oldTimeline = player.timeline;
+
     // Move forward
     const moveResult = player.moveForward(1);
     player.directionLock = 'right'; // Lock to forward movement
 
     if (moveResult.loopsGained > 0) {
       game.addLog(`${player.name} completed a loop! Gained 1 fixed point.`, true);
+      if (typeof logDebug !== 'undefined') {
+        logDebug(`[LOOP] ${player.name} completed loop | FP: ${player.fixedPoints}`);
+      }
 
       // Place Time Machine ONLY if:
       // 1. It's not currently on the board (!game.board.timeMachine)
       // 2. No one has collected it yet (no player has hasTimeMachine)
       const anyoneHasTimeMachine = game.players.some(p => p.hasTimeMachine);
       if (!game.board.timeMachine && !anyoneHasTimeMachine) {
-        game.board.placeTimeMachine(moveResult.finishLineTimeline, 20); // Position 20 = K
-        game.addLog(`Time Machine placed at ${moveResult.finishLineTimeline}-K!`, true);
+        game.board.placeTimeMachine(moveResult.finishLineTimeline, 9); // Position 9 (10x10 grid)
+        game.addLog(`Time Machine placed at ${moveResult.finishLineTimeline}-9!`, true);
       }
     }
 
     game.addLog(`${player.name} moved to ${player.timeline}-${COLUMNS[player.position]}`);
     result.success = true;
+
+    // Check if passed through any players on the same timeline (for Time Machine stealing)
+    // Only check if timeline didn't change (forward movement stays on same timeline)
+    if (oldTimeline === player.timeline && !moveResult.crossedFinishLine) {
+      // Check all positions between old and new (inclusive of new position)
+      game.players.forEach(otherPlayer => {
+        if (otherPlayer.id !== player.id &&
+            otherPlayer.timeline === player.timeline &&
+            otherPlayer.position >= oldPosition &&
+            otherPlayer.position <= player.position &&
+            otherPlayer.hasTimeMachine) {
+          // Steal Time Machine even if just passing through!
+          otherPlayer.hasTimeMachine = false;
+          player.hasTimeMachine = true;
+          game.addLog(`${player.name} passed by ${otherPlayer.name} and stole the Time Machine!`, true);
+        }
+      });
+    }
+
+    // Check if banked fragments (on loop completion)
+    if (moveResult.fragmentsBanked > 0) {
+      // Mark each fragment as collected (in case player had multiple)
+      for (let i = 0; i < moveResult.fragmentsBanked; i++) {
+        game.board.markFragmentCollected();
+      }
+      game.addLog(`${player.name} banked ${moveResult.fragmentsBanked} time fragment(s)!`, true);
+      if (typeof logDebug !== 'undefined') {
+        logDebug(`[FRAGMENT BANK] ${player.name} banked ${moveResult.fragmentsBanked} | Total collected: ${game.board.collectedFragments}/${game.board.totalFragments}`);
+      }
+    }
+
+    // Check if landed on Time Fragment
+    if (game.board.hasTimeFragment(player.timeline, player.position)) {
+      const fragment = game.board.getTimeFragment(player.timeline, player.position);
+      game.board.removeTimeFragment(player.timeline, player.position);
+      player.addCarriedFragment(1);
+      game.addLog(`${player.name} picked up time fragment #${fragment.id}!`, true);
+      if (typeof logDebug !== 'undefined') {
+        logDebug(`[FRAGMENT] ${player.name} picked up #${fragment.id} | Carrying: ${player.carriedFragments}`);
+      }
+    }
 
     // Check if landed on Time Machine
     if (game.board.hasTimeMachine(player.timeline, player.position)) {
@@ -407,26 +489,38 @@ function movePlayer(direction) {
       game.addLog(`${player.name} collected the Time Machine!`, true);
     }
 
-    // Check if landed on another player - STEAL TIME MACHINE
+    // Check if landed on another player - STEAL FRAGMENTS ONLY (Time Machine is now stolen by pass-through above)
     const playersHere = game.getPlayersAt(player.timeline, player.position);
     playersHere.forEach(otherPlayer => {
-      if (otherPlayer.id !== player.id && otherPlayer.hasTimeMachine) {
-        // Steal the Time Machine!
-        otherPlayer.hasTimeMachine = false;
-        player.hasTimeMachine = true;
-        game.addLog(`${player.name} stole the Time Machine from ${otherPlayer.name}!`, true);
+      if (otherPlayer.id !== player.id) {
+        // Steal carried fragments (not banked ones!)
+        if (otherPlayer.hasCarriedFragments()) {
+          const stolenFragments = otherPlayer.removeAllCarriedFragments();
+          player.addCarriedFragment(stolenFragments);
+          game.addLog(`${player.name} stole ${stolenFragments} time fragment(s) from ${otherPlayer.name}!`, true);
+          if (typeof logDebug !== 'undefined') {
+            logDebug(`[FRAGMENT STEAL] ${player.name} stole ${stolenFragments} from ${otherPlayer.name} | Carrying: ${player.carriedFragments}`);
+          }
+        }
       }
     });
 
-    // Check if landed on wormhole
+    // Check if landed on wormhole - MANDATORY TRAVERSAL
     if (game.board.hasWormhole(player.timeline, player.position)) {
-      if (game.movesRemaining - 1 === 0) {
-        // Landed exactly on wormhole with no moves remaining
-        player.mustTraverseWormhole = true;
-        game.addLog(`${player.name} landed on wormhole! Must traverse on next move.`, true);
+      const hasFixedPointHere = game.board.hasFixedPoint(player.timeline, player.position);
+
+      // Wormholes are ALWAYS mandatory - no choice
+      player.mustTraverseWormhole = true;
+      if (hasFixedPointHere) {
+        game.addLog(`${player.name} landed on wormhole with fixed point! Must traverse immediately.`, true);
+        if (typeof logDebug !== 'undefined') {
+          logDebug(`[WH+FP] ${player.name} must traverse @ ${player.timeline}-${COLUMNS[player.position]}`);
+        }
       } else {
-        // Passing through wormhole with moves remaining - player can choose
-        game.addLog(`${player.name} is on a wormhole. Can use it or continue forward.`);
+        game.addLog(`${player.name} landed on wormhole! Must traverse immediately.`, true);
+        if (typeof logDebug !== 'undefined') {
+          logDebug(`[WH MANDATORY] ${player.name} must traverse @ ${player.timeline}-${COLUMNS[player.position]}`);
+        }
       }
     }
 
@@ -436,20 +530,59 @@ function movePlayer(direction) {
       return { success: false, reason: 'Already moved forward this turn - cannot move backward' };
     }
 
+    // Capture old position for checking pass-through
+    const oldPosition = player.position;
+    const oldTimeline = player.timeline;
+
     // Move backward (requires time machine)
     if (player.moveBackward(1)) {
       player.directionLock = 'left'; // Lock to backward movement
       game.addLog(`${player.name} moved backward to ${player.timeline}-${COLUMNS[player.position]}`);
       result.success = true;
 
-      // Check if landed on another player - STEAL TIME MACHINE
+      // Check if passed through any players on the same timeline (for Time Machine stealing)
+      // Only check if timeline didn't change (backward movement stays on same timeline)
+      if (oldTimeline === player.timeline) {
+        // Check all positions between old and new (inclusive of new position)
+        // For backward movement, player.position < oldPosition
+        game.players.forEach(otherPlayer => {
+          if (otherPlayer.id !== player.id &&
+              otherPlayer.timeline === player.timeline &&
+              otherPlayer.position <= oldPosition &&
+              otherPlayer.position >= player.position &&
+              otherPlayer.hasTimeMachine) {
+            // Steal Time Machine even if just passing through!
+            otherPlayer.hasTimeMachine = false;
+            player.hasTimeMachine = true;
+            game.addLog(`${player.name} passed by ${otherPlayer.name} and stole the Time Machine!`, true);
+          }
+        });
+      }
+
+      // Check if landed on Time Fragment
+      if (game.board.hasTimeFragment(player.timeline, player.position)) {
+        const fragment = game.board.getTimeFragment(player.timeline, player.position);
+        game.board.removeTimeFragment(player.timeline, player.position);
+        player.addCarriedFragment(1);
+        game.addLog(`${player.name} picked up time fragment #${fragment.id}!`, true);
+        if (typeof logDebug !== 'undefined') {
+          logDebug(`[FRAGMENT] ${player.name} picked up #${fragment.id} (backward) | Carrying: ${player.carriedFragments}`);
+        }
+      }
+
+      // Check if landed on another player - STEAL FRAGMENTS ONLY (Time Machine is now stolen by pass-through above)
       const playersHere = game.getPlayersAt(player.timeline, player.position);
       playersHere.forEach(otherPlayer => {
-        if (otherPlayer.id !== player.id && otherPlayer.hasTimeMachine) {
-          // Steal the Time Machine!
-          otherPlayer.hasTimeMachine = false;
-          player.hasTimeMachine = true;
-          game.addLog(`${player.name} stole the Time Machine from ${otherPlayer.name}!`, true);
+        if (otherPlayer.id !== player.id) {
+          // Steal carried fragments (not banked ones!)
+          if (otherPlayer.hasCarriedFragments()) {
+            const stolenFragments = otherPlayer.removeAllCarriedFragments();
+            player.addCarriedFragment(stolenFragments);
+            game.addLog(`${player.name} stole ${stolenFragments} time fragment(s) from ${otherPlayer.name}!`, true);
+            if (typeof logDebug !== 'undefined') {
+              logDebug(`[FRAGMENT STEAL] ${player.name} stole ${stolenFragments} from ${otherPlayer.name} | Carrying: ${player.carriedFragments}`);
+            }
+          }
         }
       });
     } else {
@@ -481,7 +614,16 @@ function movePlayer(direction) {
       result.originPosition = { timeline: originTimeline, position: originPosition };
       result.destinationPosition = { timeline: newTimeline, position: originPosition };
     } else {
-      // No wormhole in this column yet - create one if player has wormholes
+      // No wormhole in this column yet - try to create one if player has wormholes
+
+      // FIXED POINT RULE: Cannot create wormhole on a fixed point
+      if (game.board.hasFixedPoint(originTimeline, originPosition)) {
+        if (typeof logDebug !== 'undefined') {
+          logDebug(`[WH BLOCKED] ${player.name} | Fixed point @ ${originTimeline}-${COLUMNS[originPosition]}`);
+        }
+        return { success: false, reason: 'Cannot create wormhole on a fixed point' };
+      }
+
       if (!player.canUseWormhole()) {
         return { success: false, reason: 'No wormholes remaining to create opening' };
       }
@@ -582,6 +724,11 @@ function placeFixedPoint() {
 
   game.placeFixedPoint(player.timeline, player.position, player.id);
   player.modifyFixedPoints(-1);
+
+  if (typeof logDebug !== 'undefined') {
+    logDebug(`[FP PLACED] ${player.name} @ ${player.timeline}-${COLUMNS[player.position]} | Inventory: ${player.fixedPoints}`);
+  }
+
   game.addLog(`${player.name} placed a fixed point at ${player.timeline}-${COLUMNS[player.position]}`);
 
   return {
@@ -599,12 +746,20 @@ function endTurn() {
   const player = game.getCurrentPlayer();
   game.addLog(`${player.name} ended their turn.`);
 
-  // Check win condition
-  if (game.checkWinCondition()) {
-    game.addLog(`🎉 ${game.winner.name} completed 3 loops! Game Over!`, true);
+  // Check win condition - all time fragments collected
+  if (game.board.allFragmentsCollected()) {
+    game.gameOver = true;
+    game.addLog(`🎉 All time fragments have been collected! Game Over!`, true);
+    if (typeof logDebug !== 'undefined') {
+      logDebug(`[GAME END] All ${game.board.totalFragments} fragments collected! Final scores calculated.`);
+      const scores = game.calculateScores();
+      scores.forEach(s => {
+        logDebug(`[GAME END] ${s.playerName}: ${s.fixedPointScore} (fixed points) + ${s.creditScore} (credits) = ${s.total} total`);
+      });
+    }
     return {
       gameOver: true,
-      winner: game.winner,
+      winner: null, // Decided by scoring
       scores: game.calculateScores()
     };
   }
@@ -653,20 +808,25 @@ function getGameState() {
 function getAvailableMoves() {
   const player = game.getCurrentPlayer();
   const onWormhole = game.board.hasWormhole(player.timeline, player.position);
+  const onFixedPoint = game.board.hasFixedPoint(player.timeline, player.position);
 
   // Check direction lock
   const canMoveForward = !player.mustTraverseWormhole && player.directionLock !== 'left';
   const canMoveBackward = player.hasTimeMachine && player.directionLock !== 'right';
 
+  // FIXED POINT RULE: Cannot create wormhole if standing on fixed point
+  const canCreateWormholeHere = player.canUseWormhole() && !onWormhole && !onFixedPoint;
+
   return {
     canMoveLeft: canMoveBackward,
     canMoveRight: canMoveForward,
-    canMoveUp: player.mustTraverseWormhole || onWormhole || player.canUseWormhole(), // Can create or use
-    canMoveDown: player.mustTraverseWormhole || onWormhole || player.canUseWormhole(), // Can create or use
-    canCreateWormhole: player.canUseWormhole() && !onWormhole, // Deprecated button - still works
+    canMoveUp: player.mustTraverseWormhole || onWormhole || canCreateWormholeHere, // Can traverse, use, or create (unless on fixed point)
+    canMoveDown: player.mustTraverseWormhole || onWormhole || canCreateWormholeHere, // Can traverse, use, or create (unless on fixed point)
+    canCreateWormhole: canCreateWormholeHere, // Deprecated button - still works
     canPlaceFixedPoint: player.canPlaceFixedPoint(),
     mustTraverseWormhole: player.mustTraverseWormhole,
     onWormhole: onWormhole,
+    onFixedPoint: onFixedPoint,
     directionLock: player.directionLock
   };
 }
@@ -690,10 +850,10 @@ function getAIMove() {
     return Math.random() < 0.5 ? 'up' : 'down';
   }
 
-  // If on wormhole and can use it, 50% chance to use it
-  const onWormhole = game.board.hasWormhole(player.timeline, player.position);
-  if (onWormhole && Math.random() < 0.5) {
-    return Math.random() < 0.5 ? 'up' : 'down';
+  // CRITICAL FIX: If at position 9 (finish line), ALWAYS move forward to complete loop
+  // Never use wormholes or move backward at the finish line
+  if (player.position === 9) {
+    return 'right';
   }
 
   // If can move backward (has time machine) and low on position, 30% chance
@@ -701,12 +861,19 @@ function getAIMove() {
     return 'left';
   }
 
-  // If can create wormhole and have plenty, 20% chance to create
-  if (moves.canMoveUp && player.wormholes > 5 && Math.random() < 0.2) {
+  // CHANGED: Only use wormhole 20% of the time (not 50%) to avoid getting stuck
+  // Prioritize forward movement to make progress
+  const onWormhole = game.board.hasWormhole(player.timeline, player.position);
+  if (onWormhole && Math.random() < 0.2) {
     return Math.random() < 0.5 ? 'up' : 'down';
   }
 
-  // Default: move forward (right)
+  // If can create wormhole and have any, 10% chance to create (wormholes are scarce now!)
+  if (moves.canMoveUp && player.wormholes > 0 && Math.random() < 0.10) {
+    return Math.random() < 0.5 ? 'up' : 'down';
+  }
+
+  // Default: move forward (right) - this should be the most common choice
   return 'right';
 }
 
@@ -717,7 +884,7 @@ async function executeAITurn(onUpdate) {
   const player = game.getCurrentPlayer();
 
   // Draw card
-  await new Promise(resolve => setTimeout(resolve, 750));
+  await new Promise(resolve => setTimeout(resolve, 25)); // FASTER MODE: 25ms (was 50ms)
   const cardResult = drawCard();
   if (cardResult.success) {
     if (typeof onUpdate === 'function') onUpdate(cardResult.card);
@@ -725,24 +892,82 @@ async function executeAITurn(onUpdate) {
 
   // If turn was skipped by card, we're done
   if (cardResult.turnSkipped) {
+    if (typeof logDebug !== 'undefined') {
+      logDebug(`  SKIP: ${player.name} skipped by card`);
+    }
     return;
   }
 
   // Roll dice
-  await new Promise(resolve => setTimeout(resolve, 750));
-  rollDice();
+  await new Promise(resolve => setTimeout(resolve, 25)); // FASTER MODE: 25ms (was 50ms)
+  const rollResult = rollDice();
   if (typeof onUpdate === 'function') onUpdate();
 
+  // PLACE FIXED POINT at start of turn if we have any
+  if (player.canPlaceFixedPoint() && Math.random() < 0.5) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+    const fpResult = placeFixedPoint();
+    if (typeof onUpdate === 'function') onUpdate();
+  }
+
   // Make moves
+  let moveCount = 0;
+  let turnEndedInLoop = false;
+  const moveLog = [];
+
   while (game.movesRemaining > 0) {
-    await new Promise(resolve => setTimeout(resolve, 750));
+    await new Promise(resolve => setTimeout(resolve, 25)); // FASTER MODE: 25ms (was 50ms)
     const direction = getAIMove();
-    movePlayer(direction);
+    const result = movePlayer(direction);
+    moveCount++;
+
+    // Track move for condensed logging
+    const moveSymbol = direction === 'right' ? '→' : direction === 'left' ? '←' : direction === 'up' ? '↑' : '↓';
+    if (result.success) {
+      moveLog.push(moveSymbol);
+    } else {
+      moveLog.push(`✗${moveSymbol}`);
+    }
+
+    if (!result.success) {
+      if (typeof logDebug !== 'undefined') {
+        logDebug(`  STUCK: ${player.name} | ${result.reason}`);
+      }
+      // Explicitly end the turn to change phase from 'moving' to 'drawCard'
+      const endResult = endTurn();
+      if (typeof onUpdate === 'function') onUpdate();
+      turnEndedInLoop = true;
+      return; // Exit the entire AI turn function
+    }
+
     if (typeof onUpdate === 'function') onUpdate();
 
     // Safety check - if turn already ended, break
     if (game.turnPhase !== 'moving') {
+      turnEndedInLoop = true;
       break;
     }
+
+    // Safety check - prevent infinite loops
+    if (moveCount > 50) {
+      if (typeof logDebug !== 'undefined') {
+        logDebug(`  INFINITE LOOP: ${player.name} made ${moveCount} moves`);
+      }
+      game.setMovesRemaining(0); // Force end turn
+      break;
+    }
+  }
+
+  if (typeof logDebug !== 'undefined') {
+    logDebug(`  ${player.name} → ${player.timeline}-${COLUMNS[player.position]} | Moves: ${moveLog.join('')} | FP: ${player.fixedPoints}`);
+  }
+
+  // If turn didn't end inside the loop (e.g., 0 moves remaining from start), end it now
+  if (!turnEndedInLoop && game.turnPhase === 'moving') {
+    if (typeof logDebug !== 'undefined') {
+      logDebug(`  ZERO MOVES: ${player.name} ending turn manually`);
+    }
+    const endResult = endTurn();
+    if (typeof onUpdate === 'function') onUpdate();
   }
 }

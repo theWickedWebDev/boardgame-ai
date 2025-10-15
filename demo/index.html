@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timeline Racing - Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: #1a1a1a;
+      color: #fff;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 24px;
+    }
+
+    .subtitle {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #888;
+      font-size: 14px;
+    }
+
+    .board-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: #2a2a2a;
+      padding: 20px;
+      border-radius: 8px;
+    }
+
+    .column-headers {
+      display: grid;
+      grid-template-columns: 50px repeat(21, 50px);
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #888;
+    }
+
+    .column-header {
+      text-align: center;
+    }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 50px repeat(21, 50px);
+      margin-bottom: 5px;
+      align-items: center;
+    }
+
+    .timeline-label {
+      font-weight: bold;
+      font-size: 18px;
+      text-align: center;
+    }
+
+    .node {
+      width: 40px;
+      height: 40px;
+      border: 2px solid #444;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #333;
+      position: relative;
+      margin: 0 auto;
+    }
+
+    .node.empty {
+      background: #333;
+    }
+
+    .node.fixed-point {
+      background: #ffa500;
+      border-color: #ff8c00;
+    }
+
+    .node.fixed-point::after {
+      content: 'F';
+      color: #000;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .node.wormhole {
+      background: #9370db;
+      border-color: #8a2be2;
+    }
+
+    .node.wormhole::after {
+      content: 'W';
+      color: #fff;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .player {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 14px;
+      color: #fff;
+      z-index: 10;
+    }
+
+    .player.p1 { background: #ff4444; }
+    .player.p2 { background: #4444ff; }
+    .player.p3 { background: #44ff44; }
+    .player.p4 { background: #ffff44; color: #000; }
+
+    .wormhole-connection {
+      display: grid;
+      grid-template-columns: 50px repeat(21, 50px);
+      height: 20px;
+      align-items: center;
+    }
+
+    .wormhole-line {
+      text-align: center;
+      color: #9370db;
+      font-size: 18px;
+    }
+
+    .player-info {
+      margin-top: 30px;
+      padding: 20px;
+      background: #333;
+      border-radius: 8px;
+    }
+
+    .player-info h2 {
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+
+    .player-stat {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .player-stat .icon {
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      margin-right: 10px;
+      border: 2px solid #fff;
+    }
+
+    .legend {
+      margin-top: 20px;
+      padding: 15px;
+      background: #333;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .legend-item {
+      display: inline-block;
+      margin-right: 20px;
+      margin-bottom: 5px;
+    }
+
+    .legend-icon {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      vertical-align: middle;
+      margin-right: 5px;
+      border: 2px solid #444;
+    }
+
+    .controls {
+      margin-top: 20px;
+      padding: 20px;
+      background: #333;
+      border-radius: 8px;
+    }
+
+    .controls h2 {
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+
+    .turn-info {
+      margin-bottom: 15px;
+      font-size: 16px;
+      color: #ffff44;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 14px;
+      font-family: 'Courier New', monospace;
+      background: #4a4a4a;
+      color: #fff;
+      border: 2px solid #666;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: #5a5a5a;
+      border-color: #888;
+    }
+
+    button:disabled {
+      background: #2a2a2a;
+      color: #666;
+      cursor: not-allowed;
+      border-color: #444;
+    }
+
+    button.primary {
+      background: #4444ff;
+      border-color: #6666ff;
+    }
+
+    button.primary:hover {
+      background: #5555ff;
+    }
+
+    button.success {
+      background: #44ff44;
+      color: #000;
+      border-color: #66ff66;
+    }
+
+    button.success:hover {
+      background: #55ff55;
+    }
+
+    button.danger {
+      background: #ff4444;
+      border-color: #ff6666;
+    }
+
+    button.danger:hover {
+      background: #ff5555;
+    }
+
+    .dice-roll {
+      font-size: 48px;
+      margin: 10px 0;
+      color: #ffff44;
+    }
+
+    .log {
+      margin-top: 15px;
+      padding: 15px;
+      background: #2a2a2a;
+      border-radius: 4px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+
+    .log-entry {
+      margin-bottom: 5px;
+      color: #aaa;
+    }
+
+    .log-entry.highlight {
+      color: #ffff44;
+    }
+
+    .movement-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin: 15px 0;
+      padding: 15px;
+      background: #2a2a2a;
+      border-radius: 8px;
+    }
+
+    .movement-controls.hidden {
+      display: none;
+    }
+
+    .movement-info {
+      font-size: 14px;
+      color: #ffff44;
+      margin-bottom: 5px;
+    }
+
+    .direction-grid {
+      display: grid;
+      grid-template-columns: 50px 50px 50px;
+      grid-template-rows: 50px 50px 50px;
+      gap: 5px;
+    }
+
+    .dir-btn {
+      width: 50px;
+      height: 50px;
+      padding: 0;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dir-btn.left { grid-column: 1; grid-row: 2; }
+    .dir-btn.up { grid-column: 2; grid-row: 1; }
+    .dir-btn.down { grid-column: 2; grid-row: 3; }
+    .dir-btn.right { grid-column: 3; grid-row: 2; }
+  </style>
+</head>
+<body>
+  <div class="board-container">
+    <!-- Column headers -->
+    <div class="column-headers">
+      <div class="column-header"></div>
+      <div class="column-header">0</div>
+      <div class="column-header">1</div>
+      <div class="column-header">2</div>
+      <div class="column-header">3</div>
+      <div class="column-header">4</div>
+      <div class="column-header">5</div>
+      <div class="column-header">6</div>
+      <div class="column-header">7</div>
+      <div class="column-header">8</div>
+      <div class="column-header">9</div>
+      <div class="column-header">A</div>
+      <div class="column-header">B</div>
+      <div class="column-header">C</div>
+      <div class="column-header">D</div>
+      <div class="column-header">E</div>
+      <div class="column-header">F</div>
+      <div class="column-header">G</div>
+      <div class="column-header">H</div>
+      <div class="column-header">I</div>
+      <div class="column-header">J</div>
+      <div class="column-header">K</div>
+    </div>
+
+    <div id="board"></div>
+
+    <div class="controls">
+      <h2>Turn Controls</h2>
+      <div class="turn-info" id="turn-info">Current Turn: Player 1 (Alice)</div>
+      <div class="dice-roll" id="dice-display"></div>
+
+      <!-- Movement Controls (appears after rolling) -->
+      <div id="movement-controls" class="movement-controls hidden">
+        <div class="movement-info" id="movement-info">Moves remaining: 0</div>
+        <div class="direction-grid">
+          <button id="dir-left" class="dir-btn left" disabled>←</button>
+          <button id="dir-up" class="dir-btn up">↑</button>
+          <button id="dir-down" class="dir-btn down">↓</button>
+          <button id="dir-right" class="dir-btn right">→</button>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button id="roll-btn" class="primary">Roll Dice</button>
+        <button id="place-fixed-btn" disabled>Place Fixed Point</button>
+        <button id="end-turn-btn" class="success" disabled>End Turn</button>
+      </div>
+      <div class="log" id="log">
+        <div class="log-entry">Game started! Alice's turn.</div>
+      </div>
+    </div>
+
+    <div class="player-info">
+      <h2>Players</h2>
+      <div id="player-stats"></div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item">
+        <span class="legend-icon" style="background: #333; border-color: #444;"></span> Empty Space
+      </div>
+      <div class="legend-item">
+        <span class="legend-icon" style="background: #ffa500; border-color: #ff8c00;"></span> Fixed Point (F)
+      </div>
+      <div class="legend-item">
+        <span class="legend-icon" style="background: #9370db; border-color: #8a2be2;"></span> Wormhole (W)
+      </div>
+      <div class="legend-item">
+        <span style="color: #9370db; font-size: 18px;">║</span> Wormhole Connection
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TIMELINES = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const COLUMNS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'];
+
+    // Game state
+    const gameState = {
+      currentPlayerIndex: 0,
+      currentDiceRoll: null,
+      movesRemaining: 0,
+      hasMoved: false,
+      hasTimeMachine: false, // Player has time machine (enables backward movement)
+      pendingWormhole: null, // Track wormhole preview before committing
+      players: [
+        { id: 1, name: 'Alice', timeline: 'A', position: 0, credits: 15, fixedPoints: 0, wormholes: 10, loopsCompleted: 0 },
+        { id: 2, name: 'Bob', timeline: 'B', position: 0, credits: 15, fixedPoints: 0, wormholes: 10, loopsCompleted: 0 },
+        { id: 3, name: 'Carol', timeline: 'C', position: 0, credits: 15, fixedPoints: 0, wormholes: 10, loopsCompleted: 0 }
+      ],
+      fixedPoints: [],
+      wormholes: [],
+      wormholeUsage: {} // Track who uses whose wormholes
+    };
+
+    function getNodeType(timeline, colIndex) {
+      // Check for fixed points
+      const fixedPoint = gameState.fixedPoints.find(fp => fp.timeline === timeline && fp.position === colIndex);
+      if (fixedPoint) return 'fixed-point';
+
+      // Check for wormholes
+      const wormhole = gameState.wormholes.find(w =>
+        (w.from.timeline === timeline && w.from.position === colIndex) ||
+        (w.to.timeline === timeline && w.to.position === colIndex)
+      );
+      if (wormhole) return 'wormhole';
+
+      return 'empty';
+    }
+
+    function getPlayersAtPosition(timeline, colIndex) {
+      return gameState.players.filter(p => p.timeline === timeline && p.position === colIndex);
+    }
+
+    function hasWormholeBelow(timeline, colIndex) {
+      const timelineIndex = TIMELINES.indexOf(timeline);
+      if (timelineIndex === TIMELINES.length - 1) return false;
+
+      const nextTimeline = TIMELINES[timelineIndex + 1];
+
+      return gameState.wormholes.some(w =>
+        (w.from.timeline === timeline && w.from.position === colIndex && w.to.timeline === nextTimeline) ||
+        (w.to.timeline === timeline && w.to.position === colIndex && w.from.timeline === nextTimeline)
+      );
+    }
+
+    function renderBoard() {
+      const boardEl = document.getElementById('board');
+      boardEl.innerHTML = '';
+
+      TIMELINES.forEach((timeline, timelineIdx) => {
+        // Timeline row
+        const row = document.createElement('div');
+        row.className = 'timeline-row';
+
+        // Timeline label
+        const label = document.createElement('div');
+        label.className = 'timeline-label';
+        label.textContent = timeline;
+        row.appendChild(label);
+
+        // Nodes
+        COLUMNS.forEach((col, colIdx) => {
+          const node = document.createElement('div');
+          node.className = `node ${getNodeType(timeline, colIdx)}`;
+
+          // Add players if any
+          const playersHere = getPlayersAtPosition(timeline, colIdx);
+          playersHere.forEach(player => {
+            const playerEl = document.createElement('div');
+            playerEl.className = `player p${player.id}`;
+            playerEl.textContent = player.id;
+            node.appendChild(playerEl);
+          });
+
+          row.appendChild(node);
+        });
+
+        boardEl.appendChild(row);
+
+        // Wormhole connections
+        if (timelineIdx < TIMELINES.length - 1) {
+          const connRow = document.createElement('div');
+          connRow.className = 'wormhole-connection';
+
+          // Empty space for timeline label
+          connRow.appendChild(document.createElement('div'));
+
+          // Check each column for wormhole connections
+          COLUMNS.forEach((col, colIdx) => {
+            const connCell = document.createElement('div');
+            if (hasWormholeBelow(timeline, colIdx)) {
+              connCell.className = 'wormhole-line';
+              connCell.textContent = '║';
+            }
+            connRow.appendChild(connCell);
+          });
+
+          boardEl.appendChild(connRow);
+        }
+      });
+    }
+
+    function renderPlayerStats() {
+      const statsEl = document.getElementById('player-stats');
+      statsEl.innerHTML = '';
+
+      gameState.players.forEach(player => {
+        const statDiv = document.createElement('div');
+        statDiv.className = 'player-stat';
+
+        const icon = document.createElement('div');
+        icon.className = `icon p${player.id}`;
+        icon.textContent = player.id;
+        icon.style.background = getComputedStyle(document.documentElement).getPropertyValue(`--p${player.id}-color`) || ['#ff4444', '#4444ff', '#44ff44', '#ffff44'][player.id - 1];
+        icon.style.border = '2px solid #fff';
+        icon.style.color = player.id === 4 ? '#000' : '#fff';
+        icon.style.display = 'flex';
+        icon.style.alignItems = 'center';
+        icon.style.justifyContent = 'center';
+        icon.style.fontWeight = 'bold';
+
+        statDiv.appendChild(icon);
+
+        const text = document.createElement('span');
+        text.textContent = `${player.name}: Timeline ${player.timeline}-${COLUMNS[player.position]} | Credits: ${player.credits} | Fixed Points: ${player.fixedPoints} | Wormholes: ${player.wormholes}`;
+        statDiv.appendChild(text);
+
+        statsEl.appendChild(statDiv);
+      });
+    }
+
+    // Game logic functions
+    function getCurrentPlayer() {
+      return gameState.players[gameState.currentPlayerIndex];
+    }
+
+    function rollDice() {
+      return Math.floor(Math.random() * 6) + 1;
+    }
+
+
+    function addLog(message, highlight = false) {
+      const logEl = document.getElementById('log');
+      const entry = document.createElement('div');
+      entry.className = highlight ? 'log-entry highlight' : 'log-entry';
+      entry.textContent = message;
+      logEl.appendChild(entry);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function updateUI() {
+      const player = getCurrentPlayer();
+      let turnText = `Current Turn: Player ${player.id} (${player.name})`;
+
+      if (gameState.movesRemaining > 0) {
+        turnText += ` | Moving... (${gameState.movesRemaining} left)`;
+      }
+
+      document.getElementById('turn-info').textContent = turnText;
+
+      // Update button states
+      const rollBtn = document.getElementById('roll-btn');
+      const fixedBtn = document.getElementById('place-fixed-btn');
+      const endBtn = document.getElementById('end-turn-btn');
+
+      rollBtn.disabled = gameState.movesRemaining > 0 || gameState.hasMoved;
+      fixedBtn.disabled = !gameState.hasMoved || player.fixedPoints === 0;
+      endBtn.disabled = !gameState.hasMoved;
+
+      renderBoard();
+      renderPlayerStats();
+    }
+
+    // Direction button handlers
+    function updateMovementControls() {
+      const player = getCurrentPlayer();
+      const movementControls = document.getElementById('movement-controls');
+      const movementInfo = document.getElementById('movement-info');
+
+      if (gameState.movesRemaining > 0) {
+        movementControls.classList.remove('hidden');
+        movementInfo.textContent = `Moves remaining: ${gameState.movesRemaining}`;
+
+        // Update button states
+        const leftBtn = document.getElementById('dir-left');
+        const upBtn = document.getElementById('dir-up');
+        const downBtn = document.getElementById('dir-down');
+        const rightBtn = document.getElementById('dir-right');
+
+        // Left is always disabled unless player has time machine
+        leftBtn.disabled = !gameState.hasTimeMachine;
+
+        // Right is always enabled (forward movement)
+        rightBtn.disabled = false;
+
+        // Up/Down only enabled if player has wormholes
+        upBtn.disabled = player.wormholes === 0;
+        downBtn.disabled = player.wormholes === 0;
+      } else {
+        movementControls.classList.add('hidden');
+      }
+    }
+
+    function moveOneStep(direction) {
+      const player = getCurrentPlayer();
+
+      if (direction === 'right') {
+        // Move forward
+        player.position++;
+        if (player.position > 20) {
+          player.position = 0;
+          player.loopsCompleted++;
+          player.fixedPoints++;
+          addLog(`${player.name} completed a loop! Gained 1 fixed point.`, true);
+        }
+        addLog(`${player.name} moved to ${player.timeline}-${COLUMNS[player.position]}`);
+      } else if (direction === 'left') {
+        // Move backward (only with time machine)
+        if (gameState.hasTimeMachine) {
+          player.position--;
+          if (player.position < 0) {
+            player.position = 20;
+          }
+          addLog(`${player.name} moved backward to ${player.timeline}-${COLUMNS[player.position]}`);
+        }
+      } else if (direction === 'up' || direction === 'down') {
+        // Use wormhole
+        const currentTimelineIdx = TIMELINES.indexOf(player.timeline);
+        let newTimelineIdx;
+
+        if (direction === 'up') {
+          newTimelineIdx = (currentTimelineIdx - 1 + TIMELINES.length) % TIMELINES.length;
+        } else {
+          newTimelineIdx = (currentTimelineIdx + 1) % TIMELINES.length;
+        }
+
+        const newTimeline = TIMELINES[newTimelineIdx];
+        player.timeline = newTimeline;
+        player.wormholes--;
+        addLog(`${player.name} used wormhole to jump to ${newTimeline}-${COLUMNS[player.position]}`);
+      }
+
+      gameState.movesRemaining--;
+
+      if (gameState.movesRemaining === 0) {
+        gameState.hasMoved = true;
+        addLog(`${player.name} finished moving.`);
+      }
+
+      updateMovementControls();
+      updateUI();
+    }
+
+    document.getElementById('dir-left').addEventListener('click', () => moveOneStep('left'));
+    document.getElementById('dir-up').addEventListener('click', () => moveOneStep('up'));
+    document.getElementById('dir-down').addEventListener('click', () => moveOneStep('down'));
+    document.getElementById('dir-right').addEventListener('click', () => moveOneStep('right'));
+
+    // Button handlers
+    document.getElementById('roll-btn').addEventListener('click', () => {
+      const player = getCurrentPlayer();
+      const roll = rollDice();
+      gameState.currentDiceRoll = roll;
+      gameState.movesRemaining = roll;
+
+      document.getElementById('dice-display').textContent = `🎲 ${roll}`;
+      addLog(`${player.name} rolled a ${roll}!`, true);
+
+      updateMovementControls();
+      updateUI();
+    });
+
+    document.getElementById('place-fixed-btn').addEventListener('click', () => {
+      const player = getCurrentPlayer();
+      gameState.fixedPoints.push({
+        timeline: player.timeline,
+        position: player.position,
+        playerId: player.id
+      });
+      player.fixedPoints--;
+      addLog(`${player.name} placed a fixed point at ${player.timeline}-${COLUMNS[player.position]}`);
+      updateUI();
+    });
+
+    // Remove old wormhole button - now handled by directional controls
+
+    document.getElementById('end-turn-btn').addEventListener('click', () => {
+      const player = getCurrentPlayer();
+
+      addLog(`${player.name} ended their turn.`);
+
+      // Check win condition
+      if (player.loopsCompleted >= 3) {
+        addLog(`🎉 ${player.name} completed 3 loops! Game Over!`, true);
+        calculateScores();
+        return;
+      }
+
+      // Next player
+      gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % gameState.players.length;
+      gameState.hasMoved = false;
+      gameState.movesRemaining = 0;
+      gameState.currentDiceRoll = null;
+      document.getElementById('dice-display').textContent = '';
+      document.getElementById('movement-controls').classList.add('hidden');
+
+      addLog(`--- ${getCurrentPlayer().name}'s turn ---`);
+      updateUI();
+    });
+
+    function calculateScores() {
+      addLog('=== FINAL SCORES ===', true);
+      gameState.players.forEach(p => {
+        const fpScore = gameState.fixedPoints.filter(fp => fp.playerId === p.id).length * 3;
+        const creditScore = p.credits;
+        const total = fpScore + creditScore;
+        addLog(`${p.name}: ${total} pts (Fixed Points:${fpScore} Credits:${creditScore})`);
+      });
+    }
+
+    // Initial render
+    updateUI();
+  </script>
+</body>
+</html>

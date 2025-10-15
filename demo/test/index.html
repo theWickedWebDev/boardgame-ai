@@ -135,7 +135,7 @@
 
     .column-headers {
       display: grid;
-      grid-template-columns: 50px repeat(21, 50px);
+      grid-template-columns: 50px repeat(10, 50px);
       margin-bottom: 10px;
       font-size: 12px;
       color: #888;
@@ -147,7 +147,7 @@
 
     .timeline-row {
       display: grid;
-      grid-template-columns: 50px repeat(21, 50px);
+      grid-template-columns: 50px repeat(10, 50px);
       margin-bottom: 5px;
       align-items: center;
     }
@@ -201,6 +201,20 @@
       font-size: 16px;
     }
 
+    /* When a node has BOTH fixed point and wormhole */
+    .node.fixed-point.wormhole {
+      background: linear-gradient(135deg, #ffa500 0%, #ffa500 50%, #9370db 50%, #9370db 100%);
+      border-color: #ff8c00;
+    }
+
+    .node.fixed-point.wormhole::after {
+      content: 'FW';
+      color: #fff;
+      font-weight: bold;
+      font-size: 12px;
+      text-shadow: 0 0 2px #000;
+    }
+
     .node.time-machine {
       background: #ffd700;
       border-color: #ffed4e;
@@ -212,9 +226,26 @@
       font-size: 20px;
     }
 
+    .node.time-fragment {
+      background: #00ffff;
+      border-color: #00cccc;
+      animation: glow 2s ease-in-out infinite;
+    }
+
+    .node.time-fragment::after {
+      content: '◆';
+      font-size: 20px;
+      color: #fff;
+    }
+
     @keyframes pulse {
       0%, 100% { box-shadow: 0 0 5px #ffd700; }
       50% { box-shadow: 0 0 15px #ffd700, 0 0 25px #ffd700; }
+    }
+
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 5px #00ffff; }
+      50% { box-shadow: 0 0 15px #00ffff, 0 0 25px #00ffff; }
     }
 
     .player {
@@ -441,7 +472,7 @@
 
       <!-- Main Game Area (Right Side) -->
       <div class="main-game-area">
-        <!-- Column headers -->
+        <!-- Column headers (10x10 grid) -->
         <div class="column-headers">
       <div class="column-header"></div>
       <div class="column-header">0</div>
@@ -454,17 +485,6 @@
       <div class="column-header">7</div>
       <div class="column-header">8</div>
       <div class="column-header">9</div>
-      <div class="column-header">A</div>
-      <div class="column-header">B</div>
-      <div class="column-header">C</div>
-      <div class="column-header">D</div>
-      <div class="column-header">E</div>
-      <div class="column-header">F</div>
-      <div class="column-header">G</div>
-      <div class="column-header">H</div>
-      <div class="column-header">I</div>
-      <div class="column-header">J</div>
-      <div class="column-header">K</div>
     </div>
 
     <div id="board"></div>
@@ -609,12 +629,7 @@
       const state = getGameState();
       if (!state) return;
 
-      const sameObject = state.board === game.board;
-      logDebug('renderBoard called', {
-        'state.board.timeMachine': state.board.timeMachine,
-        'game.board.timeMachine': game.board.timeMachine,
-        'sameObject': sameObject
-      });
+      // Removed verbose renderBoard logging - clutters debug file
 
       const boardEl = document.getElementById('board');
       boardEl.innerHTML = '';
@@ -645,7 +660,8 @@
           }
 
           // Check for fixed point
-          if (state.board.hasFixedPoint(timeline, colIdx)) {
+          const hasFixed = state.board.hasFixedPoint(timeline, colIdx);
+          if (hasFixed) {
             node.classList.add('fixed-point');
           }
 
@@ -656,11 +672,12 @@
 
           // Check for Time Machine
           if (state.board.hasTimeMachine(timeline, colIdx)) {
-            logDebug(`Rendering Time Machine at ${timeline}-${colIdx}`, {
-              'state.board.timeMachine': state.board.timeMachine,
-              'game.board.timeMachine': game.board.timeMachine
-            });
             node.classList.add('time-machine');
+          }
+
+          // Check for Time Fragment
+          if (state.board.hasTimeFragment(timeline, colIdx)) {
+            node.classList.add('time-fragment');
           }
 
           // Add players at this position with offset positioning
@@ -779,6 +796,14 @@
           <span class="label">Time Machine</span>
           <span class="value">${player.hasTimeMachine ? '⏰ YES' : '❌ NO'}</span>
         </div>
+        <div style="background: ${player.carriedFragments > 0 ? '#00ffff' : '#2a2a2a'}; border: 2px solid ${player.carriedFragments > 0 ? '#00cccc' : '#444'};">
+          <span class="label">Fragments (Carrying)</span>
+          <span class="value">◆ ${player.carriedFragments}</span>
+        </div>
+        <div style="background: ${player.bankedFragments > 0 ? '#00aa00' : '#2a2a2a'}; border: 2px solid ${player.bankedFragments > 0 ? '#00cc00' : '#444'};">
+          <span class="label">Fragments (Banked)</span>
+          <span class="value">◆ ${player.bankedFragments}</span>
+        </div>
       `;
     }
 
@@ -831,7 +856,7 @@
         statDiv.appendChild(icon);
 
         const text = document.createElement('span');
-        text.textContent = `${player.name}: ${player.timeline}-${COLUMNS[player.position]} | Credits: ${player.timeCredits} | Fixed Points: ${player.fixedPoints} | Wormholes: ${player.wormholes}`;
+        text.textContent = `${player.name}: ${player.timeline}-${COLUMNS[player.position]} | Credits: ${player.timeCredits} | FP: ${player.fixedPoints} | WH: ${player.wormholes} | Fragments: ◆${player.carriedFragments}+${player.bankedFragments}`;
         statDiv.appendChild(text);
 
         statsEl.appendChild(statDiv);
@@ -881,10 +906,16 @@
 
     async function checkAndExecuteAI() {
       const state = getGameState();
-      if (!state || aiExecuting) return;
+      if (!state) return;
+
+      if (aiExecuting) return;
 
       const player = state.currentPlayer;
+
+      if (state.gameOver) return;
+
       if (player.isAI && state.turnPhase === 'drawCard') {
+        logDebug(`>>> ${player.name} AI TURN START`);
         aiExecuting = true;
         await executeAITurn((card) => {
           if (card) {
@@ -902,6 +933,33 @@
     function updateUI() {
       const state = getGameState();
       if (!state) return;
+
+      // Check if game is over
+      if (state.gameOver) {
+        document.getElementById('turn-info').textContent = '🎉 GAME OVER! All fragments collected!';
+        document.getElementById('dice-display').textContent = '';
+
+        // Disable all controls
+        document.getElementById('card-draw-buttons').classList.add('hidden');
+        document.getElementById('dice-roll-buttons').classList.add('hidden');
+        document.getElementById('movement-controls').classList.add('hidden');
+        document.querySelectorAll('.action-buttons button').forEach(btn => btn.disabled = true);
+
+        // Show final scores
+        const scores = getFinalScores();
+        scores.sort((a, b) => b.total - a.total);
+        game.addLog('=== FINAL SCORES ===', true);
+        scores.forEach((score, index) => {
+          game.addLog(`${index + 1}. ${score.playerName}: ${score.total} points (FP: ${score.fixedPointScore}, Credits: ${score.creditScore})`, true);
+        });
+
+        renderBoard();
+        renderCurrentPlayer();
+        renderCurrentCard();
+        renderPlayerStats();
+        renderLog();
+        return;
+      }
 
       // Update turn info
       const player = state.currentPlayer;
@@ -944,7 +1002,8 @@
 
       // Other buttons
       document.getElementById('create-wormhole-btn').disabled = !moves.canCreateWormhole || state.movesRemaining === 0;
-      document.getElementById('place-fixed-btn').disabled = !moves.canPlaceFixedPoint || state.movesRemaining > 0;
+      // Allow placing fixed points at ANY time during the turn (not just at start)
+      document.getElementById('place-fixed-btn').disabled = !moves.canPlaceFixedPoint;
 
       updateMovementControls();
       renderBoard();

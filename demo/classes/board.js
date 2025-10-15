@@ -5,9 +5,9 @@
 
 class Board {
   constructor() {
-    this.timelines = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
-    this.columns = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'];
-    this.maxPosition = 20; // K = position 20
+    this.timelines = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+    this.columns = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    this.maxPosition = 9; // 9 = position 9
 
     // Fixed points placed on board
     this.fixedPoints = []; // [{ timeline, position, playerId }, ...]
@@ -17,6 +17,11 @@ class Board {
 
     // Time Machine location (null if not placed yet)
     this.timeMachine = null; // { timeline, position } or null
+
+    // Time Fragments on board (collectibles)
+    this.timeFragments = []; // [{ timeline, position, id }, ...]
+    this.totalFragments = 0; // Track how many fragments exist
+    this.collectedFragments = 0; // Track how many have been collected (banked)
   }
 
   // Fixed points
@@ -111,12 +116,43 @@ class Board {
     this.timeMachine = null;
   }
 
+  // Time Fragments
+  placeTimeFragment(timeline, position, id) {
+    this.timeFragments.push({ timeline, position, id });
+    this.totalFragments++;
+  }
+
+  hasTimeFragment(timeline, position) {
+    return this.timeFragments.some(tf => tf.timeline === timeline && tf.position === position);
+  }
+
+  getTimeFragment(timeline, position) {
+    return this.timeFragments.find(tf => tf.timeline === timeline && tf.position === position);
+  }
+
+  removeTimeFragment(timeline, position) {
+    this.timeFragments = this.timeFragments.filter(tf =>
+      !(tf.timeline === timeline && tf.position === position)
+    );
+  }
+
+  markFragmentCollected() {
+    this.collectedFragments++;
+  }
+
+  allFragmentsCollected() {
+    return this.collectedFragments >= this.totalFragments;
+  }
+
   // Serialization
   toJSON() {
     return {
       fixedPoints: [...this.fixedPoints],
       wormholes: [...this.wormholes],
-      timeMachine: this.timeMachine
+      timeMachine: this.timeMachine,
+      timeFragments: [...this.timeFragments],
+      totalFragments: this.totalFragments,
+      collectedFragments: this.collectedFragments
     };
   }
 
@@ -125,6 +161,9 @@ class Board {
     board.fixedPoints = data.fixedPoints || [];
     board.wormholes = data.wormholes || [];
     board.timeMachine = data.timeMachine || null;
+    board.timeFragments = data.timeFragments || [];
+    board.totalFragments = data.totalFragments || 0;
+    board.collectedFragments = data.collectedFragments || 0;
     return board;
   }
 }

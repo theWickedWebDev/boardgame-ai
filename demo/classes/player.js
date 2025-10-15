@@ -15,7 +15,7 @@ class Player {
 
     // Resources
     this.timeCredits = 15;
-    this.wormholes = 10;
+    this.wormholes = 1;
     this.fixedPoints = 0;
 
     // Progress
@@ -23,6 +23,10 @@ class Player {
 
     // Special abilities/states
     this.hasTimeMachine = false;
+
+    // Time Fragments (collectibles)
+    this.carriedFragments = 0; // Fragments being carried (can be stolen)
+    this.bankedFragments = 0; // Fragments locked in (cannot be stolen)
 
     // Wormhole state
     this.mustTraverseWormhole = false; // If true, next move must be through wormhole
@@ -32,20 +36,27 @@ class Player {
   moveForward(spaces = 1) {
     this.position += spaces;
 
-    // Handle looping
-    if (this.position > 20) {
-      const loopsGained = Math.floor(this.position / 21);
-      this.position = this.position % 21;
+    // Handle looping (10x10 grid: positions 0-9)
+    if (this.position > 9) {
+      const loopsGained = Math.floor(this.position / 10);
+      this.position = this.position % 10;
       this.loopsCompleted += loopsGained;
       this.fixedPoints += loopsGained;
+
+      // Bank any carried fragments when completing loop
+      const fragmentsBanked = this.carriedFragments;
+      this.bankedFragments += this.carriedFragments;
+      this.carriedFragments = 0;
+
       return {
         loopsGained,
         crossedFinishLine: true,
-        finishLineTimeline: this.timeline
+        finishLineTimeline: this.timeline,
+        fragmentsBanked
       };
     }
 
-    return { loopsGained: 0, crossedFinishLine: false };
+    return { loopsGained: 0, crossedFinishLine: false, fragmentsBanked: 0 };
   }
 
   moveBackward(spaces = 1) {
@@ -53,7 +64,7 @@ class Player {
 
     this.position -= spaces;
     if (this.position < 0) {
-      this.position = (this.position % 21) + 21;
+      this.position = (this.position % 10) + 10;
     }
 
     return true;
@@ -94,6 +105,31 @@ class Player {
     return this.timeline === timeline && this.position === position;
   }
 
+  // Time Fragments
+  addCarriedFragment(amount = 1) {
+    this.carriedFragments += amount;
+  }
+
+  removeCarriedFragments(amount = 1) {
+    const removed = Math.min(amount, this.carriedFragments);
+    this.carriedFragments -= removed;
+    return removed;
+  }
+
+  removeAllCarriedFragments() {
+    const removed = this.carriedFragments;
+    this.carriedFragments = 0;
+    return removed;
+  }
+
+  hasCarriedFragments() {
+    return this.carriedFragments > 0;
+  }
+
+  getTotalFragments() {
+    return this.carriedFragments + this.bankedFragments;
+  }
+
   // Serialization
   toJSON() {
     return {
@@ -106,7 +142,9 @@ class Player {
       fixedPoints: this.fixedPoints,
       loopsCompleted: this.loopsCompleted,
       hasTimeMachine: this.hasTimeMachine,
-      mustTraverseWormhole: this.mustTraverseWormhole
+      mustTraverseWormhole: this.mustTraverseWormhole,
+      carriedFragments: this.carriedFragments,
+      bankedFragments: this.bankedFragments
     };
   }
 
