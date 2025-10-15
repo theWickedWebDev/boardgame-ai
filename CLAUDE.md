@@ -1,0 +1,573 @@
+# Board Game Design - Working Notes
+
+## Documentation Files
+- **CLAUDE.md** (this file) - Technical design decisions, preferences, mechanics, requirements
+- **story.md** - Narrative journey of development. Update regularly with breakthroughs, quotes, emotional moments, and key decisions. Purpose: preserve our collaborative story for when the game is amazing.
+
+## Development Strategy
+
+**Current Phase:** Developing Candidate #1 (Time Stream Engineers with Fixed Points mechanic)
+- Status: NOT 100% committed, fleshing out to properly evaluate
+- Goal: Develop mechanics sufficiently to judge viability
+
+**Future Phases:**
+- Complete restart of discovery process (avoiding space/time/fixed points entirely)
+- Generate Candidate #2 through fresh exploration
+- Possibly generate Candidate #3
+- Compare all candidates before final commitment
+
+**Philosophy:** Invest deeply in ideas to understand them, but keep options open. Better to explore multiple paths than commit too early.
+
+## Current Status & Approach
+**What we're doing:** Deep refinement of Game Candidate #1 (Time Stream Engineers). Board structure, movement mechanics, and win conditions have crystallized. Currently working through detailed implementation questions.
+
+**Latest Session (Oct 1, 2025):** Major breakthrough on board structure - moved from abstract rubber band/peg system to concrete branching timeline layout with looping mechanics and convergence endgame.
+
+**Goal:** Design a family-friendly board game that:
+- Works across age ranges (kids can play simply, adults find depth)
+- Creates memorable, laugh-filled experiences
+- Emphasizes strategy over luck
+- Scales well for different player counts
+
+**Method:** Exploring possibilities through questions, documenting preferences, then will synthesize into coherent game concept. Not committing to specific mechanics yet - all "yes" answers indicate openness, not requirements.
+
+**Good question examples:**
+- "Could you see this being a loud, active game where people are shouting and laughing?"
+- "Could you see the game having moments where timing is crucial?"
+- "Could you see the game creating memorable stories that players talk about after?"
+
+**Off-track examples (too implementation-specific):**
+- "Could you see the game working better on a grid/squares or with point-to-point movement?"
+- Questions about specific deck mechanics or board layout details
+- Getting into implementation before understanding the game's soul
+
+## Core Design Preferences (from discovery questions)
+**Note: "Yes" responses indicate openness to possibilities, not requirements. Final game may be simple and use only a subset of these elements.**
+- **Dice**: Could work in the game
+- **Cards**: Yes, as a component
+- **Direct competition**: Yes, but uncertain about specific resources
+- **Building/progression**: Players could build something over time
+- **Asymmetric roles/abilities**: Strong yes (+1) - different characters/classes with strengths/weaknesses
+- **Modular/changing board**: Possible option
+- **Simultaneous actions**: Maybe, especially for co-op to reduce downtime
+- **Turn length concern**: Must avoid long individual turns with 6+ players
+- **Hidden information**: Could be key - kids love being "sneaky"
+- **Trading/negotiation**: Yes - likes emergent "side deals" (Risk/Monopoly examples)
+- **Betrayal mechanic**: Only if player-chosen, not forced roles
+- **Combat/conflict**: Not opposed to it
+- **Victory conditions**: No strong preference yet between race-to-goal vs fixed rounds
+- **Player count**: Wide scalability ideal (even solo mode?), but not at quality cost
+- **Luck vs skill**: Hates pure luck (War, Uno, Old Maid), prefers Risk over Monopoly
+  - Luck as input to decisions, not determining outcomes
+- **Resource management**: Yes
+- **Area control**: Possibility
+- **Set collection**: Yes
+- **Tech tree/upgrades**: Yes
+- **Storytelling/narrative**: Maybe
+- **Fantasy setting**: Sure
+- **Modern/contemporary setting**: Maybe
+- **Cooperative elements**: Yes - even within competitive games
+- **Missions/quests**: Yes - wants variety/collection, not repetitive
+- **Event cards affecting all**: Yes
+- **Social atmosphere**: Should generate shouting/laughing/heated fun moments
+- **Racing elements**: Okay with racing to objectives, but not panicky/stressful
+- **Plans getting wrecked**: Yes but painful - needs good reason/clever play
+- **Shifting alliances**: Sure
+- **Help self vs hurt others choices**: 5/9
+- **Bluffing/deception**: 7/9
+- **Creates memorable stories**: 8/9
+- **Deep long-term planning**: 3/9
+- **Catch-up mechanics**: 5/9
+- **Timing crucial moments**: 2/9
+- **Clever combos/synergies**: 8/9
+- **Limited actions per turn**: 5/9
+- **Spectacular endings**: 8/9
+- **Built-in humor**: 9/9
+- **Fun with wide age gaps**: 9/9
+- **Drinking/party game**: 2/9
+- **Personal playstyles emerge**: 9/9
+- **Dramatic reversals**: 5/9 (nerve-touching but acceptable)
+- **Replayability with same group**: 9++/9
+- **"Take that" moments**: Yes but not central (maybe 4/9?)
+- **Everyone has a chance until the end**: 10/9 - crucial, no clear losers lagging
+  - Note: Maybe not even about "winning" - could be everyone wins/loses together, or mixed outcomes
+- **Simultaneous table eruptions**: 9/9
+- **Table space needs**: Could work with lots (has 3D printer), but not required
+- **Physical dexterity elements**: 4/9
+- **Real-time elements**: 4/9
+- **Player elimination**: 0/9 - absolutely not
+- **Multiple scoring paths**: 8/9
+- **Creativity as option not requirement**: Players can be creative (arranging elements thoughtfully) OR just play functionally (random arrangement still works) - both valid approaches
+
+## Key Design Pillars Emerging
+1. Strategic decisions matter more than luck
+2. Asymmetric player powers/roles
+3. Hidden information creates engagement
+4. Quick turns or simultaneous play to minimize downtime
+5. Scalable complexity (family-friendly but engaging for adults)
+
+## Game Soul Concepts (from synthesis)
+
+### The Chaotic Orchestra
+- Highest scores cluster around humor (9), memorable stories (8), clever combos (8), personal playstyles (9), simultaneous eruptions (9)
+- Everyone conducting their own symphony but occasionally crashes together in glorious chaos
+- Controlled mayhem where individual genius meets group insanity
+
+### The Sneaky Negotiator  
+- Hidden info + emergent side deals + bluffing (7) + shifting alliances
+- No forced betrayal, low "take that" (4)
+- Diplomatic intrigue through whispers and winks, not mean backstabbing
+- Family survival theme fits perfectly - secretly hoarding while pretending to help
+
+### The Equalizer Engine
+- Everyone has a chance (10/9) + multiple scoring paths (8) + no elimination (0)
+- Tension without despair
+- Being ahead makes you target, being behind gives options
+- Constantly recalibrating game state
+
+### The Creative Sandbox
+- Creativity optional, personal playstyles (9), multiple paths
+- Less puzzle to solve, more instrument to play
+- Different engagement styles all feel valid
+
+### What's NOT wanted (consistently low scores)
+- Drinking game (2)
+- Timing pressure (2) 
+- Long-term planning (3)
+- Dexterity elements (4)
+- **Core insight: Strategy without stress, thinking without paralysis**
+
+## Theme Concepts to Explore
+### "Family Survival" Concept
+- Comedy/chaos theme about family managing daily crises
+- Players choose roles: mother, crazy uncle, preschool girl, neighbor, etc.
+- Challenges like forgotten birthdays, soccer games, crying babies
+- Would allow player scalability (character generation like D&D)
+- Note: Just one fun possibility, not final direction
+
+### "Space/Time Travel" Concept
+- Space exploration, galaxies, stars, travelling
+- Possibly time travel mechanics
+- Could combine with asymmetric roles (different alien species? time travelers from different eras?)
+- Note: Another exploration path
+
+### "Hidden Setup/Deduction Warfare" Concept
+- Like Battleship's setup phase - players arrange "their stuff" secretly
+- But instead of pure luck guessing, strategic ways to discover/overcome opponents
+- Hidden information but with deduction/strategy not random guessing
+- Could be literal war or abstract conflict
+- Players building something secret then having to defend/attack strategically
+
+### "Reality Control Powers" Concept
+- Based on question: "god-like control over Time, Space, Matter, or Mind?"
+- Stephen: "That question itself could be the start of an entire game"
+- Players choose fundamental force to control, each with different mechanics
+- Note Stephen's insight: "time and space are one in the same, space-time and that also includes matter"
+- Could explore interconnections between powers rather than treating as separate
+
+### "Secret Envelope Passing" Mechanic (BREAKTHROUGH!)
+- Inspired by Underground Railroad concept
+- Physical envelopes with secret documents inside
+- Public papers that everyone can read
+- "Double-secret tag-along things" - hidden items passed with obvious ones
+- Stephen: "what if part of the game requires you to pass things around to different players"
+- Core mechanic potential: smuggling/trading with hidden information
+- Must be kid-friendly theme (no actual illegal activities)
+
+## Keyword Discovery Process (In Progress)
+**Goal:** Identify 3±1 core keywords to guide game design exploration
+
+**Methodology:** 20 rapid-fire choice questions (pick 1 of 3 options)
+- Can be used later as "poll the audience" tool for playtester feedback
+- Stephen noted these questions are fun even without game context - personality assessment aspect
+
+## CORE KEYWORDS (Final)
+**The foundation for all design decisions:**
+
+1. **REVEAL** - The emotional core. Payoff moments. "Reveal something you've been crafting all along."
+2. **NETWORKS** - The mechanical core. Players interconnected through negotiation, affecting each other.
+3. **ADAPTATION** - The skill expression. React and adjust (not deep planning). Creativity in response.
+4. **ACCESSIBILITY** *(design constraint)* - Must work for wide age gaps. Inclusive play.
+
+These capture: the WHY (Reveal), the HOW (Networks), the SKILL (Adaptation), and the WHO (Accessibility).
+
+## CORE DESIGN REQUIREMENTS
+
+**Asymmetric Player Characters (HIGH PRIORITY)**
+- Players choose from pre-made character cards at game start
+- NOT just colored tokens with identical properties
+- 10-20+ unique character cards (expansion sets possible later)
+- Characters should feel meaningfully different in playstyle
+- Ties to asymmetric roles preference (+1 enthusiasm from discovery)
+
+**Character Card Structure:**
+- 1 Strength (rated 6-10, where 5 is neutral)
+- 1 Weakness (rated 1-4, where 5 is neutral)
+- 1 Neutral Modifier (flavor/variety, no numerical advantage)
+- **Balance Rule:** Strength + Weakness = 10-12 (±1 flexibility for tuning)
+- Examples: 10+1, 9+2, 8+3, 7+4, 7+5, 6+5 all valid
+
+## LEADING THEME CANDIDATES (from setting exploration)
+
+**Top Tier (8/9):**
+- **Constellation Variants** (Star Collectors, Night Sky Cartographers, Constellation Weavers)
+  - Set collection → power bonuses (Risk-style)
+  - Temporary lines that can break/lock
+  - Stars cycle back to neutral to prevent domination
+
+**Strong Contenders (7/9):**
+- **Garden Architects** - Secret envelope mechanic perfect fit! Sabotage/help neighbors through "fertilizer" vs "roundup" deception
+- **Asteroid Belt** - Mining colonies, resource networks
+- **Bustling Marketplace** - Traders, secret deals
+- **Archaeological Dig** - Stargate SG1 vibes
+- **Enchanted Library** - Magical books, spell interactions
+
+**BREAKTHROUGH THEME:**
+- **Time Stream Engineers / Timeline Racing** - "everytime you mention 'time stream' or 'paradoxes' or 'past/future' I get a bit giddy and excited"
+  - Core: Racing through time on branching timelines toward unknown endpoint
+  - Fixed points as main mechanic (checkpoints, steal zones, strategic anchors)
+  - Time units as resource/currency
+  - Time machine as ultimate goal/macguffin
+  - STATUS: Deep exploration in progress - see game-001-timelines.md for full details
+
+## CORE GAME MECHANICS (Time Stream Engineers)
+
+### The Central Insight
+Stephen: "maybe 'fixed points' are essentially the MAIN mechanic of the entire game......"
+
+**Not "a time travel game with fixed points" - it's "a fixed points game themed around time travel."**
+
+### The Core Loop Discovery
+Everyone racing from PAST → PRESENT (or START → ENDPOINT)
+
+**Movement System:**
+- **Following existing timelines = FAST** (roll 6 = move 12 spaces on established path)
+  - Exploiting someone else's path
+  - Creates interdependence (NETWORKS keyword!)
+- **Forging new timelines = SLOW** (roll 6 = move 6 spaces breaking new ground)
+  - Unique path creation
+  - Strategic choice: fast but dependent vs slow but independent
+
+**Fixed Points = Checkpoints:**
+- Lock in your progress so path doesn't collapse
+- Limited resource (like football timeouts)
+- Strategic timing: Lock now (safe/mediocre) vs risk it (better position/vulnerable)
+- Solves "everyone has a chance" (10/9 requirement) - can't fall too far behind checkpoints
+
+**Getting Stranded:**
+- "Dad's stuck in the dinosaur age!" = hilarious family moments
+- Wrong timeline branch = limited options until you escape
+
+**The REVEAL Moment:**
+- Your timeline route IS what you've been crafting
+- When you reach endpoint, your path is revealed and scored
+- Maybe score for traffic on your timeline? (Others using your path validates it)
+
+### Era-Based Abilities (50/50 - keep light if included)
+**The Board = Timeline Eras:**
+- Prehistoric → Ancient → Medieval → Industrial → Modern → Future
+- Each era unlocks different actions
+- Position determines what you CAN do
+
+**Examples (concept only):**
+- Prehistoric: Brute force, limited cooperation
+- Medieval: Trading/negotiation unlocks
+- Industrial: Fast travel, mass gathering
+- Modern: Communication across eras
+- Future: Powerful but unstable abilities
+
+**Strategic Implications:**
+- Route choice matters (need to visit certain eras for abilities?)
+- Character synergy (specialists in certain eras?)
+- Stuck = Limited options until you progress
+- Network opportunities (need someone's timeline through specific era)
+
+### Fixed Point Variants (All could layer together):
+
+**A. Random Discovery**
+- Dice/cards spawn new fixed point locations
+- Race to reach them
+
+**B. Hidden/Uncoverable**
+- Fixed points exist but must be investigated/revealed
+- Detective work element
+
+**C. Purchaseable Checkpoints (CORE)**
+- Limited store: 3-5 per player (like timeouts)
+- OR shared pool (creates competition)
+- When to lock = critical decision
+
+**D. Offensive/Defensive**
+- Lock yours AND unlock opponents
+- Overlapping points bind multiple players
+- Shared fate mechanics
+
+**E. Machine Breaking**
+- Remove fixed points (high risk/reward)
+- Late game power
+- Creates dramatic reversals
+
+**Mode-Specific Applications:**
+- **Co-op:** Hidden points to uncover, shared pool, defend against chaos removing points
+- **PvP:** Random discovery, individual timeouts, offensive locking
+- **1-vs-Rest:** Saboteur breaks points, group has larger pool, overlapping creates shared fate
+
+### Open Questions:
+1. **Endpoint:** Pre-determined? Players vote at start? Random each game? Mode-dependent?
+2. **Wormholes:** Random spawns? Player-created? Character abilities?
+3. **First to finish:** Game over? Or score and continue?
+4. **Scoring:** Traffic on your timeline? Distance traveled? Efficiency? Checkpoints claimed?
+5. **Era abilities:** How complex? How many per era? Required or optional mechanic?
+
+### Why This Works:
+- **REVEAL:** Crafted timeline path reveals at end
+- **NETWORKS:** Following others' paths creates interdependence
+- **ADAPTATION:** Board morphs as players create branches
+- **ACCESSIBILITY:** Roll dice, move pieces (simple), but route strategy emerges naturally
+- **Humor:** Getting stranded, paradoxes, timeline chaos
+- **Everyone has chance:** Checkpoints prevent runaway leaders
+- **No elimination:** Everyone racing to endpoint, multiple scoring opportunities
+
+## Latest Mechanical Breakthroughs (Oct 1, 2025)
+
+### Board Structure - Branching Timelines
+```
+PAST ←—————————————————————————————————————→ FUTURE
+BIG BANG
+    ●—●—●—●—●—●—●—●—●—●—●—●—●—●  Timeline A
+       \      |     |               ↺ Loop!
+        ●—●—●—●—●—●—●—●—●—●—●—●  Timeline B
+             \      |               ↺
+              ●—●—●—●—●—●—●—●—●  Timeline C
+                   \                ↺
+                    ●—●—●—●—●—●  Timeline D
+                         \          ↺
+                          ●—●—●—●  Timeline E
+                               \    ↺
+                                ●—●  Timeline F
+```
+- All players start at Big Bang
+- 6 timelines with different lengths and characteristics
+- Branch points (\) where timelines split
+- Wormholes (|) allow jumping between timelines
+- Reaching endpoint loops back to start with rewards
+
+### Timeline Characteristics
+- **Timeline A:** Fast movement, few obstacles, longest loop
+- **Timeline D:** Many obstacles but fast movement (high risk/reward)
+- **Timeline F:** Slow movement, shortest loop (quick cycles)
+- **Each endpoint:** Unique reward (time units, abilities, etc.)
+
+### Looping Mechanic
+- Completing a timeline returns you to Big Bang
+- Gain rewards (time units, bonuses, power-ups)
+- Each lap potentially changes difficulty/rewards
+- Strategic: Jump to different timeline just before endpoint to grab desired reward
+
+### Convergence Endgame
+- Game starts with 6 divergent timelines
+- As game progresses, timelines begin collapsing/merging
+- Time machine holder drives convergence (destructive power)
+- Game ends when all timelines converge into ONE
+- All fixed points concentrate on final timeline
+
+### Win Condition - IMPLEMENTED
+- **Game End:** First player to complete 3 loops triggers scoring
+- **Scoring:** (Fixed Points × 3) + (Time Credits × 1) = Total Score
+- **Winner:** Highest total score
+- Time credits = resource currency (also worth 1 pt each at game end)
+- Fixed points must be placed on board to count for scoring
+
+---
+
+**All 20 Keyword Choices:**
+1. Q1 (Discovery/Construction/Manipulation) → **Construction**
+2. Q2 (Chaos/Order/Balance) → **Balance**
+3. Q3 (Secrets/Alliances/Resources) → **Resources**
+4. Q4 (Competition/Cooperation/Negotiation) → **Negotiation**
+5. Q5 (Reveal/Accumulate/Transform) → **Reveal**
+6. Q6 (Timing/Positioning/Momentum) → **Momentum** (very hard choice)
+7. Q7 (Adaptation/Commitment/Deception) → **Adaptation**
+8. Q8 (Expansion/Consolidation/Disruption) → **Expansion**
+9. Q9 (Layers/Chains/Networks) → **Networks** (torn between 1 & 3)
+10. Q10 (Exploration/Exploitation/Exchange) → **Exploitation**
+11. Q11 (Synchronization/Asymmetry/Escalation) → **Synchronization**
+12. Q12 (Territory/Influence/Assets) → **Assets**
+13. Q13 (Patterns/Stories/Systems) → **Patterns**
+14. Q14 (Risk/Certainty/Probability) → **Probability**
+15. Q15 (Efficiency/Creativity/Strategy) → **Creativity** (very torn, almost chose Strategy)
+16. Q16 (Tension/Surprise/Satisfaction) → **Tension**
+17. Q17 (Community/Rivalry/Independence) → **Independence** (wanted all 3!)
+18. Q18 (Depth/Accessibility/Variety) → **Accessibility** (wanted 2 & 3)
+19. Q19 (Spectacle/Subtlety/Cleverness) → **Cleverness**
+20. Q20 (Emergence/Design/Expression) → **Design**
+
+## Future Development Ideas
+- **Poll the Audience:** Create regular polls/surveys for friends and potential players
+  - Can use keyword questions as personality/thought assessments
+  - Generate discussions about similarities/differences in responses
+  - Gather feedback on design decisions throughout development
+  - Make it a recurring activity (daily/weekly polls during work breaks)
+
+## Stephen's Core Interests/Patterns (from exploration)
+- **Hidden complexity that reveals itself** - long cons, crafting reveals
+- **Control within chaos** - apocalypse but with safety rules, testing yourself with guardrails
+- **Teaching through metaphor and demonstration** - conceptual bridging
+- **Competition as learning** - hates luck losses, loves learning from better players
+- **Freedom to explore** - teleportation, detective work, investigation
+- **Protecting group experience over personal victory** - modulates competition style based on game length and player engagement
+- **Identity/perspective twists** - Fight Club style "everyone connected" reveals
+- **Childhood patterns**: collecting/trading, patient strategy, systems mastery, building
+
+## Emerging Theme Direction
+"Something about orchestrating/revealing interconnected plans where players are simultaneously competing and inadvertently helping each other build toward spectacular revelations"
+- Stephen: "oh its tracking alright"
+
+## Games Referenced
+- **Likes elements of**: Risk (strategic despite dice), Chess (simple rules/deep gameplay)
+- **Dislikes**: War, Uno, Old Maid (pure luck), Monopoly (too luck-heavy)
+- **Family game examples**: Ticket to Ride, King of Tokyo (different engagement levels)
+
+---
+
+## LATEST SESSION - Foundation Reset & Working Rules
+
+**Major Simplification:** Stripped back to clean slate board, simplified movement, established working rules.
+
+### Board Structure
+- 6 parallel timelines (A-F), all 20 nodes long, all equal difficulty
+- Coordinate system: 0-9, A-K (hexadecimal style for columns 10-20)
+- No pre-printed connections - blank board
+- All players start at column 0, choose which timeline
+
+### Working Rules Established
+1. **Looping:** Linear movement 0→K, then K→0 (earn 1 fixed point per loop)
+2. **Direction:** Forward only (PAST→FUTURE), exceptions via time machine/characters
+3. **Fixed Points:** Place only on current space, can stockpile, permanent once placed
+4. **Time Credits:** Physical tokens (resource, not victory points), starting amount TBD
+5. **Turn Structure:** Draw card (undefined) → Roll d6 → Move → Optional fixed point placement
+
+### Wormholes - Player-Created Mid-Movement
+- Cost time credits (expensive)
+- Place during movement: Roll 5, move to space 3, create wormhole, jump to adjacent timeline, continue
+- Adjacent only (same column, ±1 row)
+- **Passing through:** Choose to use or continue
+- **Landing exactly:** Forced through automatically
+- **Fixed point override:** Must use wormhole if fixed point present
+
+### Removed/Tabled
+- Fast follow vs slow forge
+- Timeline characteristics (all equal now)
+- Branch points
+- Pre-existing wormholes
+- Loop rewards as time units
+- Era-based abilities
+
+### Now Defined (October 2025 Implementation)
+- ✅ **Win condition:** First to 3 loops, score = (Fixed Points × 3) + Time Credits
+- ✅ **Time machine mechanics:** Spawns at K after first loop, enables backward movement
+- ✅ **Card deck:** 16 cards implemented (movement, resources, chaos, theft)
+- ✅ **Board structure:** 9 timelines × 21 positions, hexadecimal notation
+- ✅ **Movement system:** Forward/backward/vertical with wormholes
+- ✅ **Loop completion:** Wrap K→0, gain 1 fixed point per loop
+
+### Still Undefined
+- Timeline convergence mechanics (how 9→1 timeline collapse)
+- Time credit costs for actions (currently not consumed)
+- Character cards with asymmetric abilities
+- Era-based abilities (50/50 on inclusion)
+- Advanced Time Machine powers beyond backward movement
+
+---
+
+## CURRENT IMPLEMENTATION STATUS (October 15, 2025)
+
+### Fully Working Demo
+**Location:** `/demo/test/` directory
+**Files:** `index.html` (UI) + `index.js` (logic) + `/classes/` (domain)
+**Status:** ✅ Complete playable game with all core mechanics
+
+### Implemented Features
+
+**Board & Movement:**
+- 9 parallel timelines (A-I), 21 positions each (0-K)
+- Forward movement (always available)
+- Backward movement (requires Time Machine)
+- Vertical movement (creates/uses wormholes)
+- Direction locking (can't go forward AND backward same turn)
+- Forced wormhole traversal (when landing exactly with 0 moves)
+- Loop completion with wrapping (K→0)
+
+**Resources:**
+- Wormholes: 10 per player, create permanent openings
+- Fixed Points: Earn 1 per loop, place on current position
+- Time Credits: 15 per player, modify via cards
+
+**Time Machine:**
+- Spawns at K position after first loop completion
+- Collection by landing on it
+- Stealing by landing on holder
+- Enables backward movement
+- Visual marker (⏰) on holder's token
+- **Bug Fix (Oct 15):** No longer respawns after collection
+
+**Card System (16 cards):**
+- Time Boost: +2/+3 moves
+- Time Drag: -1 move, skip turn
+- Wormhole cards: Gain 2/3 wormholes, collapse random wormhole
+- Credit cards: Gain 3/lose 2 time credits
+- Teleport: Jump to adjacent timeline, forward 3 spaces
+- Interactive: Time Storm (all move), Grand Theft Temporal (steal machine)
+- Anchor: Gain 1 fixed point
+- Silly: Déjà Vu, Butterfly Effect (reroll)
+
+**Win Condition:**
+- First to 3 loops triggers game end
+- Scoring: (Fixed Points × 3) + (Time Credits × 1)
+- Highest score wins
+
+**AI Players:**
+- 3 AI opponents with decision-making
+- Strategy: forced moves, wormhole usage, backward movement, creation
+- Automated turns with delays for visibility
+
+**Visual Features:**
+- Grid board with color-coded elements
+- Player tokens with Time Machine marker
+- Current player panel with full stats
+- Card display panel with last drawn card
+- Movement controls with arrow pad
+- Game log with highlighted important events
+- Debug controls (card selection, dice forcing)
+
+### Architecture Quality
+- **Clean separation:** Domain classes, game logic, UI layer
+- **No DOM in logic:** All game functions are pure
+- **State-driven rendering:** Single updateUI() re-renders everything
+- **Modular code:** Each file has single responsibility
+
+### Testing & Debugging
+- Manual playtesting via HTML interface
+- AI players for automated testing
+- Debug log system for state tracking
+- Forced card/dice selection for scenarios
+- Time Machine state logging
+
+### Known Issues
+- **None** (Time Machine respawn bug fixed October 15)
+
+### Next Development Steps
+1. **Playtest & Balance:** Adjust scoring values, starting resources
+2. **Character Cards:** Design 10+ asymmetric abilities
+3. **Timeline Convergence:** Implement endgame collapse mechanic
+4. **Time Credit Economy:** Add costs for wormhole creation
+5. **More Cards:** Expand deck to 30-50 cards
+6. **Polish:** Animations, sound effects, better visual feedback
+
+### Documentation
+- **MECHANICS.md** - Complete mechanics reference (this update)
+- **CLAUDE.md** - Design history and decisions (this file)
+- **game-001-timelines.md** - Detailed exploration notes
+- **story.md** - Narrative journey of development
+
+---
