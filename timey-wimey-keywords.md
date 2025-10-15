@@ -1,0 +1,1522 @@
+# Timey-Wimey Keyword Collection
+
+**Purpose:** Build comprehensive time/space vocabulary to inspire mechanics, components, abilities, flavor text, character names, board zones, card types, and game terminology.
+
+---
+
+## TIME CONCEPTS
+
+### Movement Through Time
+- Time travel
+- Temporal displacement
+- Chronoshifting
+- Time jumping
+- Temporal navigation
+- Sliding (timeline sliding)
+- Phasing
+- Skipping
+- Rewinding
+- Fast-forwarding
+- Backtracking
+- Slingshot (temporal slingshot)
+- Bounce (time bounce)
+- Hop (chrono-hop)
+- Leaping
+- Vaulting
+- Catapulting
+- Propulsion
+- Ejection
+- Extraction
+- Insertion
+- Injection
+- Translation
+- Transposition
+- Teleportation (temporal)
+- Blinking
+- Warping
+- Folding
+- Stepping
+- Striding
+- Cascading
+- Tumbling
+- Spiraling
+- Looping
+- Cycling
+- Circling
+- Orbiting
+- Oscillating
+
+### Time Periods/Eras
+- Past / Present / Future
+- Prehistoric
+- Ancient
+- Medieval
+- Industrial
+- Modern
+- Future
+- Distant future
+- Near future
+- Deep time
+- Deep past
+- Primordial
+- Primeval
+- Antediluvian
+- Classical
+- Renaissance
+- Enlightenment
+- Contemporary
+- Post-modern
+- Far-flung future
+- End times
+- Heat death
+- Epoch
+- Age
+- Era
+- Period
+- Moment
+- Instant
+- Nanosecond
+- Millennium
+- Eon
+- Aeon
+- Cycle
+- Generation
+- Lifetime
+- Span
+- Duration
+- Interval
+- Window
+- Slice (time slice)
+- Segment
+- Chapter
+- Phase
+- Stage
+- Beat
+- Tick
+- Threshold
+- Dawn
+- Dusk
+- Twilight
+- Zenith
+- Nadir
+
+### Time Quality
+- Linear time
+- Non-linear time
+- Cyclical time
+- Frozen time
+- Accelerated time
+- Dilated time
+- Compressed time
+- Expanded time
+- Relative time
+- Absolute time
+- Subjective time
+- Objective time
+- Perceived time
+- Actual time
+- Proper time
+- Coordinate time
+- Imaginary time
+- Reversible time
+- Irreversible time
+- Continuous time
+- Discrete time
+- Quantized time
+- Smooth time
+- Fragmented time
+- Shattered time
+- Broken time
+- Intact time
+- Whole time
+- Splintered time
+- Layered time
+- Stacked time
+- Parallel time
+- Perpendicular time
+- Orthogonal time
+- Branching time
+- Merging time
+- Converging time
+- Diverging time
+- Elastic time
+- Rigid time
+- Flexible time
+- Viscous time
+- Thick time
+- Thin time
+- Dense time
+- Sparse time
+- Heavy time
+- Light time
+- Dark time
+- Bright time
+- Murky time
+- Clear time
+- Turbulent time
+- Calm time
+- Chaotic time
+- Ordered time
+- Wild time
+- Tame time
+
+---
+
+## SPACE-TIME CONCEPTS
+
+### Physical Concepts
+- Space-time continuum
+- Space-time fabric
+- Continuum
+- Dimension
+- Reality
+- Timeline
+- Worldline
+- Event horizon
+- Singularity
+- Curvature
+- Manifold
+- Topology
+- Geometry
+- Metric
+- Tensor
+- Geodesic
+- Null surface
+- Timelike curve
+- Spacelike curve
+- Light cone
+- Causal structure
+- Conformal boundary
+- Asymptote
+- Embedding
+- Foliation
+- Hypersurface
+- Brane (membrane)
+- Bulk
+- Extra dimension
+- Hidden dimension
+- Compactified dimension
+- Rolled-up dimension
+- Calabi-Yau space
+- Minkowski space
+- Euclidean space
+- Curved space
+- Flat space
+- Warped space
+- Twisted space
+- Knotted space
+- Tangled space
+- Substrate
+- Medium
+- Aether (luminiferous aether)
+- Field
+- Vacuum
+- Plenum
+- Matrix
+
+### Connections/Pathways
+- Wormhole
+- Portal
+- Gateway
+- Bridge
+- Tunnel
+- Conduit
+- Passage
+- Shortcut
+- Nexus
+- Junction
+- Crossroads
+- Intersection
+- Einstein-Rosen bridge
+- Traversable wormhole
+- Morris-Thorne wormhole
+- Lorentzian wormhole
+- Stargate
+- Vortex
+- Corridor
+- Channel
+- Pipeline
+- Artery
+- Vein
+- Capillary
+- Thread
+- Filament
+- Umbilical
+- Tether
+- Link
+- Connection
+- Coupling
+- Interface
+- Membrane
+- Seam
+- Suture
+- Joint
+- Hinge
+- Pivot
+- Node
+- Hub
+- Spoke
+- Network
+- Grid
+- Lattice
+- Web
+- Mesh
+- Switchpoint
+- Transfer station
+- Waypoint
+- Milestone
+- Marker
+
+### Cosmic Objects
+- Black hole
+- White hole
+- Neutron star
+- Pulsar
+- Quasar
+- Supernova
+- Nebula
+- Void
+- Rift
+- Tear
+- Schwarzschild black hole
+- Kerr black hole
+- Rotating black hole
+- Charged black hole
+- Micro black hole
+- Primordial black hole
+- Supermassive black hole
+- Stellar black hole
+- Naked singularity
+- Ring singularity
+- Point singularity
+- Accretion disk
+- Event horizon
+- Photon sphere
+- Ergosphere
+- Hawking radiation
+- Penrose process
+- Cosmic string
+- Domain wall
+- Monopole
+- Texture
+- Defect
+- Soliton
+- Skyrmion
+- Instanton
+- Vacuum bubble
+- False vacuum
+- True vacuum
+- Quantum foam
+- Spacetime foam
+- Planck scale
+- Gravitational wave
+- Gravity well
+- Potential well
+- Energy gradient
+- Curvature singularity
+- Coordinate singularity
+- Rindler horizon
+
+---
+
+## PARADOXES & PROBLEMS
+
+### Paradox Types
+- Paradox
+- Bootstrap paradox
+- Grandfather paradox
+- Predestination paradox
+- Causal loop
+- Temporal paradox
+- Ontological paradox
+- Time loop
+- Infinite loop
+- Closed timelike curve
+- Self-fulfilling prophecy
+- Self-defeating prophecy
+- Retrocausality
+- Backward causation
+- Circular causation
+- Causal chain
+- Causality violation
+- Consistency paradox
+- Information paradox
+- Twin paradox
+- Ladder paradox
+- Pole-barn paradox
+- Ehrenfest paradox
+- Bell's spaceship paradox
+- Novikov self-consistency principle
+- Chronology protection conjecture
+- Destiny trap
+- Fate lock
+- Predetermined event
+- Inevitable outcome
+- Fixed event
+- Mutable event
+- Changeable past
+- Unchangeable past
+- Multiple histories
+- Quantum history
+- Many-worlds paradox
+- Schrödinger's timeline
+- Superposition of events
+- Timeline interference
+- Cross-contamination
+- Temporal contamination
+- Butterfly effect
+- Chaos cascade
+- Ripple effect
+- Domino effect
+- Chain reaction
+
+### Timeline Issues
+- Fracture
+- Break
+- Collapse
+- Divergence
+- Convergence
+- Split
+- Merge
+- Branch
+- Fork
+- Tangle
+- Knot
+- Snarl
+- Bifurcation
+- Trifurcation
+- Multifurcation
+- Splice
+- Suture
+- Tear
+- Rip
+- Rent
+- Gash
+- Wound
+- Scar
+- Lesion
+- Fault
+- Crack
+- Fissure
+- Chasm
+- Abyss
+- Gap
+- Hole
+- Void pocket
+- Missing segment
+- Lost time
+- Skipped time
+- Duplicated time
+- Overlapping timelines
+- Parallel timelines
+- Intersecting timelines
+- Crossing timelines
+- Braided timelines
+- Woven timelines
+- Twisted timelines
+- Knotted timelines
+- Gordian knot
+- Entanglement
+- Entwining
+- Interlacing
+- Interweaving
+- Mesh collision
+- Timeline collision
+- Temporal crash
+- Chronological crash
+- Catastrophic merge
+- Forced convergence
+- Violent divergence
+- Explosive split
+- Fragmentation
+- Splintering
+- Shattering
+- Pulverization
+- Dissolution
+- Disintegration
+- Unraveling
+- Fraying
+- Coming apart
+- Falling apart
+
+### Anomalies
+- Anomaly
+- Distortion
+- Disruption
+- Instability
+- Fluctuation
+- Turbulence
+- Chaos
+- Entropy
+- Decay
+- Erosion
+- Corruption
+- Aberration
+- Deviation
+- Irregularity
+- Abnormality
+- Glitch
+- Bug
+- Error
+- Fault
+- Defect
+- Malfunction
+- Breakdown
+- Failure
+- Degradation
+- Deterioration
+- Warping
+- Bending
+- Twisting
+- Buckling
+- Sagging
+- Stretching
+- Compression
+- Expansion
+- Inflation
+- Deflation
+- Bubble
+- Pocket
+- Blister
+- Boil
+- Pustule
+- Infection
+- Contamination
+- Pollution
+- Taint
+- Stain
+- Blot
+- Smudge
+- Blur
+- Fuzz
+- Static
+- Noise
+- Interference
+- Crosstalk
+- Feedback loop
+- Resonance cascade
+- Harmonic distortion
+- Dissonance
+- Discord
+- Asymmetry
+- Imbalance
+- Skew
+- Tilt
+- Lean
+- Drift
+- Slide
+- Slippage
+- Shift
+- Displacement
+- Misalignment
+- Offset
+- Phase shift
+- Desynchronization
+- Out of phase
+- Out of sync
+- Temporal hiccup
+- Chrono-stutter
+- Time skip
+- Temporal seizure
+- Reality tremor
+- Spacetime quake
+- Temporal earthquake
+- Chronoquake
+
+---
+
+## STABILITY & CONTROL
+
+### Fixing/Anchoring
+- Fixed point
+- Anchor point
+- Temporal anchor
+- Nexus point
+- Keystone
+- Linchpin
+- Fulcrum
+- Pivot
+- Stabilizer
+- Constant
+- Invariant
+
+### States
+- Stable
+- Unstable
+- Locked
+- Unlocked
+- Sealed
+- Open
+- Fluid
+- Rigid
+- Crystallized
+- Malleable
+
+### Control
+- Manipulation
+- Alteration
+- Modification
+- Engineering
+- Architecture
+- Weaving
+- Crafting
+- Shaping
+- Sculpting
+- Orchestration
+
+---
+
+## SCIENTIFIC/PHYSICS TERMS
+
+### Relativity & Physics
+- Relativity
+- Quantum
+- Quantum mechanics
+- Quantum entanglement
+- Superposition
+- Wave function
+- Probability
+- Uncertainty
+- Observer effect
+- Causality
+- Determinism
+- Special relativity
+- General relativity
+- Lorentz transformation
+- Time dilation
+- Length contraction
+- Mass-energy equivalence
+- Spacetime interval
+- Invariance
+- Covariance
+- Frame of reference
+- Inertial frame
+- Non-inertial frame
+- Rest frame
+- Proper frame
+- Simultaneity
+- Relativity of simultaneity
+- Einstein's field equations
+- Stress-energy tensor
+- Ricci curvature
+- Weyl curvature
+- Christoffel symbols
+- Affine connection
+- Parallel transport
+- Quantum field theory
+- Quantum gravity
+- Quantum chromodynamics
+- Quantum electrodynamics
+- String theory
+- M-theory
+- Loop quantum gravity
+- Superstring theory
+- Brane cosmology
+- Holographic principle
+- AdS/CFT correspondence
+- Uncertainty principle (Heisenberg)
+- Complementarity principle (Bohr)
+- Exclusion principle (Pauli)
+- Wave-particle duality
+- Quantum tunneling
+- Quantum decoherence
+- Measurement problem
+- Copenhagen interpretation
+- Many-worlds interpretation
+- Pilot wave theory
+- Consistent histories
+- Objective collapse
+- Hidden variables
+- Bell's theorem
+- EPR paradox
+- Non-locality
+- Action at a distance
+- Spooky action
+
+### Speed & Motion
+- Light speed
+- Faster than light (FTL)
+- Subluminal
+- Superluminal
+- Velocity
+- Acceleration
+- Momentum
+- Inertia
+- Trajectory
+- Speed of light (c)
+- Universal speed limit
+- Relativistic speed
+- Non-relativistic speed
+- Proper velocity
+- Coordinate velocity
+- Four-velocity
+- Four-momentum
+- Rapidity
+- Boost
+- Galilean transformation
+- Doppler shift
+- Relativistic Doppler effect
+- Aberration
+- Redshift
+- Blueshift
+- Time-of-flight
+- Propagation
+- Transmission
+- Conveyance
+- Transport
+- Displacement
+- Translation
+- Rotation
+- Revolution
+- Precession
+- Nutation
+- Libration
+- Oscillation
+- Vibration
+- Undulation
+- Pulsation
+- Beat frequency
+- Phase velocity
+- Group velocity
+- Subluminal velocity
+- Luminal velocity
+- Superluminal velocity
+- Infinite velocity
+- Instantaneous
+
+### Energy/Power
+- Temporal energy
+- Chronon (theoretical time particle)
+- Tachyon (theoretical FTL particle)
+- Flux
+- Field
+- Radiation
+- Emission
+- Resonance
+- Frequency
+- Wavelength
+- Amplitude
+- Period
+- Cycle
+- Oscillation
+- Harmonic
+- Overtone
+- Fundamental frequency
+- Energy density
+- Power density
+- Intensity
+- Luminosity
+- Radiance
+- Irradiance
+- Entropy
+- Enthalpy
+- Gibbs free energy
+- Helmholtz free energy
+- Internal energy
+- Kinetic energy
+- Potential energy
+- Rest energy
+- Binding energy
+- Activation energy
+- Zero-point energy
+- Vacuum energy
+- Dark energy
+- Negative energy
+- Exotic matter
+- Negative mass
+- Casimir effect
+- Unruh effect
+- Hawking temperature
+- Black body radiation
+- Thermal radiation
+- Electromagnetic radiation
+- Gravitational radiation
+- Cherenkov radiation
+- Synchrotron radiation
+- Bremsstrahlung
+- Annihilation
+- Pair production
+- Decay
+- Radioactive decay
+- Half-life
+- Mean lifetime
+- Decay constant
+- Activity
+- Flux density
+- Field strength
+- Magnetic field
+- Electric field
+- Gravitational field
+- Potential field
+- Scalar field
+- Vector field
+- Tensor field
+- Gauge field
+- Higgs field
+- Inflaton field
+- Dilaton field
+- Axion field
+- Quintessence
+- Phantom energy
+
+---
+
+## DEVICES & TECHNOLOGY
+
+### The Machine
+- Time machine
+- Temporal device
+- Chrono-engine
+- Time vessel
+- Temporal navigator
+- Chronosphere
+- Time capsule
+- Temporal core
+
+### Components & Fuel
+- Time machine fuel
+- Temporal battery
+- Chrono-crystal
+- Time core
+- Flux capacitor
+- Temporal coil
+- Phase inverter
+- Reality stabilizer
+- Paradox dampener
+
+### Tools
+- Scanner
+- Detector
+- Compass
+- Navigator
+- Map
+- Chart
+- Beacon
+- Transmitter
+- Receiver
+
+---
+
+## ACTIONS & VERBS
+
+### Movement
+- Travel
+- Journey
+- Navigate
+- Traverse
+- Cross
+- Shift
+- Slide
+- Jump
+- Leap
+- Drift
+- Float
+- Plunge
+
+### Creation/Destruction
+- Forge
+- Create
+- Build
+- Construct
+- Establish
+- Break
+- Shatter
+- Destroy
+- Collapse
+- Dismantle
+- Erase
+
+### Interaction
+- Lock
+- Unlock
+- Seal
+- Open
+- Bind
+- Release
+- Tether
+- Sever
+- Connect
+- Disconnect
+- Link
+- Unlink
+
+### Discovery
+- Discover
+- Reveal
+- Uncover
+- Expose
+- Detect
+- Sense
+- Perceive
+- Observe
+- Witness
+
+---
+
+## METAPHORICAL/POETIC TERMS
+
+### Flow/Water Metaphors
+- Stream
+- Current
+- Flow
+- Tide
+- Wave
+- Ripple
+- Eddy
+- Whirlpool
+- Maelstrom
+- Cascade
+- River
+- Brook
+- Creek
+- Tributary
+- Confluence
+- Delta
+- Estuary
+- Rapids
+- Waterfall
+- Cataract
+- Pool
+- Pond
+- Lake
+- Ocean
+- Sea
+- Bay
+- Gulf
+- Strait
+- Channel
+- Undertow
+- Undercurrent
+- Crosscurrent
+- Riptide
+- Surge
+- Swell
+- Breaker
+- Crest
+- Trough
+- Foam
+- Spray
+- Mist
+- Vapor
+- Droplet
+- Torrent
+- Deluge
+- Flood
+- Inundation
+- Ebb
+- Flow and ebb
+- Spring tide
+- Neap tide
+- Tidal wave
+- Tsunami
+- Wake
+- Bow wave
+- Stern wave
+- Splash
+- Plunge
+- Dive
+- Submerge
+- Surface
+- Emerge
+- Drain
+- Seepage
+- Leak
+- Drip
+- Trickle
+- Gush
+- Spout
+- Fountain
+- Geyser
+- Wellspring
+- Source
+- Mouth
+- Headwaters
+- Backwater
+- Stagnant
+- Still waters
+- Turbulent waters
+- Calm waters
+- Choppy
+- Roiling
+- Bubbling
+- Frothing
+- Churning
+- Swirling
+
+### Thread/Fabric Metaphors
+- Thread
+- Strand
+- Fiber
+- Weave
+- Tapestry
+- Fabric
+- Mesh
+- Web
+- Network
+- Lattice
+- Yarn
+- Cord
+- Rope
+- Cable
+- String
+- Filament
+- Line
+- Twine
+- Braid
+- Plait
+- Knot
+- Tie
+- Bind
+- Stitch
+- Seam
+- Hem
+- Edge
+- Border
+- Fringe
+- Tassel
+- Warp
+- Weft
+- Woof
+- Shuttle
+- Loom
+- Spindle
+- Spool
+- Bobbin
+- Pattern
+- Design
+- Motif
+- Embroidery
+- Needlework
+- Patchwork
+- Quilt
+- Blanket
+- Cloth
+- Textile
+- Material
+- Canvas
+- Linen
+- Silk
+- Cotton
+- Wool
+- Synthetic
+- Gossamer
+- Gauze
+- Veil
+- Shroud
+- Cloak
+- Mantle
+- Layer
+- Ply
+- Thickness
+- Thinness
+- Texture
+- Grain
+- Nap
+- Pile
+- Smooth
+- Rough
+- Coarse
+- Fine
+- Delicate
+- Sturdy
+- Frayed
+- Torn
+- Whole
+- Intact
+- Pristine
+- Worn
+- Threadbare
+- Tattered
+- Ragged
+
+### Path/Journey Metaphors
+- Path
+- Route
+- Road
+- Way
+- Trail
+- Track
+- Course
+- Vector
+- Trajectory
+- Odyssey
+- Journey
+- Voyage
+- Expedition
+- Quest
+- Trek
+- March
+- Pilgrimage
+- Sojourn
+- Wandering
+- Roaming
+- Meandering
+- Detour
+- Shortcut
+- Bypass
+- Diversion
+- Alternate route
+- Main road
+- Side road
+- Back road
+- Highway
+- Freeway
+- Interstate
+- Boulevard
+- Avenue
+- Street
+- Lane
+- Alley
+- Passage
+- Corridor
+- Hallway
+- Tunnel
+- Bridge
+- Crossing
+- Ford
+- Stepping stones
+- Milestone
+- Waypoint
+- Landmark
+- Signpost
+- Marker
+- Beacon
+- Guidepost
+- Compass rose
+- North star
+- Horizon
+- Destination
+- Origin
+- Starting point
+- Endpoint
+- Midpoint
+- Checkpoint
+- Rest stop
+- Wayside
+- Fork in the road
+- Crossroads
+- Junction
+- Intersection
+- Roundabout
+- Cloverleaf
+- Interchange
+- Exit
+- Entrance
+- Ramp
+- Onramp
+- Offramp
+- Roadblock
+- Obstacle
+- Barrier
+- Hurdle
+- Detour
+- Dead end
+- Cul-de-sac
+- Loop
+- Circuit
+- Orbit
+- Spiral
+- Zigzag
+- Winding path
+- Straight path
+- Narrow path
+- Wide road
+- Open road
+- Beaten path
+- Untrodden path
+- Blazing a trail
+- Following footsteps
+- Retracing steps
+- Going forward
+- Going backward
+- Standing still
+- Lost
+- Found
+- Stranded
+- Arriving
+- Departing
+- Passing through
+
+### Light/Vision Metaphors
+- Illumination
+- Darkness
+- Shadow
+- Reflection
+- Refraction
+- Prism
+- Spectrum
+- Rainbow
+- Glimmer
+- Gleam
+- Glow
+- Radiance
+- Brilliance
+- Luminescence
+- Phosphorescence
+- Fluorescence
+- Incandescence
+- Shimmer
+- Sparkle
+- Twinkle
+- Flash
+- Flare
+- Blaze
+- Beacon
+- Torch
+- Lantern
+- Candle
+- Flame
+- Ember
+- Eclipse
+- Penumbra
+- Umbra
+- Dawn
+- Dusk
+- Twilight
+- Noon
+- Midnight
+- Golden hour
+- Blue hour
+- Horizon
+- Vista
+- Panorama
+- Perspective
+- Viewpoint
+- Vantage point
+- Blind spot
+- Clear view
+- Obscured view
+- Haze
+- Fog
+- Mist
+- Clarity
+- Focus
+- Blur
+- Sharp
+- Fuzzy
+
+### Music/Sound Metaphors
+- Rhythm
+- Beat
+- Tempo
+- Cadence
+- Meter
+- Measure
+- Note
+- Chord
+- Harmony
+- Melody
+- Discord
+- Dissonance
+- Consonance
+- Resonance
+- Vibration
+- Frequency
+- Pitch
+- Tone
+- Timbre
+- Dynamics
+- Volume
+- Crescendo
+- Diminuendo
+- Forte
+- Piano
+- Allegro
+- Andante
+- Adagio
+- Presto
+- Staccato
+- Legato
+- Pizzicato
+- Tremolo
+- Vibrato
+- Glissando
+- Arpeggio
+- Scale
+- Octave
+- Interval
+- Major
+- Minor
+- Key
+- Signature
+- Clef
+- Staff
+- Bar
+- Rest
+- Pause
+- Silence
+- Echo
+- Reverberation
+- Amplification
+- Muffled
+- Clear
+- Symphony
+- Orchestra
+- Solo
+- Duet
+- Ensemble
+- Chorus
+- Refrain
+- Verse
+- Bridge
+- Coda
+- Finale
+
+### Building/Architecture Metaphors
+- Foundation
+- Framework
+- Scaffold
+- Structure
+- Architecture
+- Blueprint
+- Design
+- Plan
+- Construction
+- Demolition
+- Build
+- Destroy
+- Erect
+- Collapse
+- Column
+- Pillar
+- Beam
+- Girder
+- Support
+- Buttress
+- Arch
+- Keystone
+- Cornerstone
+- Capstone
+- Wall
+- Floor
+- Ceiling
+- Roof
+- Door
+- Window
+- Portal
+- Gateway
+- Entrance
+- Exit
+- Threshold
+- Hallway
+- Room
+- Chamber
+- Vault
+- Tower
+- Spire
+- Pinnacle
+- Base
+- Summit
+- Level
+- Story
+- Basement
+- Attic
+- Stable
+- Unstable
+- Solid
+- Shaky
+- Sturdy
+- Fragile
+- Permanent
+- Temporary
+- Ruins
+- Reconstruction
+
+---
+
+## PEOPLE/ROLES
+
+### Travelers
+- Time traveler
+- Chrononaut
+- Temporal navigator
+- Time engineer
+- Timeline architect
+- Temporal agent
+- Chronographer
+- Time weaver
+- Reality shifter
+- Paradox walker
+
+### Character Archetypes
+- The Pioneer
+- The Drifter
+- The Anchor
+- The Saboteur
+- The Historian
+- The Futurist
+- The Architect
+- The Observer
+- The Paradox
+- The Guide
+- The Hunter
+- The Survivor
+- The Diplomat
+- The Rogue
+- The Scientist
+
+---
+
+## CONSEQUENCES & EFFECTS
+
+### Positive
+- Restoration
+- Repair
+- Healing
+- Synchronization
+- Harmony
+- Alignment
+- Balance
+- Equilibrium
+- Clarity
+- Crystallization
+
+### Negative
+- Damage
+- Harm
+- Wound
+- Scar
+- Corruption
+- Contamination
+- Infection
+- Bleeding (timeline bleeding)
+- Leakage
+- Spillage
+
+### Neutral/Transformative
+- Mutation
+- Evolution
+- Transformation
+- Metamorphosis
+- Shift
+- Change
+- Variation
+- Permutation
+- Echo
+- Reflection
+
+---
+
+## ZONES & LOCATIONS
+
+### Board Areas
+- The Primordial Zone
+- The Ancient Sector
+- The Medieval Quarter
+- The Industrial Belt
+- The Modern District
+- The Future Horizon
+- The Deep Future
+- The Void
+- The Nexus
+- The Convergence Point
+
+### Special Spaces
+- Temporal hotspot
+- Dead zone
+- Null space
+- Wild zone
+- Stable region
+- Chaos sector
+- Safe haven
+- Danger zone
+- No-man's-time
+- Frontier
+
+---
+
+## GAME-SPECIFIC TERMS (Emerging)
+
+### Mechanics
+- Time units
+- Timeline forging
+- Timeline following
+- Fixed point placement
+- Checkpoint locking
+- Getting stranded
+- Being kinged
+- Phase 1 / Phase 2
+- Corruption phase
+- Traffic (on timelines)
+
+### States
+- Ahead in time
+- Behind in time
+- Stuck
+- Stranded
+- Kinged
+- Racing
+- Corrupting
+- Locked in
+- Exposed
+- Vulnerable
+
+---
+
+## UNUSED BUT COOL WORDS
+
+*(Words that might not fit but sound awesome)*
+
+- Achronal
+- Asynchronous
+- Bifurcation
+- Chronology
+- Desynchronization
+- Eigentime
+- Eternalism
+- Hyperbolic
+- Inevitability
+- Juncture
+- Presentism
+- Simultaneity
+- Synchronicity
+- Tessellation
+- Temporal lensing
+- Temporal wake
+- Timescape
+- Transient
+
+---
+
+## POTENTIAL USES
+
+**Character Names:**
+- "The Anchor" - gets extra fixed points
+- "The Drifter" - bonus when following timelines
+- "The Rift Walker" - can use wormholes cheaper
+
+**Card Types:**
+- Paradox Cards
+- Anomaly Events
+- Temporal Boosts
+- Stabilizer Cards
+
+**Board Zones:**
+- The Convergence (endpoint area)
+- Dead Zones (harder to traverse)
+- Nexus Points (major junctions)
+
+**Abilities:**
+- "Temporal Acceleration" - move faster
+- "Timeline Weaving" - create connections
+- "Chronoshield" - protect from attacks
+
+**Flavor Text:**
+- "The timeline fractured at his touch"
+- "She anchored herself in the prehistoric, waiting"
+- "The machine hummed with temporal energy"
+
+---
+
+## TO ADD
+
+- [ ] More character archetype names
+- [ ] Puns and wordplay
+- [ ] Pop culture references (Doctor Who, Back to the Future, etc.)
+- [ ] Event/card names
+- [ ] Victory condition terminology
+- [ ] Component names (tokens, markers, etc.)
+
+---
+
+*This is a living document - add new discoveries as the game develops!*
