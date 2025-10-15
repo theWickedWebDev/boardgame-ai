@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timeline Racing - Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: #1a1a1a;
+      color: #fff;
+      padding: 20px;
+    }
+
+    .board-container {
+      max-width: 1600px;
+      margin: 0 auto;
+      background: #2a2a2a;
+      padding: 20px;
+      border-radius: 8px;
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: 250px 1fr 250px;
+      gap: 20px;
+    }
+
+    .current-player-panel {
+      background: #333;
+      padding: 20px;
+      border-radius: 8px;
+      border: 3px solid #555;
+    }
+
+    .current-player-panel h2 {
+      margin-bottom: 15px;
+      font-size: 18px;
+      color: #ffff44;
+      text-align: center;
+    }
+
+    .current-player-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 36px;
+      color: #fff;
+    }
+
+    .current-player-details {
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .current-player-details div {
+      margin-bottom: 8px;
+      padding: 8px;
+      background: #2a2a2a;
+      border-radius: 4px;
+    }
+
+    .current-player-details .label {
+      color: #888;
+      font-size: 11px;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .current-player-details .value {
+      color: #fff;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .current-card-panel {
+      margin-top: 15px;
+      padding: 12px;
+      background: #2a2a2a;
+      border-radius: 8px;
+      border: 2px solid #666;
+    }
+
+    .current-card-panel h3 {
+      font-size: 12px;
+      color: #888;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .card-display {
+      background: #1a1a1a;
+      padding: 10px;
+      border-radius: 6px;
+      border: 2px solid #444;
+    }
+
+    .card-name {
+      font-weight: bold;
+      font-size: 14px;
+      color: #ffff44;
+      margin-bottom: 4px;
+    }
+
+    .card-description {
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    .card-category-positive { border-color: #449944; }
+    .card-category-negative { border-color: #994444; }
+    .card-category-choice { border-color: #444499; }
+    .card-category-interactive { border-color: #994499; }
+    .card-category-silly { border-color: #aa7733; }
+
+    .deck-info {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #666;
+      text-align: center;
+    }
+
+    .column-headers {
+      display: grid;
+      grid-template-columns: 50px repeat(21, 50px);
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #888;
+    }
+
+    .column-header {
+      text-align: center;
+    }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 50px repeat(21, 50px);
+      margin-bottom: 5px;
+      align-items: center;
+    }
+
+    .timeline-label {
+      font-weight: bold;
+      font-size: 18px;
+      text-align: center;
+    }
+
+    .node {
+      width: 40px;
+      height: 40px;
+      border: 2px solid #444;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #333;
+      position: relative;
+      margin: 0 auto;
+      transition: all 0.2s;
+    }
+
+    .node.path-highlight {
+      box-shadow: 0 0 10px 2px rgba(255, 255, 100, 0.6);
+      border-color: #ffff44;
+    }
+
+    .node.fixed-point {
+      background: #ffa500;
+      border-color: #ff8c00;
+    }
+
+    .node.fixed-point::after {
+      content: 'F';
+      color: #000;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .node.wormhole {
+      background: #9370db;
+      border-color: #8a2be2;
+    }
+
+    .node.wormhole::after {
+      content: 'W';
+      color: #fff;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .node.time-machine {
+      background: #ffd700;
+      border-color: #ffed4e;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .node.time-machine::after {
+      content: '⏰';
+      font-size: 20px;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 5px #ffd700; }
+      50% { box-shadow: 0 0 15px #ffd700, 0 0 25px #ffd700; }
+    }
+
+    .player {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 11px;
+      color: #fff;
+      z-index: 10;
+      transition: all 0.2s;
+    }
+
+    .player.p1 { background: #ff4444; }
+    .player.p2 { background: #4444ff; }
+    .player.p3 { background: #55dd55; }
+    .player.p4 { background: #ffaa44; }
+
+    .player.inactive {
+      opacity: 0.4;
+      filter: grayscale(30%);
+    }
+
+    .controls {
+      margin-top: 20px;
+      padding: 20px;
+      background: #333;
+      border-radius: 8px;
+    }
+
+    .controls h2 {
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+
+    .turn-info {
+      margin-bottom: 15px;
+      font-size: 16px;
+      color: #ffff44;
+    }
+
+    .dice-roll {
+      font-size: 48px;
+      margin: 10px 0;
+      color: #ffff44;
+    }
+
+    .dice-buttons {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .dice-buttons.hidden {
+      display: none;
+    }
+
+    .dice-btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .movement-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin: 15px 0;
+      padding: 15px;
+      background: #2a2a2a;
+      border-radius: 8px;
+    }
+
+    .movement-controls.hidden {
+      display: none;
+    }
+
+    .movement-info {
+      font-size: 14px;
+      color: #ffff44;
+      margin-bottom: 5px;
+    }
+
+    .direction-grid {
+      display: grid;
+      grid-template-columns: 50px 50px 50px;
+      grid-template-rows: 50px 50px 50px;
+      gap: 5px;
+    }
+
+    .dir-btn {
+      width: 50px;
+      height: 50px;
+      padding: 0;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dir-btn.left { grid-column: 1; grid-row: 2; }
+    .dir-btn.up { grid-column: 2; grid-row: 1; }
+    .dir-btn.down { grid-column: 2; grid-row: 3; }
+    .dir-btn.right { grid-column: 3; grid-row: 2; }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 14px;
+      font-family: 'Courier New', monospace;
+      background: #4a4a4a;
+      color: #fff;
+      border: 2px solid #666;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: #5a5a5a;
+      border-color: #888;
+    }
+
+    button:disabled {
+      background: #2a2a2a;
+      color: #666;
+      cursor: not-allowed;
+      border-color: #444;
+    }
+
+    button.primary {
+      background: #4444ff;
+      border-color: #6666ff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: #5555ff;
+    }
+
+    button.success {
+      background: #449944;
+      color: #fff;
+      border-color: #558855;
+    }
+
+    button.success:hover:not(:disabled) {
+      background: #55aa55;
+    }
+
+    .log {
+      margin-top: 15px;
+      padding: 15px;
+      background: #2a2a2a;
+      border-radius: 4px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+
+    .log-entry {
+      margin-bottom: 5px;
+      color: #aaa;
+    }
+
+    .log-entry.highlight {
+      color: #ffff44;
+    }
+
+    .player-info {
+      margin-top: 30px;
+      padding: 20px;
+      background: #333;
+      border-radius: 8px;
+    }
+
+    .player-info h2 {
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+
+    .player-stat {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .player-stat .icon {
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      margin-right: 10px;
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="board-container">
+    <div class="game-layout">
+      <!-- Current Player Panel (Left Side) -->
+      <div class="current-player-panel">
+        <h2>Current Player</h2>
+        <div id="current-player-avatar" class="current-player-avatar"></div>
+        <div id="current-player-details" class="current-player-details"></div>
+      </div>
+
+      <!-- Main Game Area (Right Side) -->
+      <div class="main-game-area">
+        <!-- Column headers -->
+        <div class="column-headers">
+      <div class="column-header"></div>
+      <div class="column-header">0</div>
+      <div class="column-header">1</div>
+      <div class="column-header">2</div>
+      <div class="column-header">3</div>
+      <div class="column-header">4</div>
+      <div class="column-header">5</div>
+      <div class="column-header">6</div>
+      <div class="column-header">7</div>
+      <div class="column-header">8</div>
+      <div class="column-header">9</div>
+      <div class="column-header">A</div>
+      <div class="column-header">B</div>
+      <div class="column-header">C</div>
+      <div class="column-header">D</div>
+      <div class="column-header">E</div>
+      <div class="column-header">F</div>
+      <div class="column-header">G</div>
+      <div class="column-header">H</div>
+      <div class="column-header">I</div>
+      <div class="column-header">J</div>
+      <div class="column-header">K</div>
+    </div>
+
+    <div id="board"></div>
+
+    <div class="controls">
+      <h2>Turn Controls</h2>
+      <div class="turn-info" id="turn-info">Initializing...</div>
+      <div class="dice-roll" id="dice-display"></div>
+
+      <!-- Card Draw Buttons -->
+      <div id="card-draw-buttons" class="dice-buttons">
+        <button id="draw-card-btn" class="success" style="width: 100%;">Draw Random Card</button>
+        <button id="card-0" class="dice-btn" style="width: auto; font-size: 10px; padding: 5px;" title="Temporal Acceleration: +2 moves this turn">T.Accel</button>
+        <button id="card-1" class="dice-btn" style="width: auto; font-size: 10px; padding: 5px;" title="Quantum Leap: +3 moves this turn">Q.Leap</button>
+        <button id="card-2" class="dice-btn" style="width: auto; font-size: 10px; padding: 5px;" title="Temporal Drag: -1 move this turn">T.Drag</button>
+        <button id="card-3" class="dice-btn" style="width: auto; font-size: 10px; padding: 5px;" title="Paradox Loop: Skip your turn!">Paradox</button>
+        <button id="card-4" class="dice-btn" style="width: auto; font-size: 10px; padding: 5px;" title="Wormhole Discovery: Gain 2 wormholes">W.Disc</button>
+        <button id="card-5" class="dice-btn" style="width: auto; font-size: 10px; padding: 5px;" title="Spatial Rift: Gain 3 wormholes">S.Rift</button>
+        <button id="card-6" class="dice-btn" style="width: auto; font-size: 10px; padding: 5px;" title="Chrono Bonus: Gain 3 time credits">C.Bonus</button>
+        <button id="card-7" class="dice-btn" style="width: auto; font-size: 10px; padding: 5px;" title="Time Tax: Lose 2 time credits">T.Tax</button>
+        <button id="card-8" class="dice-btn" style="width: auto; font-size: 10px; padding: 5px;" title="Timeline Jump: Move to adjacent timeline (random)">T.Jump</button>
+        <button id="card-9" class="dice-btn" style="width: auto; font-size: 10px; padding: 5px;" title="Forward Flash: Jump forward 3 spaces">F.Flash</button>
+        <button id="card-10" class="dice-btn" style="width: auto; font-size: 10px; padding: 5px;" title="Time Storm: All players move forward 1 (avoiding wormholes)">Storm</button>
+        <button id="card-11" class="dice-btn" style="width: auto; font-size: 10px; padding: 5px;" title="Wormhole Collapse: Remove 1 random wormhole">W.Coll</button>
+        <button id="card-12" class="dice-btn" style="width: auto; font-size: 10px; padding: 5px;" title="Temporal Anchor: Gain 1 fixed point">T.Anchor</button>
+        <button id="card-13" class="dice-btn" style="width: auto; font-size: 10px; padding: 5px;" title="Grand Theft Temporal: Steal the Time Machine from its holder!">G.T.T</button>
+        <button id="card-14" class="dice-btn" style="width: auto; font-size: 10px; padding: 5px;" title="Déjà Vu: Nothing happens... or did it?">DéjàVu</button>
+        <button id="card-15" class="dice-btn" style="width: auto; font-size: 10px; padding: 5px;" title="Butterfly Effect: Roll the dice again">Butter</button>
+      </div>
+
+      <!-- Dice Roll Buttons -->
+      <div id="dice-roll-buttons" class="dice-buttons">
+        <button id="force-1" class="dice-btn">1</button>
+        <button id="force-2" class="dice-btn">2</button>
+        <button id="force-3" class="dice-btn">3</button>
+        <button id="force-4" class="dice-btn">4</button>
+        <button id="force-5" class="dice-btn">5</button>
+        <button id="force-6" class="dice-btn">6</button>
+        <button id="roll-btn" class="primary">Roll</button>
+      </div>
+
+      <!-- Movement Controls -->
+      <div id="movement-controls" class="movement-controls hidden">
+        <div class="movement-info" id="movement-info">Moves remaining: 0</div>
+        <div class="direction-grid">
+          <button id="dir-left" class="dir-btn left" disabled>←</button>
+          <button id="dir-up" class="dir-btn up">↑</button>
+          <button id="dir-down" class="dir-btn down">↓</button>
+          <button id="dir-right" class="dir-btn right">→</button>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button id="create-wormhole-btn" disabled>Create Wormhole</button>
+        <button id="place-fixed-btn" disabled>Place Fixed Point</button>
+      </div>
+      <div class="log" id="log"></div>
+    </div>
+
+        <div class="player-info">
+          <h2>Players</h2>
+          <div id="player-stats"></div>
+        </div>
+      </div>
+
+      <!-- Card Panel (Right Side) -->
+      <div class="current-player-panel">
+        <h2>Last Card Drawn</h2>
+        <div class="current-card-panel">
+          <div id="current-card-display" class="card-display">
+            <div class="card-name">No card yet</div>
+            <div class="card-description">Draw a card to begin</div>
+          </div>
+          <div id="deck-info" class="deck-info"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load classes first -->
+  <script src="../classes/player.js"></script>
+  <script src="../classes/card.js"></script>
+  <script src="../classes/deck.js"></script>
+  <script src="../classes/board.js"></script>
+  <script src="../classes/game.js"></script>
+
+  <!-- Load game logic -->
+  <script src="index.js"></script>
+
+  <!-- DOM Manipulation Only -->
+  <script>
+    // ==========================================
+    // DEBUG LOGGING TO FILE
+    // ==========================================
+    const debugLog = [];
+
+    function logDebug(message, data = null) {
+      const entry = {
+        timestamp: Date.now(),
+        message: message,
+        data: data ? JSON.stringify(data, null, 2) : null
+      };
+      debugLog.push(entry);
+      console.log(message, data);
+    }
+
+    function downloadDebugLog() {
+      const logText = debugLog.map(entry => {
+        let line = `[${new Date(entry.timestamp).toISOString()}] ${entry.message}`;
+        if (entry.data) {
+          line += '\n' + entry.data;
+        }
+        return line;
+      }).join('\n\n');
+
+      const blob = new Blob([logText], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'debug-log.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Add download button
+    window.addEventListener('load', () => {
+      const btn = document.createElement('button');
+      btn.textContent = 'Download Debug Log';
+      btn.style.position = 'fixed';
+      btn.style.top = '10px';
+      btn.style.right = '10px';
+      btn.style.zIndex = '10000';
+      btn.onclick = downloadDebugLog;
+      document.body.appendChild(btn);
+    });
+
+    // ==========================================
+    // DOM RENDERING - No game logic here
+    // ==========================================
+
+    function renderBoard() {
+      const state = getGameState();
+      if (!state) return;
+
+      const sameObject = state.board === game.board;
+      logDebug('renderBoard called', {
+        'state.board.timeMachine': state.board.timeMachine,
+        'game.board.timeMachine': game.board.timeMachine,
+        'sameObject': sameObject
+      });
+
+      const boardEl = document.getElementById('board');
+      boardEl.innerHTML = '';
+
+      TIMELINES.forEach(timeline => {
+        const row = document.createElement('div');
+        row.className = 'timeline-row';
+
+        // Timeline label
+        const label = document.createElement('div');
+        label.className = 'timeline-label';
+        label.textContent = timeline;
+        row.appendChild(label);
+
+        // Nodes
+        COLUMNS.forEach((col, colIdx) => {
+          const node = document.createElement('div');
+          node.className = 'node';
+
+          // Check if this node is in the current player's path this turn
+          if (state.currentPlayer.pathThisTurn) {
+            const inPath = state.currentPlayer.pathThisTurn.some(p =>
+              p.timeline === timeline && p.position === colIdx
+            );
+            if (inPath) {
+              node.classList.add('path-highlight');
+            }
+          }
+
+          // Check for fixed point
+          if (state.board.hasFixedPoint(timeline, colIdx)) {
+            node.classList.add('fixed-point');
+          }
+
+          // Check for wormhole
+          if (state.board.hasWormhole(timeline, colIdx)) {
+            node.classList.add('wormhole');
+          }
+
+          // Check for Time Machine
+          if (state.board.hasTimeMachine(timeline, colIdx)) {
+            logDebug(`Rendering Time Machine at ${timeline}-${colIdx}`, {
+              'state.board.timeMachine': state.board.timeMachine,
+              'game.board.timeMachine': game.board.timeMachine
+            });
+            node.classList.add('time-machine');
+          }
+
+          // Add players at this position with offset positioning
+          const playersHere = state.players.filter(p => p.isAt(timeline, colIdx));
+          playersHere.forEach((player, index) => {
+            const playerEl = document.createElement('div');
+            playerEl.className = `player p${player.id}`;
+
+            // Dim inactive players
+            if (player.id !== state.currentPlayer.id) {
+              playerEl.classList.add('inactive');
+            }
+
+            playerEl.textContent = player.id;
+
+            // Add Time Machine marker if this player has it
+            if (player.hasTimeMachine) {
+              const tmMarker = document.createElement('div');
+              tmMarker.textContent = '⏰';
+              tmMarker.style.position = 'absolute';
+              tmMarker.style.top = '-2px';
+              tmMarker.style.right = '-2px';
+              tmMarker.style.fontSize = '14px';
+              tmMarker.style.lineHeight = '1';
+              tmMarker.style.pointerEvents = 'none';
+              playerEl.appendChild(tmMarker);
+            }
+
+            // Position players with offsets if multiple at same spot
+            if (playersHere.length === 1) {
+              // Center single player
+              playerEl.style.top = '50%';
+              playerEl.style.left = '50%';
+              playerEl.style.transform = 'translate(-50%, -50%)';
+            } else if (playersHere.length === 2) {
+              // Split two players horizontally
+              if (index === 0) {
+                playerEl.style.top = '50%';
+                playerEl.style.left = '25%';
+                playerEl.style.transform = 'translate(-50%, -50%)';
+              } else {
+                playerEl.style.top = '50%';
+                playerEl.style.left = '75%';
+                playerEl.style.transform = 'translate(-50%, -50%)';
+              }
+            } else if (playersHere.length === 3) {
+              // Arrange three players in triangle
+              if (index === 0) {
+                playerEl.style.top = '30%';
+                playerEl.style.left = '50%';
+                playerEl.style.transform = 'translate(-50%, -50%)';
+              } else if (index === 1) {
+                playerEl.style.top = '70%';
+                playerEl.style.left = '30%';
+                playerEl.style.transform = 'translate(-50%, -50%)';
+              } else {
+                playerEl.style.top = '70%';
+                playerEl.style.left = '70%';
+                playerEl.style.transform = 'translate(-50%, -50%)';
+              }
+            }
+
+            node.appendChild(playerEl);
+          });
+
+          row.appendChild(node);
+        });
+
+        boardEl.appendChild(row);
+      });
+    }
+
+    // Store last drawn card globally for display
+    let lastDrawnCard = null;
+
+    function renderCurrentPlayer() {
+      const state = getGameState();
+      if (!state) return;
+
+      const player = state.currentPlayer;
+      const colors = ['#ff4444', '#4444ff', '#55dd55', '#ffaa44'];
+
+      // Update avatar
+      const avatarEl = document.getElementById('current-player-avatar');
+      avatarEl.textContent = player.id;
+      avatarEl.style.background = colors[player.id - 1];
+
+      // Update details
+      const detailsEl = document.getElementById('current-player-details');
+      detailsEl.innerHTML = `
+        <div>
+          <span class="label">Name</span>
+          <span class="value">${player.name}</span>
+        </div>
+        <div>
+          <span class="label">Position</span>
+          <span class="value">${player.timeline}-${COLUMNS[player.position]}</span>
+        </div>
+        <div>
+          <span class="label">Time Credits</span>
+          <span class="value">${player.timeCredits}</span>
+        </div>
+        <div>
+          <span class="label">Wormholes</span>
+          <span class="value">${player.wormholes}</span>
+        </div>
+        <div>
+          <span class="label">Fixed Points</span>
+          <span class="value">${player.fixedPoints}</span>
+        </div>
+        <div>
+          <span class="label">Loops Completed</span>
+          <span class="value">${player.loopsCompleted}</span>
+        </div>
+        <div style="background: ${player.hasTimeMachine ? '#ffd700' : '#2a2a2a'}; border: 2px solid ${player.hasTimeMachine ? '#ffed4e' : '#444'};">
+          <span class="label">Time Machine</span>
+          <span class="value">${player.hasTimeMachine ? '⏰ YES' : '❌ NO'}</span>
+        </div>
+      `;
+    }
+
+    function renderCurrentCard() {
+      const state = getGameState();
+      if (!state) return;
+
+      const cardDisplayEl = document.getElementById('current-card-display');
+      const deckInfoEl = document.getElementById('deck-info');
+
+      if (lastDrawnCard) {
+        cardDisplayEl.className = `card-display card-category-${lastDrawnCard.category}`;
+        cardDisplayEl.innerHTML = `
+          <div class="card-name">${lastDrawnCard.name}</div>
+          <div class="card-description">${lastDrawnCard.description}</div>
+        `;
+      } else {
+        cardDisplayEl.className = 'card-display';
+        cardDisplayEl.innerHTML = `
+          <div class="card-name">No card yet</div>
+          <div class="card-description">Roll dice to draw a card</div>
+        `;
+      }
+
+      // Show deck info
+      if (state.board && game.deck) {
+        const deckSize = game.deck.size();
+        const discardSize = game.deck.discardSize();
+        deckInfoEl.textContent = `Deck: ${deckSize} | Discard: ${discardSize}`;
+      }
+    }
+
+    function renderPlayerStats() {
+      const state = getGameState();
+      if (!state) return;
+
+      const statsEl = document.getElementById('player-stats');
+      statsEl.innerHTML = '';
+
+      state.players.forEach(player => {
+        const statDiv = document.createElement('div');
+        statDiv.className = 'player-stat';
+
+        const icon = document.createElement('div');
+        icon.className = `icon p${player.id}`;
+        icon.textContent = player.id;
+        const colors = ['#ff4444', '#4444ff', '#55dd55', '#ffaa44'];
+        icon.style.background = colors[player.id - 1];
+        icon.style.color = '#fff';
+        statDiv.appendChild(icon);
+
+        const text = document.createElement('span');
+        text.textContent = `${player.name}: ${player.timeline}-${COLUMNS[player.position]} | Credits: ${player.timeCredits} | Fixed Points: ${player.fixedPoints} | Wormholes: ${player.wormholes}`;
+        statDiv.appendChild(text);
+
+        statsEl.appendChild(statDiv);
+      });
+    }
+
+    function renderLog() {
+      const state = getGameState();
+      if (!state) return;
+
+      const logEl = document.getElementById('log');
+      logEl.innerHTML = '';
+
+      state.log.forEach(entry => {
+        const entryEl = document.createElement('div');
+        entryEl.className = entry.highlight ? 'log-entry highlight' : 'log-entry';
+        entryEl.textContent = entry.message;
+        logEl.appendChild(entryEl);
+      });
+
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function updateMovementControls() {
+      const state = getGameState();
+      if (!state) return;
+
+      const movementControls = document.getElementById('movement-controls');
+      const movementInfo = document.getElementById('movement-info');
+
+      if (state.movesRemaining > 0) {
+        movementControls.classList.remove('hidden');
+        movementInfo.textContent = `Moves remaining: ${state.movesRemaining}`;
+
+        const moves = getAvailableMoves();
+        document.getElementById('dir-left').disabled = !moves.canMoveLeft;
+        document.getElementById('dir-up').disabled = !moves.canMoveUp;
+        document.getElementById('dir-down').disabled = !moves.canMoveDown;
+        document.getElementById('dir-right').disabled = !moves.canMoveRight;
+      } else {
+        movementControls.classList.add('hidden');
+      }
+    }
+
+    // Track if AI is currently executing
+    let aiExecuting = false;
+
+    async function checkAndExecuteAI() {
+      const state = getGameState();
+      if (!state || aiExecuting) return;
+
+      const player = state.currentPlayer;
+      if (player.isAI && state.turnPhase === 'drawCard') {
+        aiExecuting = true;
+        await executeAITurn((card) => {
+          if (card) {
+            lastDrawnCard = card;
+          }
+          updateUI();
+        });
+        aiExecuting = false;
+        updateUI();
+        // Check if next player is also AI
+        setTimeout(checkAndExecuteAI, 500);
+      }
+    }
+
+    function updateUI() {
+      const state = getGameState();
+      if (!state) return;
+
+      // Update turn info
+      const player = state.currentPlayer;
+      let turnText = `Current Turn: Player ${player.id} (${player.name})`;
+      if (player.isAI) {
+        turnText += ' [AI]';
+      }
+      if (state.movesRemaining > 0) {
+        turnText += ` | Moving... (${state.movesRemaining} left)`;
+      }
+      document.getElementById('turn-info').textContent = turnText;
+
+      // Update dice display
+      if (state.diceRoll) {
+        document.getElementById('dice-display').textContent = `🎲 ${state.diceRoll}`;
+      } else {
+        document.getElementById('dice-display').textContent = '';
+      }
+
+      // Update button states and visibility
+      const moves = getAvailableMoves();
+      const isDrawPhase = state.turnPhase === 'drawCard';
+      const isRollPhase = state.turnPhase === 'rollDice';
+      const isMovingPhase = state.turnPhase === 'moving';
+
+      // Show/hide button groups based on phase
+      const cardDrawButtons = document.getElementById('card-draw-buttons');
+      const diceRollButtons = document.getElementById('dice-roll-buttons');
+
+      if (isDrawPhase) {
+        cardDrawButtons.classList.remove('hidden');
+        diceRollButtons.classList.add('hidden');
+      } else if (isRollPhase) {
+        cardDrawButtons.classList.add('hidden');
+        diceRollButtons.classList.remove('hidden');
+      } else {
+        cardDrawButtons.classList.add('hidden');
+        diceRollButtons.classList.add('hidden');
+      }
+
+      // Other buttons
+      document.getElementById('create-wormhole-btn').disabled = !moves.canCreateWormhole || state.movesRemaining === 0;
+      document.getElementById('place-fixed-btn').disabled = !moves.canPlaceFixedPoint || state.movesRemaining > 0;
+
+      updateMovementControls();
+      renderBoard();
+      renderCurrentPlayer();
+      renderCurrentCard();
+      renderPlayerStats();
+      renderLog();
+
+      // Check if AI should play after UI updates
+      if (!aiExecuting) {
+        setTimeout(checkAndExecuteAI, 100);
+      }
+    }
+
+    // ==========================================
+    // EVENT HANDLERS
+    // ==========================================
+
+    // Card draw buttons
+    document.getElementById('draw-card-btn').addEventListener('click', () => {
+      const result = drawCard();
+      if (result.success) {
+        lastDrawnCard = result.card;
+      }
+      updateUI();
+    });
+
+    // Forced card selection buttons (for debugging)
+    for (let i = 0; i <= 15; i++) {
+      document.getElementById(`card-${i}`).addEventListener('click', () => {
+        const result = drawCard(i);
+        if (result.success) {
+          lastDrawnCard = result.card;
+        }
+        updateUI();
+      });
+    }
+
+    // Dice roll buttons
+    document.getElementById('roll-btn').addEventListener('click', () => {
+      rollDice();
+      updateUI();
+    });
+
+    document.getElementById('force-1').addEventListener('click', () => {
+      rollDice(1);
+      updateUI();
+    });
+
+    document.getElementById('force-2').addEventListener('click', () => {
+      rollDice(2);
+      updateUI();
+    });
+
+    document.getElementById('force-3').addEventListener('click', () => {
+      rollDice(3);
+      updateUI();
+    });
+
+    document.getElementById('force-4').addEventListener('click', () => {
+      rollDice(4);
+      updateUI();
+    });
+
+    document.getElementById('force-5').addEventListener('click', () => {
+      rollDice(5);
+      updateUI();
+    });
+
+    document.getElementById('force-6').addEventListener('click', () => {
+      rollDice(6);
+      updateUI();
+    });
+
+    // Movement buttons
+    document.getElementById('dir-left').addEventListener('click', () => {
+      movePlayer('left');
+      updateUI();
+    });
+
+    document.getElementById('dir-up').addEventListener('click', () => {
+      movePlayer('up');
+      updateUI();
+    });
+
+    document.getElementById('dir-down').addEventListener('click', () => {
+      movePlayer('down');
+      updateUI();
+    });
+
+    document.getElementById('dir-right').addEventListener('click', () => {
+      movePlayer('right');
+      updateUI();
+    });
+
+    document.getElementById('create-wormhole-btn').addEventListener('click', () => {
+      createWormhole();
+      updateUI();
+    });
+
+    document.getElementById('place-fixed-btn').addEventListener('click', () => {
+      placeFixedPoint();
+      updateUI();
+    });
+
+    // ==========================================
+    // INITIALIZE GAME ON LOAD
+    // ==========================================
+
+    initializeGame(['Alice', 'Bob', 'Carol', 'Diana']);
+    updateUI();
+  </script>
+</body>
+</html>
