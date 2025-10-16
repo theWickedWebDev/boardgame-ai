@@ -117,15 +117,27 @@
 - Document before implementing
 - Test edge cases thoroughly
 - Keep responses concise for easier review
-- Update TODO.md at end of each session
+- **Commit after EVERY completed TODO item** ⚠️
 
 **Session Pattern:**
 1. Review TODO.md
 2. Discuss mechanics to implement
-3. Update documentation
-4. Implement code
-5. Test and iterate
-6. Update TODO.md and commit
+3. Update documentation → **Commit** ✅
+4. Implement code → **Commit** ✅
+5. Test and fix bugs → **Commit** ✅
+6. Update TODO.md → **Commit** ✅
+
+**Commit Workflow:**
+- ✅ Complete a TODO checkbox item
+- ✅ Update TODO.md to mark item as done
+- ✅ Commit immediately with descriptive message
+- ✅ Move to next TODO item
+
+**Benefits:**
+- Incremental progress tracking
+- Clear history of what changed when
+- Easy rollback if needed
+- Visible progress for Stephen
 
 **Key Reference:**
 - Main design doc: `/CLAUDE.md`
