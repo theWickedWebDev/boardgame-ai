@@ -1,0 +1,134 @@
+# Timeline Racing - Development TODO
+
+**Last Updated:** October 15, 2025 (Late Session)
+
+**Status Legend:**
+- 🔴 Not Started
+- 🟡 In Progress
+- 🟢 Completed
+- 🔵 On Hold / Needs Discussion
+
+---
+
+## High Priority (Next Session)
+
+### New Mechanics to Implement
+
+- 🔴 **Rewrite History** - Backward time travel clears wormholes
+  - **Design Spec:** `/CLAUDE.md` lines 571-595 (complete edge cases)
+  - **Code Location:** `/demo/test/index.js` - `endTurn()` function
+  - **Related Classes:** `/demo/classes/board.js` - wormhole removal methods
+  - [ ] Implement wormhole clearing logic when turn ends
+  - [ ] Find first fixed point ahead of final position
+  - [ ] Remove wormholes in range (position+1 to FP or timeline end)
+  - [ ] Test edge cases (landing on FP, no FP exists, etc.)
+  - [ ] Add visual feedback in UI
+  - [ ] Update game log messages
+
+- 🔴 **Wormhole Ownership** - Optional vs mandatory traversal
+  - **Design Spec:** `/CLAUDE.md` lines 597-621 (strategic implications + questions)
+  - **Code Location:** `/demo/test/index.js` - `movePlayer()` function (lines ~505-525)
+  - **Data Structure:** `/demo/classes/board.js` - wormholes array already has `creatorId`
+  - [ ] Modify traversal check to compare creatorId
+  - [ ] Your wormholes: Choice to traverse or bypass
+  - [ ] Enemy wormholes: Forced traversal
+  - [ ] Visual indication of ownership (color-code or symbol)
+  - [ ] Update UI to show wormhole owner
+  - [ ] Test interaction with Rewrite History
+
+- 🔴 **Player Character Cards** - Asymmetric abilities
+  - **Design Spec:** `/CLAUDE.md` lines 196-208 (character card structure + balance)
+  - **Code Location:** New file `/demo/classes/character.js` (create)
+  - **UI Location:** `/demo/test/index.html` - add character selection panel
+  - [ ] Design 10-20 character cards with Strength/Weakness/Neutral
+  - [ ] Balance: Strength (6-10) + Weakness (1-4) = 10-12
+  - [ ] Create character selection at game start
+  - [ ] Implement character modifiers in game logic
+  - [ ] Add character display to UI
+  - [ ] Test balance through playtesting
+
+---
+
+## Medium Priority
+
+### Alternative Win Condition (Explore)
+
+- 🔵 **"Claim Your Timeline" Win Condition**
+  - **Design Spec:** `/CLAUDE.md` lines 623-662 (full concept + strategic changes)
+  - **Comparison:** Current win = loops + scoring, Alternative = claim all positions
+  - [ ] Assign each player a timeline at game start
+  - [ ] Win = Place FP on all positions of your timeline (or 7/10?)
+  - [ ] Redesign Time Fragments as instant-speed prevention tokens
+  - [ ] Implement "block action" mechanic (spend fragment to prevent)
+  - [ ] Playtest against current win condition
+  - [ ] Document decision rationale
+
+---
+
+## Completed This Session (October 15, 2025)
+
+- 🟢 Grid transformation: 9×21 → 10×10 board
+- 🟢 Mandatory wormhole traversal (no choice when landing)
+- 🟢 Resource scarcity: Reduced starting wormholes to 1
+- 🟢 Game end condition: All 8 fragments banked
+- 🟢 Fragment banking bug fix (multiple fragments)
+- 🟢 Updated all position constants (finish line = 9)
+- 🟢 Updated HTML/CSS for 10-column grid
+- 🟢 Documentation updated (CLAUDE.md, story.md)
+- 🟢 Edge case design for Rewrite History mechanic
+- 🟢 Edge case design for Wormhole Ownership mechanic
+
+---
+
+## Backlog (Future Sessions)
+
+### Game Mechanics
+- 🔴 Timeline convergence (6 timelines collapse to 1 endgame)
+- 🔴 Time credit economy (costs for wormhole creation, actions)
+- 🔴 Expanded card deck (16 → 30-50 cards)
+- 🔴 Era-based abilities (optional mechanic, 50/50 on inclusion)
+- 🔴 Advanced Time Machine powers beyond backward movement
+
+### Polish & UX
+- 🔴 Animations for movement, wormhole creation, fragment collection
+- 🔴 Sound effects for key events
+- 🔴 Better visual feedback for player actions
+- 🔴 Tutorial/onboarding for first-time players
+- 🔴 Keyboard shortcuts for movement controls
+
+### Testing & Balance
+- 🔴 Real playtest with family/friends (not just AI)
+- 🔴 Balance adjustments from feedback
+- 🔴 Starting resource tuning (wormholes, time credits, FP)
+- 🔴 Scoring formula validation ((FP × 3) + Credits optimal?)
+- 🔴 AI strategy improvements (currently basic)
+
+### Documentation
+- 🔴 Player-facing rulebook (simplified)
+- 🔴 Quick reference card for turn structure
+- 🔴 Strategy guide (after playtesting)
+- 🔴 Developer notes for future features
+
+---
+
+## Notes
+
+**Development Philosophy:**
+- Document before implementing
+- Test edge cases thoroughly
+- Keep responses concise for easier review
+- Update TODO.md at end of each session
+
+**Session Pattern:**
+1. Review TODO.md
+2. Discuss mechanics to implement
+3. Update documentation
+4. Implement code
+5. Test and iterate
+6. Update TODO.md and commit
+
+**Key Reference:**
+- Main design doc: `/CLAUDE.md`
+- Implementation notes: `/demo/CLAUDE.md`
+- Development story: `/story.md`
+- This file: `/TODO.md` (update after each session!)

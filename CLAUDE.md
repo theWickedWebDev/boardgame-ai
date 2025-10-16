@@ -3,6 +3,7 @@
 ## Documentation Files
 - **CLAUDE.md** (this file) - Technical design decisions, preferences, mechanics, requirements
 - **story.md** - Narrative journey of development. Update regularly with breakthroughs, quotes, emotional moments, and key decisions. Purpose: preserve our collaborative story for when the game is amazing.
+- **TODO.md** ⚠️ - **PERSISTENT TASK LIST** - Update at end of each session! Contains all pending work with file references for implementation details.
 
 ## Development Strategy
 
@@ -490,21 +491,27 @@ BIG BANG
 ### Implemented Features
 
 **Board & Movement:**
-- 9 parallel timelines (A-I), 21 positions each (0-K)
+- **10 parallel timelines (A-J), 10 positions each (0-9)** [Updated Oct 15]
 - Forward movement (always available)
 - Backward movement (requires Time Machine)
 - Vertical movement (creates/uses wormholes)
 - Direction locking (can't go forward AND backward same turn)
-- Forced wormhole traversal (when landing exactly with 0 moves)
-- Loop completion with wrapping (K→0)
+- **Mandatory wormhole traversal (landing on wormhole = forced)** [Updated Oct 15]
+- Loop completion with wrapping (9→0)
 
 **Resources:**
-- Wormholes: 10 per player, create permanent openings
+- **Wormholes: 1 per player at start**, create permanent openings [Updated Oct 15]
 - Fixed Points: Earn 1 per loop, place on current position
 - Time Credits: 15 per player, modify via cards
 
+**Time Fragments:** [Updated Oct 15]
+- 8 total scattered on board
+- Pick up by landing on them (carried, stealable)
+- Bank when completing loop (locked, safe)
+- Game ends when all 8 fragments banked
+
 **Time Machine:**
-- Spawns at K position after first loop completion
+- **Spawns at position 9 after first loop completion** [Updated Oct 15]
 - Collection by landing on it
 - Stealing by landing on holder
 - Enables backward movement
@@ -563,6 +570,103 @@ BIG BANG
 4. **Time Credit Economy:** Add costs for wormhole creation
 5. **More Cards:** Expand deck to 30-50 cards
 6. **Polish:** Animations, sound effects, better visual feedback
+
+---
+
+## NEW MECHANICS TO IMPLEMENT (October 15, 2025 - Late Session)
+
+### 1. "Rewrite History" - Backward Time Travel Clears Wormholes
+
+**Rule:** When player moves backward with Time Machine, wormholes are removed from that timeline.
+
+**Mechanics:**
+- Trigger: When turn ends (no moves left) after using Time Machine
+- Effect: Clear wormholes from player's final position up to first fixed point (or end of timeline if no FP)
+- Only affects the timeline where player ended their turn
+- Wormhole AT final position survives (clear from position+1 onward)
+- Players standing on removed wormholes stay put (wormhole vanishes beneath them)
+- Time Fragments are NOT affected (only wormholes)
+- Direction lock enforced: Cannot go forward AND backward same turn
+
+**Edge Cases Defined:**
+- Multiple fixed points: Stop at FIRST fixed point ahead
+- Landing on fixed point: Protects all future wormholes
+- Fixed points behind: Ignored (only look forward)
+- Ownership irrelevant: Clear ALL wormholes (yours + enemies)
+- Other timelines: Unaffected (only same timeline)
+
+**Strategic Value:**
+- Offensive: Destroy enemy wormhole infrastructure
+- Defensive: Clear cluttered timeline for clean run
+- Risk/reward: Might destroy your own wormholes
+- Positioning matters: Where you END determines what's cleared
+
+### 2. Wormhole Ownership - Optional vs Mandatory Traversal
+
+**Rule:** Your wormholes are optional, enemy wormholes are mandatory.
+
+**Current State:** Wormholes already track `creatorId` in Board class
+
+**Proposed Changes:**
+- **Your wormholes:** Can CHOOSE to traverse or bypass
+- **Enemy wormholes:** MUST traverse (forced)
+- Landing on wormhole: Check ownership before forcing traversal
+- Passing by wormhole: Same ownership rules apply
+
+**Strategic Implications:**
+- Offensive placement: Create wormholes to disrupt enemy routes
+- Defensive placement: Create escape routes only you can use
+- Wormhole traps: Force enemies into detours
+- Safe passages: Your wormholes = express lanes you can skip
+
+**Questions to Resolve:**
+- Visual indication: How to show wormhole ownership? (Color-code? Symbol?)
+- Column sharing: Multiple wormholes same position = each player needs their own?
+- Clearing behavior: Rewrite History clears all wormholes (not just yours)
+- Multiple at same spot: Should only allow ONE wormhole per position per timeline
+
+**Implementation Note:** Board already has structure: `{ timeline, position, creatorId }`
+
+### 3. ALTERNATIVE WIN CONDITION (To Explore)
+
+**Concept:** Claim Your Timeline
+
+**Setup:**
+- Each player chooses/is assigned a timeline at game start
+- That becomes "their" timeline for the game
+- Still free to move around entire board
+
+**Win Condition:**
+- First player to place fixed points on ALL positions of their timeline wins
+- Example: Timeline C is yours, place FP at C-0, C-1, C-2... C-9 = Victory
+
+**Time Fragments - New Purpose:**
+- Instant-speed prevention tokens (like Magic: The Gathering instants)
+- Spend fragment to block another player's action
+- Example: Enemy moving backward to clear wormholes → spend fragment to prevent it
+- Example: Enemy about to place winning fixed point → spend fragment to block it
+- Creates tension: When to save fragments vs when to use them
+
+**Strategic Changes:**
+- Everyone knows everyone's goal timeline (public information)
+- Race to claim positions on YOUR timeline
+- Interference play: Block enemy fixed points on their timeline
+- Fragment collection becomes critical defensive resource
+- Movement around board: Gathering fragments, interfering with enemies
+
+**Why Interesting:**
+- Clear visible progress (can see who's closest to winning)
+- Direct competition (fighting over same timeline positions)
+- Instant-speed interaction (fragments create dramatic moments)
+- Still maintains "everyone has a chance" (fragments can block winning move)
+
+**Questions:**
+- How many FP needed? All 10 positions? Or just 7/10?
+- Can you place FP on enemy timelines? (Blocking strategy?)
+- Fragment scarcity: Still 8 total? More needed for this mechanic?
+- Timeline assignment: Random? Choice? Draft?
+
+**Status:** Concept stage, requires playtesting current win condition first
 
 ### Documentation
 - **MECHANICS.md** - Complete mechanics reference (this update)
