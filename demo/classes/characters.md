@@ -6,6 +6,22 @@
 
 ---
 
+## ⚠️ PROCESS IMPROVEMENT NOTE
+
+**Before continuing Card #3 and beyond:**
+
+1. **First:** Generate comprehensive list of ALL possible Strengths/Weaknesses/Neutrals
+2. **Validate:** Review each mechanic to ensure it's viable/balanced in general
+3. **Approve:** Create master list of approved mechanics with ratings
+4. **Then:** Resume character design using only approved mechanics
+5. **New mechanics:** If suggesting something not on approved list, mark as **(NOT YET APPROVED)** in options
+
+**Why:** Ensures all mechanics are sound before committing them to cards. Prevents having to redesign cards later due to broken mechanics.
+
+**Current Status:** Need to pause Card #3 and build the approved mechanics library first.
+
+---
+
 ## COMPLETED CARDS (2/15-20)
 
 ### Card #1: Grok the Swift

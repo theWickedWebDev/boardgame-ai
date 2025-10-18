@@ -101,8 +101,14 @@
   - [x] Increase starting wormholes to 4 (enables "0 wormholes" weakness)
   - [x] Design Card #1: Grok the Swift (Aggressive Racer, Prehistoric)
   - [x] Design Card #2: Merchant of Time (Economic Engine, Medieval)
-  - [ ] Design Card #3: [TBD] (Territorial Controller, Ancient Rome) - **NEXT: Answer Q3a**
-  - [ ] Design Cards #4-20 (remaining archetypes and eras)
+  - [ ] **NEXT: Build approved mechanics library** (see Process Improvement Note in characters.md)
+    - [ ] Generate comprehensive list of all possible Strengths
+    - [ ] Generate comprehensive list of all possible Weaknesses
+    - [ ] Generate comprehensive list of all possible Neutrals
+    - [ ] Review and validate each mechanic for viability
+    - [ ] Create master approved list with ratings
+  - [ ] Resume Card #3: [TBD] (Territorial Controller, Ancient Rome) - using approved mechanics
+  - [ ] Design Cards #4-20 (remaining archetypes and eras) - using approved mechanics
   - [ ] Create character selection at game start
   - [ ] Implement character modifiers in game logic (Character class)
   - [ ] Add character display to UI
