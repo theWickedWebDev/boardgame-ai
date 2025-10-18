@@ -348,14 +348,27 @@ function rollDice(forcedRoll = null) {
     game.addLog(`${player.name} rolled a ${roll}!`, true);
   }
 
-  // Check if player is starting on a wormhole marker (exact timeline+position) - must traverse it
+  // Check if player is starting on a wormhole marker (exact timeline+position)
   if (game.board.hasWormhole(player.timeline, player.position)) {
+    const wormhole = game.board.getWormhole(player.timeline, player.position);
     const hasFixedPointHere = game.board.hasFixedPoint(player.timeline, player.position);
-    player.mustTraverseWormhole = true;
-    if (hasFixedPointHere) {
-      game.addLog(`${player.name} must traverse wormhole (fixed point blocks forward movement)!`, true);
+
+    // Check ownership: your wormholes are optional, enemy wormholes are mandatory
+    if (wormhole.creatorId !== player.id) {
+      // ENEMY wormhole - must traverse
+      player.mustTraverseWormhole = true;
+      if (hasFixedPointHere) {
+        game.addLog(`${player.name} must traverse enemy wormhole (fixed point blocks forward movement)!`, true);
+      } else {
+        game.addLog(`${player.name} must traverse enemy wormhole!`, true);
+      }
     } else {
-      game.addLog(`${player.name} must traverse wormhole!`, true);
+      // YOUR wormhole - optional
+      if (hasFixedPointHere) {
+        game.addLog(`${player.name} is on their wormhole with fixed point (can traverse or move forward).`);
+      } else {
+        game.addLog(`${player.name} is on their wormhole (can traverse or move forward).`);
+      }
     }
   }
 
@@ -505,21 +518,35 @@ function movePlayer(direction) {
       }
     });
 
-    // Check if landed on wormhole - MANDATORY TRAVERSAL
+    // Check if landed on wormhole - OWNERSHIP-BASED TRAVERSAL
     if (game.board.hasWormhole(player.timeline, player.position)) {
+      const wormhole = game.board.getWormhole(player.timeline, player.position);
       const hasFixedPointHere = game.board.hasFixedPoint(player.timeline, player.position);
 
-      // Wormholes are ALWAYS mandatory - no choice
-      player.mustTraverseWormhole = true;
-      if (hasFixedPointHere) {
-        game.addLog(`${player.name} landed on wormhole with fixed point! Must traverse immediately.`, true);
+      // Check ownership: your wormholes are optional, enemy wormholes are mandatory
+      if (wormhole.creatorId === player.id) {
+        // YOUR wormhole - optional traversal
+        if (hasFixedPointHere) {
+          game.addLog(`${player.name} landed on their wormhole with fixed point (optional).`);
+        } else {
+          game.addLog(`${player.name} landed on their wormhole (optional).`);
+        }
         if (typeof logDebug !== 'undefined') {
-          logDebug(`[WH+FP] ${player.name} must traverse @ ${player.timeline}-${COLUMNS[player.position]}`);
+          logDebug(`[WH OWN] ${player.name} @ ${player.timeline}-${COLUMNS[player.position]} | Optional`);
         }
       } else {
-        game.addLog(`${player.name} landed on wormhole! Must traverse immediately.`, true);
-        if (typeof logDebug !== 'undefined') {
-          logDebug(`[WH MANDATORY] ${player.name} must traverse @ ${player.timeline}-${COLUMNS[player.position]}`);
+        // ENEMY wormhole - mandatory traversal
+        player.mustTraverseWormhole = true;
+        if (hasFixedPointHere) {
+          game.addLog(`${player.name} landed on enemy wormhole with fixed point! Must traverse immediately.`, true);
+          if (typeof logDebug !== 'undefined') {
+            logDebug(`[WH+FP ENEMY] ${player.name} must traverse @ ${player.timeline}-${COLUMNS[player.position]}`);
+          }
+        } else {
+          game.addLog(`${player.name} landed on enemy wormhole! Must traverse immediately.`, true);
+          if (typeof logDebug !== 'undefined') {
+            logDebug(`[WH ENEMY] ${player.name} must traverse @ ${player.timeline}-${COLUMNS[player.position]}`);
+          }
         }
       }
     }

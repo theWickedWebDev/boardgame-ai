@@ -25,16 +25,16 @@
   - [x] Add visual feedback in UI
   - [x] Update game log messages
 
-- 🔴 **Wormhole Ownership** - Optional vs mandatory traversal
+- 🟢 **Wormhole Ownership** - Optional vs mandatory traversal
   - **Design Spec:** `/CLAUDE.md` lines 597-621 (strategic implications + questions)
-  - **Code Location:** `/demo/test/index.js` - `movePlayer()` function (lines ~505-525)
+  - **Code Location:** `/demo/test/index.js` - `movePlayer()` and `rollDice()` functions
   - **Data Structure:** `/demo/classes/board.js` - wormholes array already has `creatorId`
-  - [ ] Modify traversal check to compare creatorId
-  - [ ] Your wormholes: Choice to traverse or bypass
-  - [ ] Enemy wormholes: Forced traversal
-  - [ ] Visual indication of ownership (color-code or symbol)
-  - [ ] Update UI to show wormhole owner
-  - [ ] Test interaction with Rewrite History
+  - [x] Modify traversal check to compare creatorId
+  - [x] Your wormholes: Choice to traverse or bypass
+  - [x] Enemy wormholes: Forced traversal
+  - [ ] Visual indication of ownership (color-code or symbol) - TODO: Future enhancement
+  - [ ] Update UI to show wormhole owner - TODO: Future enhancement
+  - [x] Test interaction with Rewrite History (works - clears all wormholes regardless of owner)
 
 - 🔴 **Player Character Cards** - Asymmetric abilities
   - **Design Spec:** `/CLAUDE.md` lines 196-208 (character card structure + balance)
