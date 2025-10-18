@@ -1230,3 +1230,156 @@ All work captured. All tests passing. All documentation current.
 
 *The collaboration continues...*
 
+## Chapter 14: Polish and Visual Feedback (October 17, 2025 - Continued)
+
+### The Ownership Question
+
+After loading test 6, Stephen asked: "shouldnt the four wormholes on timeline A be one from each user?"
+
+He was right. The "Mixed Ownership" test only showed Player 1 and Player 2. For a true test of ownership-agnostic clearing, it needed all four players.
+
+But first, a more fundamental issue surfaced.
+
+### The Invisible Problem
+
+Stephen: "there is no visual way to distinguish who owns what wormhole - what do you suggest we can do to make it visually apparent"
+
+The code tracked ownership (`creatorId`), the rules depended on it (your wormholes optional, enemy wormholes mandatory), but visually? All wormholes looked identical.
+
+**Four options proposed:**
+1. Colored border (player's color)
+2. Player number in text ("W1", "W2")
+3. Color-coded background
+4. Small indicator in corner
+
+Stephen chose option 1 - clean, instantly recognizable, doesn't clutter the cell.
+
+### The Implementation
+
+**CSS added:**
+```css
+.node.wormhole-p1 { border: 3px solid #ff4444; }  /* Red */
+.node.wormhole-p2 { border: 3px solid #4444ff; }  /* Blue */
+.node.wormhole-p3 { border: 3px solid #55dd55; }  /* Green */
+.node.wormhole-p4 { border: 3px solid #ffaa44; }  /* Orange */
+```
+
+**JavaScript updated:**
+```javascript
+const wormhole = state.board.getWormhole(timeline, colIdx);
+if (wormhole) {
+  node.classList.add('wormhole');
+  node.classList.add(`wormhole-p${wormhole.creatorId}`);
+}
+```
+
+Purple wormhole background + player-colored border = ownership immediately visible.
+
+### Test 6 Enhanced
+
+Updated to show the full spectrum:
+- **A-5:** Alice (red)
+- **A-6:** Bob (blue)
+- **A-7:** Carol (green)
+- **A-8:** Diana (orange)
+
+Plus decoy wormholes:
+- **A-1:** Behind final position (should remain)
+- **B-5, C-6, D-7:** Different timelines (should remain)
+
+When you move backward from A-6 to A-4, only A-5,6,7,8 clear. The test now proves ownership is irrelevant AND that clearing respects timeline boundaries.
+
+### The Testing UX Problem
+
+Stephen: "when I click a 'load test button' can you add a little note about the best way to test and what to look for?"
+
+Great instinct. The tests loaded the state, but gave no guidance on what to DO or what to EXPECT.
+
+**The solution - emoji-based instructions:**
+- **📋 SETUP:** Initial board state
+- **🎯 TEST:** Exact buttons to click
+- **✅ EXPECT:** Success criteria
+- **👀 LOOK FOR:** Visual verification details
+
+Example (Test 6):
+```
+📋 SETUP: Player at A-6. Wormholes: A-1,5,6,7,8 + B-5, C-6, D-7
+🎯 TEST: Click Roll, then ← ← (backward 2 times to position 4)
+✅ EXPECT: Clear A-5,6,7,8 (ALL colors) | Keep A-1 + B/C/D wormholes
+👀 LOOK FOR: Red/blue/green/orange borders all cleared equally (ownership irrelevant)
+```
+
+Now loading a test tells you the story: what's there, what to do, what should happen, what to watch.
+
+### The AI Mode Issue
+
+Stephen: "we need to update the game so that when I 'load a test' it doesn't set any chars to auto mode"
+
+Only Test 6 disabled AI for all players. Tests 1-5 left Player 1 manual but didn't initialize other players, causing inconsistent behavior.
+
+**Fixed:** All tests now run:
+```javascript
+game.players.forEach(p => p.isAI = false);
+```
+
+Manual control across the board. No surprise AI turns during testing.
+
+### The Yellow Border Mystery
+
+Stephen: "why when i start any test C7 has a yellow border (looks like its one of the 'temporary paths' maybe?) - this is present just after loading the test and before I make any moves"
+
+Sharp observation. The path highlighting system was leaking state.
+
+**The bug:**
+1. `initializeGame()` creates Alice at C-7
+2. Sets `pathThisTurn = [{timeline: 'C', position: 7}]`
+3. Test changes position to A-5
+4. Path still contains C-7 → yellow highlight appears
+
+**The fix:** Added to every test after position changes:
+```javascript
+player.pathThisTurn = [{ timeline: player.timeline, position: player.position }];
+```
+
+Reset the path to the actual test starting position. Yellow ghost vanished.
+
+### What This Session Achieved
+
+**Visual Enhancements:**
+- Wormhole ownership now visible (colored borders)
+- Immediate visual feedback for strategic decisions
+
+**Test Quality:**
+- Clear instructions for every test scenario
+- Better coverage (all 4 players in Test 6)
+- More comprehensive verification (decoy wormholes)
+- Consistent manual mode across all tests
+- Fixed UI bugs (path highlighting)
+
+**The Pattern:**
+Stephen spots subtle issues (invisible ownership, unclear tests, unexpected AI, ghost highlights). Each one gets investigated, understood, and systematically fixed. No shortcuts, no "good enough."
+
+### The Quotable Moments
+
+- "shouldnt the four wormholes on timeline A be one from each user?"
+- "there is no visual way to distinguish who owns what wormhole"
+- "sure lets try that" (colored borders)
+- "can you add a little note about the best way to test and what to look for?"
+- "when I 'load a test' it doesn't set any chars to auto mode"
+- "why when i start any test C7 has a yellow border"
+- "great ty - for test 6 can you scatter a few other wormholes around"
+- "what does the A8 space tell me again for its contents?" (learning the legend)
+
+### Ready for the Next Phase
+
+All improvements committed. Testing infrastructure now professional-grade:
+- Visual ownership indicators
+- Self-documenting test scenarios
+- Comprehensive edge case coverage
+- Clean state initialization
+- No UI glitches
+
+**Status:** Testing polished, mechanics validated, character cards still waiting.
+
+*The collaboration continues...*
+

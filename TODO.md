@@ -32,8 +32,8 @@
   - [x] Modify traversal check to compare creatorId
   - [x] Your wormholes: Choice to traverse or bypass
   - [x] Enemy wormholes: Forced traversal
-  - [ ] Visual indication of ownership (color-code or symbol) - TODO: Future enhancement
-  - [ ] Update UI to show wormhole owner - TODO: Future enhancement
+  - [x] Visual indication of ownership (color-coded borders: red=P1, blue=P2, green=P3, orange=P4)
+  - [x] Update UI to show wormhole owner (CSS classes: wormhole-p1 through wormhole-p4)
   - [x] Test interaction with Rewrite History (works - clears all wormholes regardless of owner)
 
 - 🔴 **Player Character Cards** - Asymmetric abilities
@@ -103,6 +103,14 @@
   - [x] Set Player 1 (Alice) to manual control (isAI = false)
   - [x] Players 2-4 remain AI-controlled
   - [x] Enables immediate testing without code changes
+
+- 🟢 **Test Scenario Improvements**
+  - **Code Location:** `/demo/test/index.html` - test scenario loaders
+  - [x] Added emoji-based test instructions (📋 SETUP, 🎯 TEST, ✅ EXPECT, 👀 LOOK FOR)
+  - [x] Test 6 expanded to show all 4 players (mixed ownership visualization)
+  - [x] Test 6 added extra wormholes (A-1, B-5, C-6, D-7) to verify clearing precision
+  - [x] All test scenarios disable AI mode (manual control for all players)
+  - [x] Fixed path highlighting bug (cleared leftover C-7 yellow border)
 
 ---
 

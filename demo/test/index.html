@@ -201,10 +201,27 @@
       font-size: 16px;
     }
 
+    /* Wormhole ownership - colored borders */
+    .node.wormhole-p1 {
+      border: 3px solid #ff4444;
+    }
+
+    .node.wormhole-p2 {
+      border: 3px solid #4444ff;
+    }
+
+    .node.wormhole-p3 {
+      border: 3px solid #55dd55;
+    }
+
+    .node.wormhole-p4 {
+      border: 3px solid #ffaa44;
+    }
+
     /* When a node has BOTH fixed point and wormhole */
     .node.fixed-point.wormhole {
       background: linear-gradient(135deg, #ffa500 0%, #ffa500 50%, #9370db 50%, #9370db 100%);
-      border-color: #ff8c00;
+      /* Border color will be inherited from wormhole-pX class */
     }
 
     .node.fixed-point.wormhole::after {
@@ -931,9 +948,11 @@
             node.classList.add('fixed-point');
           }
 
-          // Check for wormhole
-          if (state.board.hasWormhole(timeline, colIdx)) {
+          // Check for wormhole - add owner-colored border
+          const wormhole = state.board.getWormhole(timeline, colIdx);
+          if (wormhole) {
             node.classList.add('wormhole');
+            node.classList.add(`wormhole-p${wormhole.creatorId}`);
           }
 
           // Check for Time Machine
@@ -1387,7 +1406,12 @@
       player.timeline = 'A';
       player.position = 5;
       player.hasTimeMachine = true;
-      player.isAI = false;
+
+      // All players manual mode for testing
+      game.players.forEach(p => p.isAI = false);
+
+      // Clear path highlighting from default starting position
+      player.pathThisTurn = [{ timeline: player.timeline, position: player.position }];
 
       game.board.wormholes = [
         { timeline: 'A', position: 6, creatorId: 1 },
@@ -1399,9 +1423,10 @@
 
       game.setTurnPhase('rollDice');
       game.addLog('=== TEST 1: No Fixed Points Ahead ===', true);
-      game.addLog('Player at A-5. Wormholes: A-6, A-7, A-8, B-5', true);
-      game.addLog('Roll dice, move ← backward 3 times to position 2', true);
-      game.addLog('Expected: All A wormholes (6,7,8) cleared. B-5 remains.', true);
+      game.addLog('📋 SETUP: Player at A-5. Wormholes: A-6,7,8 + B-5. No fixed points.', true);
+      game.addLog('🎯 TEST: Click Roll, then ← ← ← (backward 3 times to position 2)', true);
+      game.addLog('✅ EXPECT: Clear A-6,7,8 (no FP to stop clearing) | Keep B-5 (diff timeline)', true);
+      game.addLog('👀 LOOK FOR: All Timeline A wormholes vanish, Timeline B wormhole remains', true);
 
       updateUI();
     }
@@ -1414,7 +1439,12 @@
       player.timeline = 'A';
       player.position = 5;
       player.hasTimeMachine = true;
-      player.isAI = false;
+
+      // All players manual mode for testing
+      game.players.forEach(p => p.isAI = false);
+
+      // Clear path highlighting from default starting position
+      player.pathThisTurn = [{ timeline: player.timeline, position: player.position }];
 
       game.board.wormholes = [
         { timeline: 'A', position: 4, creatorId: 1 },
@@ -1429,9 +1459,10 @@
 
       game.setTurnPhase('rollDice');
       game.addLog('=== TEST 2: One Fixed Point Ahead ===', true);
-      game.addLog('Player at A-5. Wormholes: A-4,5,6,7,8. Fixed Point: A-7', true);
-      game.addLog('Roll dice, move ← backward 2 times to position 3', true);
-      game.addLog('Expected: Wormholes 4,5,6 cleared. Wormholes 7,8 remain (protected by FP).', true);
+      game.addLog('📋 SETUP: Player at A-5. Wormholes: A-4,5,6,7,8. Fixed Point: A-7', true);
+      game.addLog('🎯 TEST: Click Roll, then ← ← (backward 2 times to position 3)', true);
+      game.addLog('✅ EXPECT: Clear A-4,5,6 | Keep A-7,8 (FP at 7 stops clearing)', true);
+      game.addLog('👀 LOOK FOR: Orange "F" at A-7 protects wormholes 7 and 8', true);
 
       updateUI();
     }
@@ -1444,7 +1475,12 @@
       player.timeline = 'A';
       player.position = 6;
       player.hasTimeMachine = true;
-      player.isAI = false;
+
+      // All players manual mode for testing
+      game.players.forEach(p => p.isAI = false);
+
+      // Clear path highlighting from default starting position
+      player.pathThisTurn = [{ timeline: player.timeline, position: player.position }];
 
       game.board.wormholes = [
         { timeline: 'A', position: 4, creatorId: 1 },
@@ -1460,9 +1496,10 @@
 
       game.setTurnPhase('rollDice');
       game.addLog('=== TEST 3: Multiple Fixed Points ===', true);
-      game.addLog('Player at A-6. Wormholes: A-4,5,6,7,8. Fixed Points: A-6, A-8', true);
-      game.addLog('Roll dice, move ← backward 3 times to position 3', true);
-      game.addLog('Expected: Wormholes 4,5 cleared. Wormholes 6,7,8 remain (first FP at 6).', true);
+      game.addLog('📋 SETUP: Player at A-6. Wormholes: A-4,5,6,7,8. Fixed Points: A-6, A-8', true);
+      game.addLog('🎯 TEST: Click Roll, then ← ← ← (backward 3 times to position 3)', true);
+      game.addLog('✅ EXPECT: Clear A-4,5 | Keep A-6,7,8 (FIRST FP at 6 stops clearing)', true);
+      game.addLog('👀 LOOK FOR: FP at A-8 is ignored, only FIRST FP matters', true);
 
       updateUI();
     }
@@ -1475,7 +1512,12 @@
       player.timeline = 'A';
       player.position = 7;
       player.hasTimeMachine = true;
-      player.isAI = false;
+
+      // All players manual mode for testing
+      game.players.forEach(p => p.isAI = false);
+
+      // Clear path highlighting from default starting position
+      player.pathThisTurn = [{ timeline: player.timeline, position: player.position }];
 
       game.board.wormholes = [
         { timeline: 'A', position: 6, creatorId: 1 },
@@ -1490,9 +1532,10 @@
 
       game.setTurnPhase('rollDice');
       game.addLog('=== TEST 4: Landing on Fixed Point ===', true);
-      game.addLog('Player at A-7. Wormholes: A-6,7,8,9. Fixed Points: A-5, A-8', true);
-      game.addLog('Roll dice, move ← backward 2 times to position 5 (on FP)', true);
-      game.addLog('Expected: Wormholes 6,7 cleared. Wormholes 8,9 remain (next FP at 8).', true);
+      game.addLog('📋 SETUP: Player at A-7. Wormholes: A-6,7,8,9. Fixed Points: A-5, A-8', true);
+      game.addLog('🎯 TEST: Click Roll, then ← ← (backward 2 times, landing ON A-5 FP)', true);
+      game.addLog('✅ EXPECT: Clear A-6,7 | Keep A-8,9 (next FP at 8 protects them)', true);
+      game.addLog('👀 LOOK FOR: Landing position (A-5) counts as "behind", search starts from 6', true);
 
       updateUI();
     }
@@ -1505,7 +1548,12 @@
       player.timeline = 'A';
       player.position = 5;
       player.hasTimeMachine = true;
-      player.isAI = false;
+
+      // All players manual mode for testing
+      game.players.forEach(p => p.isAI = false);
+
+      // Clear path highlighting from default starting position
+      player.pathThisTurn = [{ timeline: player.timeline, position: player.position }];
 
       game.board.wormholes = [
         { timeline: 'A', position: 2, creatorId: 1 },
@@ -1517,39 +1565,47 @@
 
       game.setTurnPhase('rollDice');
       game.addLog('=== TEST 5: No Wormholes to Clear ===', true);
-      game.addLog('Player at A-5. Wormholes: A-2 (behind), B-5 (diff timeline). FP: A-7', true);
-      game.addLog('Roll dice, move ← backward 2 times to position 3', true);
-      game.addLog('Expected: No wormholes in range (3 to 7). All wormholes remain unchanged.', true);
+      game.addLog('📋 SETUP: Player at A-5. Wormholes: A-2 (behind), B-5 (diff timeline). FP: A-7', true);
+      game.addLog('🎯 TEST: Click Roll, then ← ← (backward 2 times to position 3)', true);
+      game.addLog('✅ EXPECT: NO wormholes cleared (A-2 behind, B-5 different timeline)', true);
+      game.addLog('👀 LOOK FOR: A-2 and B-5 wormholes remain unchanged', true);
 
       updateUI();
     }
 
     function loadTestScenario6() {
       // Test 6: Mixed Ownership Wormholes
-      initializeGame(['Alice', 'Bob']);
+      initializeGame(['Alice', 'Bob', 'Carol', 'Diana']);
       const player = game.players[0];
 
       player.timeline = 'A';
       player.position = 6;
       player.hasTimeMachine = true;
-      player.isAI = false;
 
-      // Player 2 AI off
-      game.players[1].isAI = false;
+      // All players manual mode for testing
+      game.players.forEach(p => p.isAI = false);
+
+      // Clear path highlighting from default starting position
+      player.pathThisTurn = [{ timeline: player.timeline, position: player.position }];
 
       game.board.wormholes = [
-        { timeline: 'A', position: 5, creatorId: 1 },
-        { timeline: 'A', position: 6, creatorId: 2 },
-        { timeline: 'A', position: 7, creatorId: 1 },
-        { timeline: 'A', position: 8, creatorId: 2 }
+        { timeline: 'A', position: 1, creatorId: 2 },  // Bob - SHOULD REMAIN (behind final position)
+        { timeline: 'A', position: 5, creatorId: 1 },  // Alice - SHOULD CLEAR
+        { timeline: 'A', position: 6, creatorId: 2 },  // Bob - SHOULD CLEAR
+        { timeline: 'A', position: 7, creatorId: 3 },  // Carol - SHOULD CLEAR
+        { timeline: 'A', position: 8, creatorId: 4 },  // Diana - SHOULD CLEAR
+        { timeline: 'B', position: 5, creatorId: 3 },  // Carol - SHOULD REMAIN (different timeline)
+        { timeline: 'C', position: 6, creatorId: 4 },  // Diana - SHOULD REMAIN (different timeline)
+        { timeline: 'D', position: 7, creatorId: 1 }   // Alice - SHOULD REMAIN (different timeline)
       ];
       game.board.fixedPoints = [];
 
       game.setTurnPhase('rollDice');
       game.addLog('=== TEST 6: Mixed Ownership Wormholes ===', true);
-      game.addLog('Player at A-6. Wormholes: A-5 (P1), A-6 (P2), A-7 (P1), A-8 (P2)', true);
-      game.addLog('Roll dice, move ← backward 2 times to position 4', true);
-      game.addLog('Expected: ALL wormholes 5,6,7,8 cleared (ownership does not matter).', true);
+      game.addLog('📋 SETUP: Player at A-6. Wormholes: A-1,5,6,7,8 + B-5, C-6, D-7', true);
+      game.addLog('🎯 TEST: Click Roll, then ← ← (backward 2 times to position 4)', true);
+      game.addLog('✅ EXPECT: Clear A-5,6,7,8 (ALL colors) | Keep A-1 + B/C/D wormholes', true);
+      game.addLog('👀 LOOK FOR: Red/blue/green/orange borders all cleared equally (ownership irrelevant)', true);
 
       updateUI();
     }
