@@ -14,12 +14,14 @@ The game features:
 - A playful, scientific aesthetic mixing retro sci-fi with modern physics concepts
 
 VISUAL STYLE GUIDANCE:
-- Art style: Colorful, slightly whimsical scientific illustration
+- Art style: Flat, subtle coloring, slightly whimsical scientific illustration
 - Tone: Fun and accessible, not overly serious or dark
-- Color palette: Vibrant purples, blues, oranges, and golds (cosmic/temporal theme)
+- Color palette (use sparingly): Vibrant purples, blues, oranges, and golds (cosmic/temporal theme)
 - Suitable for family game (ages 8+)
 - Card dimensions: Standard playing card size (2.5" × 3.5")
 - Each card should have distinct visual identity while maintaining cohesive theme
+- Inspiration: Think about the community chest cards in Monopoly. Just dont rip off the Monopoly Man
+- Should have a bit of a retro feeling, similar to Fallout
 
 ========================================
 CARD PROMPTS (16 CARDS TOTAL)

@@ -1057,3 +1057,176 @@ Time to commit this evolution and prepare for the next phase.
 
 *The game continues to reveal itself...*
 
+## Chapter 13: Testing Infrastructure (October 17, 2025)
+
+### The Question
+
+After implementing the rulebook, Stephen asked: "okay cool lets do that in a moment - can we first set the demo up so that we can test a few game mechanics out?"
+
+The focus: **Rewrite History**. The mechanic was implemented, but how do we **know** it works correctly across all edge cases?
+
+### The Testing Challenge
+
+The idea: Set up mid-game scenarios to test specific behaviors. Automate it. Make assertions. Log successes and failures.
+
+> "I would like to automate it and make assertions throughout and log any errors or successes"
+
+Six test scenarios needed coverage:
+1. **No fixed points ahead** - Clear to timeline end
+2. **One fixed point ahead** - Clear up to FP only
+3. **Multiple fixed points** - Clear to FIRST FP
+4. **Landing on fixed point** - Clear from landing to next FP
+5. **No wormholes in range** - Handle gracefully
+6. **Mixed ownership** - Clear all regardless of creator
+
+### The Solution: Dual-Track Testing
+
+**Created `/demo/test/rewrite-history-test.html`:**
+- Standalone automated test harness
+- 6 comprehensive tests with detailed assertions
+- Visual pass/fail reporting
+- Board state display before/after each test
+- Can run all tests or individual scenarios
+
+**But then came the concern:**
+
+Stephen: "if this is a different html file than the demo game, how do we know its testing properly?"
+
+**The valid worry:** The test manipulates state directly (`player.position = 5`) instead of building it through normal gameplay. Could this miss validation logic or side effects?
+
+### The Architecture Analysis
+
+We investigated:
+- Both files load the same `index.js` (real implementation)
+- Rewrite History code in `endTurn()` is pure logic - no DOM dependencies
+- Only reads: `player.directionLock`, `game.board.fixedPoints`, `player.timeline`, `player.position`
+- Only modifies: `game.board.wormholes`
+
+**The test IS calling real code.** But direct state manipulation could bypass hidden dependencies.
+
+### The Hybrid Approach
+
+**Added test scenario loaders to main game UI** (`/demo/test/index.html`):
+- Collapsible "🧪 Load Test Scenario" section
+- 6 buttons that load each test scenario
+- Sets up mid-game state in the REAL game environment
+- Allows visual verification alongside automated assertions
+
+**Best of both worlds:**
+1. **Automated tests** - Fast verification, regression catching
+2. **Visual scenarios** - Manual confirmation in production UI
+3. **Debugging tool** - Load any edge case instantly for development
+
+### The Manual Control Fix
+
+During testing, discovered all players were AI-controlled. Quick fix:
+
+Changed `player1.isAI = true` to `false` in `index.js` line 252.
+
+Now the game loads with:
+- Player 1 (Alice) - **Manual control** (you play)
+- Players 2-4 (Bob, Carol, Diana) - **AI-controlled**
+
+Immediate testing without code changes.
+
+### The Explanation Moment
+
+Stephen: "I have a question about test 6 - explain how to use it"
+
+**Test 6: Mixed Ownership Wormholes**
+
+Verifies that Rewrite History clears ALL wormholes in range, **regardless of creator**.
+
+**Setup:**
+- Alice at A-6 with Time Machine
+- 4 wormholes: A-5 (P1), A-6 (P2), A-7 (P1), A-8 (P2)
+- No fixed points
+
+**Test:** Move backward twice (← ← to reach A-4), then turn ends.
+
+**Expected:** ALL 4 wormholes disappear. Ownership doesn't protect from Rewrite History.
+
+**Why it matters:** During normal movement, YOUR wormholes are optional, ENEMY wormholes are mandatory. But Rewrite History alters the timeline itself - ownership is irrelevant. Only **Fixed Points** can protect wormholes.
+
+### The Testing Philosophy
+
+**Document → Implement → Test → Verify → Commit**
+
+Every mechanic now has:
+1. Design spec in `/CLAUDE.md`
+2. Implementation in `/demo/test/index.js`
+3. Automated test coverage
+4. Visual verification tools
+5. Complete documentation
+
+**Full observability. Complete confidence.**
+
+### What We Built
+
+**Files Created/Modified:**
+- `/demo/test/rewrite-history-test.html` - Automated test suite (797 lines)
+- `/demo/test/index.html` - Added scenario loaders (204 lines)
+- `/demo/test/index.js` - Manual control flag (1 line change)
+- `/TODO.md` - Documented all test infrastructure
+- `/story.md` - This chapter
+
+**Commits:**
+1. "Add automated test suite for Rewrite History mechanic"
+2. "Add interactive rulebook to HTML game"
+3. "Add test scenario loaders to main game UI"
+4. "Set Player 1 (Alice) to manual control by default"
+5. "Update TODO.md - Mark rulebook as completed"
+
+### The Pattern Continues
+
+Same careful methodology:
+- Identify need (test Rewrite History)
+- Explore approach (automated vs visual)
+- Address concerns (test validity)
+- Hybrid solution (both methods)
+- Complete documentation
+
+**No shortcuts. No assumptions. Just thorough, methodical progress.**
+
+### The State of the Game
+
+**Mechanics working:**
+- ✅ Rewrite History (tested across 6 edge cases)
+- ✅ Wormhole Ownership (documented and tested)
+- ✅ Fragment collection and banking
+- ✅ Loop completion with rewards
+- ✅ Time Machine mechanics
+- ✅ All movement (forward, backward, wormhole)
+
+**Testing infrastructure:**
+- ✅ Automated test harness
+- ✅ Visual scenario loaders
+- ✅ Manual control for human testing
+- ✅ Debug logging
+- ✅ Forced card/dice selection
+
+**Documentation:**
+- ✅ In-game interactive rulebook
+- ✅ TODO.md with file references
+- ✅ Development story captured
+- ✅ Test coverage documented
+
+**Next priority:** Player Character Cards with asymmetric abilities
+
+### The Quotable Moments
+
+- "okay cool lets do that in a moment - can we first set the demo up so that we can test a few game mechanics out?"
+- "I would like to automate it and make assertions throughout and log any errors or successes"
+- "if this is a different html file than the demo game, how do we know its testing properly?"
+- "this is a perfect way to test - ty"
+- "I have a question about test 6 - explain how to use it"
+- "can you update md's accordingly including todo's so that we can clear the context window and pickup where we left off?"
+
+### Ready for Context Reset
+
+All work captured. All tests passing. All documentation current.
+
+**Status:** Core mechanics implemented and tested. Character cards await.
+
+*The collaboration continues...*
+

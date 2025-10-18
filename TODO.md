@@ -77,6 +77,33 @@
   - [x] Strategic tips section
   - [x] Auto-updates as game mechanics evolve
 
+- 🟢 **Automated Test Suite for Rewrite History**
+  - **Test File:** `/demo/test/rewrite-history-test.html`
+  - **Code Location:** Standalone test harness with 6 comprehensive tests
+  - [x] Test 1: No fixed points ahead (clear to timeline end)
+  - [x] Test 2: One fixed point ahead (clear up to FP)
+  - [x] Test 3: Multiple fixed points (clear to first FP only)
+  - [x] Test 4: Landing on fixed point (clear from landing to next FP)
+  - [x] Test 5: No wormholes in range (handles gracefully)
+  - [x] Test 6: Mixed ownership wormholes (clears all regardless of creator)
+  - [x] Each test includes detailed assertions and pass/fail reporting
+  - [x] Visual board state display before/after each test
+
+- 🟢 **Test Scenario Loaders in Main Game**
+  - **Code Location:** `/demo/test/index.html` - lines 1382-1563
+  - [x] Added collapsible "Load Test Scenario" section to game UI
+  - [x] 6 buttons to load each Rewrite History test scenario
+  - [x] Sets up mid-game board state for manual testing
+  - [x] Allows visual verification in real game environment
+  - [x] Bridges automated tests with production UI
+  - [x] Provides debugging tool for future development
+
+- 🟢 **Manual Control Default**
+  - **Code Location:** `/demo/test/index.js` - line 252
+  - [x] Set Player 1 (Alice) to manual control (isAI = false)
+  - [x] Players 2-4 remain AI-controlled
+  - [x] Enables immediate testing without code changes
+
 ---
 
 ## Completed Previous Session (October 15, 2025)
