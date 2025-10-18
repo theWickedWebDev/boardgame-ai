@@ -246,10 +246,10 @@ function initializeGame(playerNames = ['Alice', 'Bob', 'Carol', 'Diana']) {
   game.setBoard(board);
 
   // Create players with specific starting positions (10x10 grid: positions 0-9)
-  // Player 1 (Alice) starts at C-7 - AI (set to false for manual control)
+  // Player 1 (Alice) starts at C-7 - MANUAL CONTROL
   const player1 = new Player(1, playerNames[0], 'C');
   player1.position = 7; // Position 7 (a few spots before 9)
-  player1.isAI = true; // CHANGE THIS TO false FOR MANUAL CONTROL
+  player1.isAI = false; // Manual control - you play as Alice
   // DEBUG: Give player 1 the Time Machine and 3 fixed points
   player1.hasTimeMachine = true;
   player1.modifyFixedPoints(3);
