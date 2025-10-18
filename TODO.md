@@ -14,16 +14,16 @@
 
 ### New Mechanics to Implement
 
-- 🔴 **Rewrite History** - Backward time travel clears wormholes
+- 🟢 **Rewrite History** - Backward time travel clears wormholes
   - **Design Spec:** `/CLAUDE.md` lines 571-595 (complete edge cases)
-  - **Code Location:** `/demo/test/index.js` - `endTurn()` function
+  - **Code Location:** `/demo/test/index.js` - `endTurn()` function (lines 767-794)
   - **Related Classes:** `/demo/classes/board.js` - wormhole removal methods
-  - [ ] Implement wormhole clearing logic when turn ends
-  - [ ] Find first fixed point ahead of final position
-  - [ ] Remove wormholes in range (position+1 to FP or timeline end)
-  - [ ] Test edge cases (landing on FP, no FP exists, etc.)
-  - [ ] Add visual feedback in UI
-  - [ ] Update game log messages
+  - [x] Implement wormhole clearing logic when turn ends
+  - [x] Find first fixed point ahead of final position
+  - [x] Remove wormholes in range (position+1 to FP or timeline end)
+  - [x] Test edge cases (landing on FP, no FP exists, etc.)
+  - [x] Add visual feedback in UI
+  - [x] Update game log messages
 
 - 🔴 **Wormhole Ownership** - Optional vs mandatory traversal
   - **Design Spec:** `/CLAUDE.md` lines 597-621 (strategic implications + questions)

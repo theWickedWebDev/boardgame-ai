@@ -764,6 +764,35 @@ function endTurn() {
     };
   }
 
+  // REWRITE HISTORY: Backward time travel clears wormholes
+  if (player.directionLock === 'left') {
+    // Find first fixed point ahead of player on their timeline
+    const fixedPointsAhead = game.board.fixedPoints
+      .filter(fp => fp.timeline === player.timeline && fp.position > player.position)
+      .sort((a, b) => a.position - b.position);
+
+    const clearToPosition = fixedPointsAhead.length > 0 ? fixedPointsAhead[0].position : 9;
+
+    // Find wormholes in the range to remove
+    const wormholesToRemove = game.board.wormholes.filter(w =>
+      w.timeline === player.timeline &&
+      w.position > player.position &&
+      w.position < clearToPosition
+    );
+
+    if (wormholesToRemove.length > 0) {
+      // Remove wormholes
+      game.board.wormholes = game.board.wormholes.filter(w => !wormholesToRemove.includes(w));
+
+      const positions = wormholesToRemove.map(w => COLUMNS[w.position]).join(', ');
+      game.addLog(`${player.name} rewrote history! Removed ${wormholesToRemove.length} wormhole(s) at ${positions}.`, true);
+
+      if (typeof logDebug !== 'undefined') {
+        logDebug(`[REWRITE HISTORY] ${player.name} cleared ${wormholesToRemove.length} wormholes from ${player.timeline}-${COLUMNS[player.position + 1]} to ${COLUMNS[clearToPosition - 1]}`);
+      }
+    }
+  }
+
   // Clear path history and direction lock for previous player
   player.pathThisTurn = [];
   player.directionLock = null;
