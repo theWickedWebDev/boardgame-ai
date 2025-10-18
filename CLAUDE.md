@@ -551,9 +551,9 @@ BIG BANG
 - Loop completion with wrapping (9→0)
 
 **Resources:**
-- **Wormholes: 1 per player at start**, create permanent openings [Updated Oct 15]
+- **Wormholes: 4 per player at start**, create permanent openings [Updated Oct 18]
 - Fixed Points: Earn 1 per loop, place on current position
-- Time Credits: 15 per player, modify via cards
+- Time Credits: Start with 0, earn via turn income and spot bonuses
 
 **Time Fragments:** [Updated Oct 18]
 - 4 total at column 7 (one per assigned player timeline)

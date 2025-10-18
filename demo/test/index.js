@@ -273,7 +273,7 @@ function initializeGame(playerNames = ['Alice', 'Bob', 'Carol', 'Diana']) {
   player1.position = 0; // Start at beginning
   player1.assignedTimeline = assignedTimelines[0]; // Must claim this timeline to win
   player1.timeCredits = 0; // Start with no credits (earn through play)
-  player1.wormholes = 0; // Start with no wormholes (earn through cards/play)
+  player1.wormholes = 4; // Start with 4 wormholes
   player1.fixedPoints = 0; // Start with no fixed points (earn through loops)
   player1.isAI = false; // Manual control - you play as Alice
   game.addPlayer(player1);
@@ -283,7 +283,7 @@ function initializeGame(playerNames = ['Alice', 'Bob', 'Carol', 'Diana']) {
   player2.position = 0;
   player2.assignedTimeline = assignedTimelines[1];
   player2.timeCredits = 0;
-  player2.wormholes = 0;
+  player2.wormholes = 4;
   player2.fixedPoints = 0;
   player2.isAI = true;
   game.addPlayer(player2);
@@ -293,7 +293,7 @@ function initializeGame(playerNames = ['Alice', 'Bob', 'Carol', 'Diana']) {
   player3.position = 0;
   player3.assignedTimeline = assignedTimelines[2];
   player3.timeCredits = 0;
-  player3.wormholes = 0;
+  player3.wormholes = 4;
   player3.fixedPoints = 0;
   player3.isAI = true;
   game.addPlayer(player3);
@@ -303,7 +303,7 @@ function initializeGame(playerNames = ['Alice', 'Bob', 'Carol', 'Diana']) {
   player4.position = 0;
   player4.assignedTimeline = assignedTimelines[3];
   player4.timeCredits = 0;
-  player4.wormholes = 0;
+  player4.wormholes = 4;
   player4.fixedPoints = 0;
   player4.isAI = true;
   game.addPlayer(player4);

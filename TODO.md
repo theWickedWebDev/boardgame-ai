@@ -12,6 +12,15 @@
 
 ## COMPLETED SESSION (October 18, 2025) - Spot Bonuses & Credit Economy
 
+### 🟢 Wormhole Economy Adjustment - COMPLETE
+- **Code Location:** `/demo/classes/player.js`, `/demo/test/index.js`
+- **Rationale:** Enable character card design with "0 wormholes" weakness
+- [x] Change starting wormholes from 1 to 4 for all players
+- [x] Update Player class default (player.js line 21)
+- [x] Update initializeGame() for all 4 players (index.js lines 276, 286, 296, 306)
+- [x] Update in-game rulebook (index.html line 830)
+- [x] Update CLAUDE.md documentation (line 554)
+
 ### 🟢 Time Fragment System Overhaul - COMPLETE
 - **Design Spec:** `/CLAUDE.md` lines 496-522
 - **Code Location:** `/demo/test/index.js` - `initializeGame()`, `removeEnemyFixedPoint()`

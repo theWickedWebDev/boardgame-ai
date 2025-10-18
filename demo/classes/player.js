@@ -17,8 +17,8 @@ class Player {
     this.assignedTimeline = null; // Set during game initialization
 
     // Resources
-    this.timeCredits = 15;
-    this.wormholes = 1;
+    this.timeCredits = 0;
+    this.wormholes = 4;
     this.fixedPoints = 0;
 
     // Progress
