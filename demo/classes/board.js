@@ -1,5 +1,5 @@
 /**
- * Board class for Timeline Racing game
+ * Board class for Anchored in Time game
  * Manages the game board state: fixed points, player positions
  */
 

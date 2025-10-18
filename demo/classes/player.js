@@ -1,5 +1,5 @@
 /**
- * Player class for Timeline Racing game
+ * Player class for Anchored in Time game
  * Represents a single player with their position and resources
  */
 

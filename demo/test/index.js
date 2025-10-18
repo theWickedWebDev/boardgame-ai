@@ -1,5 +1,5 @@
 /**
- * Timeline Racing - Game Logic
+ * Anchored in Time - Game Logic
  * All game state and logic - no DOM manipulation
  */
 

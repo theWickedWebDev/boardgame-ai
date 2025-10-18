@@ -1,5 +1,5 @@
 /**
- * Game class for Timeline Racing
+ * Game class for Anchored in Time
  * Main game state and turn management
  */
 
