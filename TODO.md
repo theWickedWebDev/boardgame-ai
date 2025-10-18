@@ -10,40 +10,50 @@
 
 ---
 
-## CURRENT SESSION (October 18, 2025) - Spot Bonuses & Fragment System
+## COMPLETED SESSION (October 18, 2025) - Spot Bonuses & Credit Economy
 
-### 🟡 Time Fragment System Overhaul
-- **Design Spec:** `/CLAUDE.md` lines 484-514
+### 🟢 Time Fragment System Overhaul - COMPLETE
+- **Design Spec:** `/CLAUDE.md` lines 496-522
 - **Code Location:** `/demo/test/index.js` - `initializeGame()`, `removeEnemyFixedPoint()`
-- [ ] Change fragment count from 8 to 4 (one per assigned timeline)
-- [ ] Place all fragments at column 7 on assigned timelines
-- [ ] Update fragment removal to support TWO payment methods:
+- [x] Change fragment count from 8 to 4 (one per assigned timeline)
+- [x] Place all fragments at column 7 on assigned timelines
+- [x] Update fragment removal to support TWO payment methods:
   - Option A: 1 fragment (existing)
   - Option B: 10 time credits (NEW)
-- [ ] Update UI to show both removal options
-- [ ] Remove fragment banking mechanic (no longer needed for win condition)
-- [ ] Update Board class to remove `collectedFragments` tracking
+- [x] Update UI to show both removal options (two buttons)
+- [x] Remove fragment banking mechanic (no longer needed for win condition)
+- [x] Update Board class to remove `collectedFragments` tracking
+- [x] Fix UI bug: Remove "Fragments (Banked)" display
 
-### 🟡 Spot Bonus System (NEW)
-- **Design Spec:** `/CLAUDE.md` lines 506-513
+### 🟢 Spot Bonus System - COMPLETE
+- **Design Spec:** `/CLAUDE.md` lines 524-532
 - **Code Location:** `/demo/test/index.js` - `placeFixedPoint()`, `/demo/classes/board.js`
-- [ ] Add bonus spot data structure to Board class (12 positions with credit values)
-- [ ] Pattern: Diamond/hourglass geometric layout
+- [x] Add bonus spot data structure to Board class (12 positions with credit values)
+- [x] Pattern: Diamond/hourglass geometric layout
   - A-5 (+5), J-5 (+5)
   - B-3 (+3), B-7 (+3), I-3 (+3), I-7 (+3)
   - E-1 (+3), E-9 (+3), F-1 (+3), F-9 (+3)
   - C-2 (+2), C-8 (+2), H-2 (+2), H-8 (+2)
-- [ ] Modify `placeFixedPoint()` to check for bonus spots and award credits
-- [ ] Add visual indicators for bonus spots in HTML rendering (show credit value)
-- [ ] Add CSS styling for bonus spot markers
-- [ ] Update game log to show bonus credit awards
+- [x] Modify `placeFixedPoint()` to check for bonus spots and award credits
+- [x] Add visual indicators for bonus spots in HTML rendering (show credit value)
+- [x] Add CSS styling for bonus spot markers
+- [x] Update game log to show bonus credit awards
 
-### 🟢 Documentation Updates
+### 🟢 Turn-Based Credit Income - COMPLETE
+- **Design Spec:** `/CLAUDE.md` lines 506-522
+- **Code Location:** `/demo/test/index.js` - `drawCard()`
+- [x] Implement turn income: 1 base + 1 per owned FP on assigned timeline
+- [x] Award credits at start of turn (during card draw phase)
+- [x] Add game log messages for income
+- [x] Clean game start: All players at position 0, 0 resources
+
+### 🟢 Documentation Updates - COMPLETE
 - [x] Update `/CLAUDE.md` with new win condition section
+- [x] Update `/CLAUDE.md` with credit economy system
 - [x] Update `/CLAUDE.md` implementation status (Oct 18 changes)
 - [x] Update `/TODO.md` with current session tasks
 - [x] Update `/story.md` with design pivot narrative (Chapter 9)
-- [ ] Update `/demo/CLAUDE.md` with new mechanics
+- [x] Commit all changes with descriptive messages
 
 ---
 

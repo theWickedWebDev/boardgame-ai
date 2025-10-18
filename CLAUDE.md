@@ -500,8 +500,26 @@ BIG BANG
 
 **Strategic Implications:**
 - Fragments are scarce (4 total at column 7, one per assigned timeline)
-- Credits are plentiful (start with 15) but needed for scoring
+- Credits earned through gameplay (turn income + bonuses)
 - Creates territorial warfare: grief enemies, defend your timeline
+
+### Credit Economy System
+**Income Sources:**
+- **Turn income:** 1 base credit + 1 per owned FP on your assigned timeline
+  - Early game: 1 credit/turn
+  - Mid game: 3-6 credits/turn
+  - Late game: 11 credits/turn (with full timeline control)
+- **Spot bonuses:** +2/+3/+5 credits when placing FP on bonus spots
+- **Card effects:** Various cards grant/remove credits
+
+**Expenses:**
+- Remove enemy FP: 10 credits
+- Future mechanics (character abilities, etc.)
+
+**Game Start:**
+- All players: 0 credits, 0 wormholes, 0 fixed points
+- Start at position 0 of assigned timeline
+- Earn everything through gameplay
 
 ### Spot Bonus System (NEW)
 **Trigger:** Placing FP on bonus spot awards time credits
