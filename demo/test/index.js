@@ -182,6 +182,23 @@ function createCardDeck() {
 function drawCard(forcedCardIndex = null) {
   const player = game.getCurrentPlayer();
 
+  // Turn-based credit income: 1 base + 1 per owned FP on assigned timeline
+  const ownedFPs = game.board.fixedPoints.filter(fp =>
+    fp.playerId === player.id && fp.timeline === player.assignedTimeline
+  ).length;
+  const creditIncome = 1 + ownedFPs;
+  player.modifyTimeCredits(creditIncome);
+
+  if (ownedFPs > 0) {
+    game.addLog(`💰 ${player.name} earned ${creditIncome} credits (1 base + ${ownedFPs} FP bonus)`, true);
+  } else {
+    game.addLog(`💰 ${player.name} earned ${creditIncome} credit (turn income)`, true);
+  }
+
+  if (typeof logDebug !== 'undefined') {
+    logDebug(`[INCOME] ${player.name} +${creditIncome} credits | Total: ${player.timeCredits}`);
+  }
+
   let card;
   if (forcedCardIndex !== null) {
     // For debugging - get the card directly from the master list
@@ -250,52 +267,50 @@ function initializeGame(playerNames = ['Alice', 'Bob', 'Carol', 'Diana']) {
   const shuffledTimelines = availableTimelines.sort(() => Math.random() - 0.5);
   const assignedTimelines = shuffledTimelines.slice(0, playerNames.length); // Take first N timelines
 
-  // Create players with random starting positions (10x10 grid: positions 0-9)
+  // Create players - all start at position 0 of their assigned timeline
   // Player 1 (Alice) - MANUAL CONTROL
   const player1 = new Player(1, playerNames[0], assignedTimelines[0]);
-  player1.position = 7; // Position 7 (a few spots before 9)
+  player1.position = 0; // Start at beginning
   player1.assignedTimeline = assignedTimelines[0]; // Must claim this timeline to win
+  player1.timeCredits = 0; // Start with no credits (earn through play)
+  player1.wormholes = 0; // Start with no wormholes (earn through cards/play)
+  player1.fixedPoints = 0; // Start with no fixed points (earn through loops)
   player1.isAI = false; // Manual control - you play as Alice
-  // DEBUG: Give player 1 the Time Machine and 3 fixed points
-  player1.hasTimeMachine = true;
-  player1.modifyFixedPoints(3);
-  if (typeof logDebug !== 'undefined') {
-    logDebug(`[INIT] ${player1.name} starts with Time Machine, ${player1.fixedPoints} FP, assigned timeline: ${player1.assignedTimeline}`);
-  }
   game.addPlayer(player1);
 
   // Player 2 (Bob) - AI
   const player2 = new Player(2, playerNames[1], assignedTimelines[1]);
-  player2.position = 5;
+  player2.position = 0;
   player2.assignedTimeline = assignedTimelines[1];
+  player2.timeCredits = 0;
+  player2.wormholes = 0;
+  player2.fixedPoints = 0;
   player2.isAI = true;
   game.addPlayer(player2);
 
   // Player 3 (Carol) - AI
   const player3 = new Player(3, playerNames[2], assignedTimelines[2]);
-  player3.position = 3;
+  player3.position = 0;
   player3.assignedTimeline = assignedTimelines[2];
+  player3.timeCredits = 0;
+  player3.wormholes = 0;
+  player3.fixedPoints = 0;
   player3.isAI = true;
   game.addPlayer(player3);
 
   // Player 4 (Diana) - AI
   const player4 = new Player(4, playerNames[3], assignedTimelines[3]);
-  player4.position = 1;
+  player4.position = 0;
   player4.assignedTimeline = assignedTimelines[3];
+  player4.timeCredits = 0;
+  player4.wormholes = 0;
+  player4.fixedPoints = 0;
   player4.isAI = true;
   game.addPlayer(player4);
 
   // Log the assigned timelines
   game.addLog(`Timeline assignments: ${playerNames.map((name, i) => `${name}=${assignedTimelines[i]}`).join(', ')}`, true);
-
-  // Place some wormholes on the board (10x10 grid: positions 0-9)
-  board.placeWormhole('C', 3, 1); // In column 3
-  board.placeWormhole('E', 7, 2); // In column 7
-  board.placeWormhole('B', 9, 3); // At column 9 (near finish line)
-
-  // DEBUG: Don't place Time Machine on board - player 1 already has it
-  // board.placeTimeMachine('C', 20); // Position 20 = K
-  game.addLog('Alice starts with Time Machine and 3 fixed points (debug mode)!', true);
+  game.addLog('All players start at position 0 with no resources. Earn credits each turn!', true);
 
   // Place Time Fragments on board (1 per assigned timeline at column 7)
   // Creates vertical line of fragments that players must collect
