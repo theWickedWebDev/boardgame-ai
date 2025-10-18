@@ -1,6 +1,6 @@
 # Timeline Racing - Development TODO
 
-**Last Updated:** October 15, 2025 (Late Session)
+**Last Updated:** October 17, 2025
 
 **Status Legend:**
 - 🔴 Not Started
@@ -65,7 +65,21 @@
 
 ---
 
-## Completed This Session (October 15, 2025)
+## Completed This Session (October 17, 2025)
+
+- 🟢 **Interactive Rulebook** - Added to HTML game
+  - **Code Location:** `/demo/test/index.html` - lines 658-814
+  - [x] CSS styles for collapsible sections
+  - [x] Comprehensive rules covering all current mechanics
+  - [x] NEW: Rewrite History documentation
+  - [x] NEW: Wormhole Ownership documentation
+  - [x] Board legend with all icons
+  - [x] Strategic tips section
+  - [x] Auto-updates as game mechanics evolve
+
+---
+
+## Completed Previous Session (October 15, 2025)
 
 - 🟢 Grid transformation: 9×21 → 10×10 board
 - 🟢 Mandatory wormhole traversal (no choice when landing)
@@ -104,8 +118,8 @@
 - 🔴 AI strategy improvements (currently basic)
 
 ### Documentation
-- 🔴 Player-facing rulebook (simplified)
-- 🔴 Quick reference card for turn structure
+- 🟢 Player-facing rulebook (in-game, interactive, auto-updating)
+- 🔴 Quick reference card for turn structure (physical/printable version)
 - 🔴 Strategy guide (after playtesting)
 - 🔴 Developer notes for future features
 
