@@ -481,7 +481,7 @@ BIG BANG
 
 ---
 
-## CURRENT IMPLEMENTATION STATUS (October 15, 2025)
+## CURRENT IMPLEMENTATION STATUS (October 17, 2025)
 
 ### Fully Working Demo
 **Location:** `/demo/test/` directory
@@ -540,12 +540,15 @@ BIG BANG
 
 **Visual Features:**
 - Grid board with color-coded elements
-- Player tokens with Time Machine marker
+- Player tokens with Time Machine marker (⏰)
+- **Wormhole ownership indicators (colored borders: red=P1, blue=P2, green=P3, orange=P4)**
 - Current player panel with full stats
 - Card display panel with last drawn card
 - Movement controls with arrow pad
 - Game log with highlighted important events
 - Debug controls (card selection, dice forcing)
+- **Interactive rulebook with collapsible sections**
+- **Test scenario loaders with emoji-based instructions**
 
 ### Architecture Quality
 - **Clean separation:** Domain classes, game logic, UI layer
@@ -561,7 +564,7 @@ BIG BANG
 - Time Machine state logging
 
 ### Known Issues
-- **None** (Time Machine respawn bug fixed October 15)
+- **None** (All known bugs fixed as of October 17)
 
 ### Next Development Steps
 1. **Playtest & Balance:** Adjust scoring values, starting resources
