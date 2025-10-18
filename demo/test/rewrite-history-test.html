@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rewrite History - Automated Tests</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: #1a1a1a;
+      color: #fff;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: #2a2a2a;
+      padding: 20px;
+      border-radius: 8px;
+    }
+
+    h1 {
+      color: #ffff44;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      color: #aaffaa;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+
+    .controls {
+      margin-bottom: 30px;
+      padding: 15px;
+      background: #333;
+      border-radius: 8px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 14px;
+      font-family: 'Courier New', monospace;
+      background: #4444ff;
+      color: #fff;
+      border: 2px solid #6666ff;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-right: 10px;
+      margin-bottom: 10px;
+    }
+
+    button:hover {
+      background: #5555ff;
+    }
+
+    button:disabled {
+      background: #2a2a2a;
+      color: #666;
+      cursor: not-allowed;
+      border-color: #444;
+    }
+
+    .test-result {
+      margin-bottom: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 5px solid #555;
+    }
+
+    .test-result.pending {
+      background: #333;
+      border-color: #888;
+    }
+
+    .test-result.pass {
+      background: #1a3a1a;
+      border-color: #449944;
+    }
+
+    .test-result.fail {
+      background: #3a1a1a;
+      border-color: #994444;
+    }
+
+    .test-name {
+      font-weight: bold;
+      font-size: 16px;
+      margin-bottom: 8px;
+      color: #ffff44;
+    }
+
+    .test-description {
+      font-size: 12px;
+      color: #aaa;
+      margin-bottom: 10px;
+    }
+
+    .test-setup {
+      font-size: 12px;
+      color: #88aaff;
+      margin-bottom: 8px;
+      line-height: 1.6;
+    }
+
+    .test-expected {
+      font-size: 12px;
+      color: #ffffaa;
+      margin-bottom: 8px;
+      line-height: 1.6;
+    }
+
+    .test-actual {
+      font-size: 12px;
+      margin-bottom: 8px;
+      line-height: 1.6;
+    }
+
+    .test-actual.pass {
+      color: #88ff88;
+    }
+
+    .test-actual.fail {
+      color: #ff8888;
+    }
+
+    .assertion {
+      font-size: 11px;
+      padding: 4px 8px;
+      margin: 2px 0;
+      border-radius: 3px;
+      font-family: monospace;
+    }
+
+    .assertion.pass {
+      background: #1a3a1a;
+      color: #88ff88;
+    }
+
+    .assertion.fail {
+      background: #3a1a1a;
+      color: #ff8888;
+    }
+
+    .board-state {
+      font-size: 11px;
+      background: #1a1a1a;
+      padding: 10px;
+      border-radius: 4px;
+      margin-top: 10px;
+      line-height: 1.8;
+      color: #ccc;
+    }
+
+    .summary {
+      margin-top: 30px;
+      padding: 20px;
+      background: #333;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .summary.all-pass {
+      background: #1a3a1a;
+      color: #88ff88;
+      border: 2px solid #449944;
+    }
+
+    .summary.some-fail {
+      background: #3a1a1a;
+      color: #ff8888;
+      border: 2px solid #994444;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧪 Rewrite History - Automated Test Suite</h1>
+
+    <div class="controls">
+      <button id="run-all-btn">Run All Tests</button>
+      <button id="run-test-1-btn">Test 1: No Fixed Points</button>
+      <button id="run-test-2-btn">Test 2: One Fixed Point Ahead</button>
+      <button id="run-test-3-btn">Test 3: Multiple Fixed Points</button>
+      <button id="run-test-4-btn">Test 4: Landing on Fixed Point</button>
+      <button id="run-test-5-btn">Test 5: No Wormholes to Clear</button>
+      <button id="run-test-6-btn">Test 6: Mixed Ownership Wormholes</button>
+    </div>
+
+    <div id="test-results"></div>
+
+    <div id="summary" class="summary" style="display: none;"></div>
+  </div>
+
+  <!-- Load classes -->
+  <script src="../classes/player.js"></script>
+  <script src="../classes/card.js"></script>
+  <script src="../classes/deck.js"></script>
+  <script src="../classes/board.js"></script>
+  <script src="../classes/game.js"></script>
+
+  <!-- Load game logic -->
+  <script src="index.js"></script>
+
+  <script>
+    // Test harness
+    const testResults = [];
+
+    function createTestResult(testId, name, description) {
+      const container = document.getElementById('test-results');
+      const div = document.createElement('div');
+      div.id = testId;
+      div.className = 'test-result pending';
+      div.innerHTML = `
+        <div class="test-name">${name}</div>
+        <div class="test-description">${description}</div>
+        <div class="test-setup"></div>
+        <div class="test-expected"></div>
+        <div class="test-actual"></div>
+        <div class="assertions"></div>
+        <div class="board-state"></div>
+      `;
+      container.appendChild(div);
+      return div;
+    }
+
+    function updateTestSetup(testId, setupHtml) {
+      const test = document.getElementById(testId);
+      test.querySelector('.test-setup').innerHTML = `<strong>Setup:</strong><br>${setupHtml}`;
+    }
+
+    function updateTestExpected(testId, expectedHtml) {
+      const test = document.getElementById(testId);
+      test.querySelector('.test-expected').innerHTML = `<strong>Expected:</strong><br>${expectedHtml}`;
+    }
+
+    function addAssertion(testId, assertion, passed) {
+      const test = document.getElementById(testId);
+      const assertionsDiv = test.querySelector('.assertions');
+      const div = document.createElement('div');
+      div.className = `assertion ${passed ? 'pass' : 'fail'}`;
+      div.textContent = `${passed ? '✓' : '✗'} ${assertion}`;
+      assertionsDiv.appendChild(div);
+      return passed;
+    }
+
+    function updateBoardState(testId, stateHtml) {
+      const test = document.getElementById(testId);
+      test.querySelector('.board-state').innerHTML = `<strong>Final Board State:</strong><br>${stateHtml}`;
+    }
+
+    function finishTest(testId, allPassed) {
+      const test = document.getElementById(testId);
+      test.className = `test-result ${allPassed ? 'pass' : 'fail'}`;
+      const actualDiv = test.querySelector('.test-actual');
+      actualDiv.className = `test-actual ${allPassed ? 'pass' : 'fail'}`;
+      actualDiv.innerHTML = `<strong>Result: ${allPassed ? 'PASS ✓' : 'FAIL ✗'}</strong>`;
+      testResults.push({ testId, passed: allPassed });
+    }
+
+    function showSummary() {
+      const summaryDiv = document.getElementById('summary');
+      const total = testResults.length;
+      const passed = testResults.filter(r => r.passed).length;
+      const failed = total - passed;
+
+      summaryDiv.style.display = 'block';
+      summaryDiv.className = `summary ${failed === 0 ? 'all-pass' : 'some-fail'}`;
+      summaryDiv.innerHTML = `
+        Tests Complete: ${passed}/${total} passed ${failed > 0 ? `(${failed} failed)` : ''}
+      `;
+    }
+
+    // ==========================================
+    // TEST 1: No Fixed Points Ahead
+    // ==========================================
+    function runTest1() {
+      const testId = 'test-1';
+      const testDiv = createTestResult(
+        testId,
+        'Test 1: No Fixed Points Ahead',
+        'Player moves backward with no fixed points ahead. All wormholes to end of timeline should be cleared.'
+      );
+
+      // Setup game state
+      initializeGame(['Alice']);
+      const player = game.players[0];
+
+      // Setup: Player at position 5, timeline A
+      player.timeline = 'A';
+      player.position = 5;
+      player.hasTimeMachine = true;
+      player.movesRemaining = 3;
+      player.directionLock = null;
+
+      // Add wormholes at positions 6, 7, 8 on timeline A (all should be cleared)
+      game.board.wormholes = [
+        { timeline: 'A', position: 6, creatorId: 1 },
+        { timeline: 'A', position: 7, creatorId: 1 },
+        { timeline: 'A', position: 8, creatorId: 1 },
+        { timeline: 'B', position: 5, creatorId: 1 } // Should NOT be cleared (different timeline)
+      ];
+
+      // No fixed points
+      game.board.fixedPoints = [];
+
+      updateTestSetup(testId, `
+        Player: Timeline A, Position 5<br>
+        Wormholes: A-6, A-7, A-8, B-5<br>
+        Fixed Points: None
+      `);
+
+      updateTestExpected(testId, `
+        After moving backward (← 3 spaces to position 2):<br>
+        - Wormholes A-6, A-7, A-8 should be cleared (between pos 2 and end of timeline)<br>
+        - Wormhole B-5 should remain (different timeline)
+      `);
+
+      // Record initial state
+      const initialWormholes = game.board.wormholes.length;
+
+      // Execute backward movement
+      movePlayer('left'); // Position 4
+      movePlayer('left'); // Position 3
+      movePlayer('left'); // Position 2
+
+      // End turn (triggers Rewrite History)
+      endTurn();
+
+      // Assertions
+      let allPassed = true;
+      allPassed &= addAssertion(testId, `Player final position = 2 (actual: ${player.position})`, player.position === 2);
+      allPassed &= addAssertion(testId, `Player timeline = A (actual: ${player.timeline})`, player.timeline === 'A');
+
+      const remainingWormholesA = game.board.wormholes.filter(w => w.timeline === 'A');
+      const remainingWormholesB = game.board.wormholes.filter(w => w.timeline === 'B');
+
+      allPassed &= addAssertion(testId, `Wormholes on timeline A cleared (actual: ${remainingWormholesA.length}, expected: 0)`, remainingWormholesA.length === 0);
+      allPassed &= addAssertion(testId, `Wormholes on timeline B preserved (actual: ${remainingWormholesB.length}, expected: 1)`, remainingWormholesB.length === 1);
+
+      // Display final state
+      const wormholeList = game.board.wormholes.map(w => `${w.timeline}-${w.position}`).join(', ') || 'None';
+      updateBoardState(testId, `
+        Player: ${player.timeline}-${player.position}<br>
+        Wormholes: ${wormholeList}<br>
+        Total wormholes removed: ${initialWormholes - game.board.wormholes.length}
+      `);
+
+      finishTest(testId, allPassed);
+    }
+
+    // ==========================================
+    // TEST 2: One Fixed Point Ahead
+    // ==========================================
+    function runTest2() {
+      const testId = 'test-2';
+      const testDiv = createTestResult(
+        testId,
+        'Test 2: One Fixed Point Ahead',
+        'Player moves backward with one fixed point ahead. Wormholes should be cleared only up to the fixed point.'
+      );
+
+      // Setup game state
+      initializeGame(['Alice']);
+      const player = game.players[0];
+
+      player.timeline = 'A';
+      player.position = 5;
+      player.hasTimeMachine = true;
+      player.movesRemaining = 2;
+      player.directionLock = null;
+
+      // Add wormholes and fixed point
+      game.board.wormholes = [
+        { timeline: 'A', position: 4, creatorId: 1 }, // Should be cleared (between 3 and 7)
+        { timeline: 'A', position: 5, creatorId: 1 }, // Should be cleared
+        { timeline: 'A', position: 6, creatorId: 1 }, // Should be cleared
+        { timeline: 'A', position: 7, creatorId: 1 }, // Should NOT be cleared (at FP)
+        { timeline: 'A', position: 8, creatorId: 1 }, // Should NOT be cleared (beyond FP)
+      ];
+
+      // Fixed point at position 7
+      game.board.fixedPoints = [
+        { timeline: 'A', position: 7, playerId: 1 }
+      ];
+
+      updateTestSetup(testId, `
+        Player: Timeline A, Position 5<br>
+        Wormholes: A-4, A-5, A-6, A-7, A-8<br>
+        Fixed Points: A-7
+      `);
+
+      updateTestExpected(testId, `
+        After moving backward (← 2 spaces to position 3):<br>
+        - Wormholes A-4, A-5, A-6 should be cleared (between pos 3 and FP at 7)<br>
+        - Wormholes A-7, A-8 should remain (at or beyond fixed point)
+      `);
+
+      const initialWormholes = game.board.wormholes.length;
+
+      // Execute backward movement
+      movePlayer('left'); // Position 4
+      movePlayer('left'); // Position 3
+
+      // End turn
+      endTurn();
+
+      // Assertions
+      let allPassed = true;
+      allPassed &= addAssertion(testId, `Player final position = 3 (actual: ${player.position})`, player.position === 3);
+
+      const hasWormhole4 = game.board.hasWormhole('A', 4);
+      const hasWormhole5 = game.board.hasWormhole('A', 5);
+      const hasWormhole6 = game.board.hasWormhole('A', 6);
+      const hasWormhole7 = game.board.hasWormhole('A', 7);
+      const hasWormhole8 = game.board.hasWormhole('A', 8);
+
+      allPassed &= addAssertion(testId, `Wormhole A-4 cleared (actual: ${hasWormhole4})`, !hasWormhole4);
+      allPassed &= addAssertion(testId, `Wormhole A-5 cleared (actual: ${hasWormhole5})`, !hasWormhole5);
+      allPassed &= addAssertion(testId, `Wormhole A-6 cleared (actual: ${hasWormhole6})`, !hasWormhole6);
+      allPassed &= addAssertion(testId, `Wormhole A-7 preserved (actual: ${!hasWormhole7})`, hasWormhole7);
+      allPassed &= addAssertion(testId, `Wormhole A-8 preserved (actual: ${!hasWormhole8})`, hasWormhole8);
+
+      const wormholeList = game.board.wormholes.map(w => `${w.timeline}-${w.position}`).join(', ');
+      updateBoardState(testId, `
+        Player: ${player.timeline}-${player.position}<br>
+        Wormholes: ${wormholeList}<br>
+        Total wormholes removed: ${initialWormholes - game.board.wormholes.length}
+      `);
+
+      finishTest(testId, allPassed);
+    }
+
+    // ==========================================
+    // TEST 3: Multiple Fixed Points
+    // ==========================================
+    function runTest3() {
+      const testId = 'test-3';
+      const testDiv = createTestResult(
+        testId,
+        'Test 3: Multiple Fixed Points Ahead',
+        'Player moves backward with multiple fixed points ahead. Wormholes should be cleared only up to the FIRST fixed point.'
+      );
+
+      initializeGame(['Alice']);
+      const player = game.players[0];
+
+      player.timeline = 'A';
+      player.position = 6;
+      player.hasTimeMachine = true;
+      player.movesRemaining = 3;
+      player.directionLock = null;
+
+      game.board.wormholes = [
+        { timeline: 'A', position: 4, creatorId: 1 }, // Should be cleared
+        { timeline: 'A', position: 5, creatorId: 1 }, // Should be cleared
+        { timeline: 'A', position: 6, creatorId: 1 }, // Should NOT be cleared (at first FP)
+        { timeline: 'A', position: 7, creatorId: 1 }, // Should NOT be cleared (beyond first FP)
+        { timeline: 'A', position: 8, creatorId: 1 }, // Should NOT be cleared (beyond first FP)
+      ];
+
+      // Multiple fixed points at 6 and 8
+      game.board.fixedPoints = [
+        { timeline: 'A', position: 6, playerId: 1 },
+        { timeline: 'A', position: 8, playerId: 1 }
+      ];
+
+      updateTestSetup(testId, `
+        Player: Timeline A, Position 6<br>
+        Wormholes: A-4, A-5, A-6, A-7, A-8<br>
+        Fixed Points: A-6, A-8
+      `);
+
+      updateTestExpected(testId, `
+        After moving backward (← 3 spaces to position 3):<br>
+        - Wormholes A-4, A-5 should be cleared (between pos 3 and first FP at 6)<br>
+        - Wormholes A-6, A-7, A-8 should remain (at or beyond first fixed point)
+      `);
+
+      const initialWormholes = game.board.wormholes.length;
+
+      movePlayer('left'); // Position 5
+      movePlayer('left'); // Position 4
+      movePlayer('left'); // Position 3
+
+      endTurn();
+
+      let allPassed = true;
+      allPassed &= addAssertion(testId, `Player final position = 3 (actual: ${player.position})`, player.position === 3);
+
+      const hasWormhole4 = game.board.hasWormhole('A', 4);
+      const hasWormhole5 = game.board.hasWormhole('A', 5);
+      const hasWormhole6 = game.board.hasWormhole('A', 6);
+      const hasWormhole7 = game.board.hasWormhole('A', 7);
+      const hasWormhole8 = game.board.hasWormhole('A', 8);
+
+      allPassed &= addAssertion(testId, `Wormhole A-4 cleared`, !hasWormhole4);
+      allPassed &= addAssertion(testId, `Wormhole A-5 cleared`, !hasWormhole5);
+      allPassed &= addAssertion(testId, `Wormhole A-6 preserved (first FP)`, hasWormhole6);
+      allPassed &= addAssertion(testId, `Wormhole A-7 preserved (beyond first FP)`, hasWormhole7);
+      allPassed &= addAssertion(testId, `Wormhole A-8 preserved (at second FP)`, hasWormhole8);
+
+      const wormholeList = game.board.wormholes.map(w => `${w.timeline}-${w.position}`).join(', ');
+      updateBoardState(testId, `
+        Player: ${player.timeline}-${player.position}<br>
+        Wormholes: ${wormholeList}<br>
+        Total wormholes removed: ${initialWormholes - game.board.wormholes.length}
+      `);
+
+      finishTest(testId, allPassed);
+    }
+
+    // ==========================================
+    // TEST 4: Landing on Fixed Point
+    // ==========================================
+    function runTest4() {
+      const testId = 'test-4';
+      const testDiv = createTestResult(
+        testId,
+        'Test 4: Landing on Fixed Point',
+        'Player moves backward and lands exactly on a fixed point. Wormholes ahead of that point should be cleared.'
+      );
+
+      initializeGame(['Alice']);
+      const player = game.players[0];
+
+      player.timeline = 'A';
+      player.position = 7;
+      player.hasTimeMachine = true;
+      player.movesRemaining = 2;
+      player.directionLock = null;
+
+      game.board.wormholes = [
+        { timeline: 'A', position: 6, creatorId: 1 }, // Should be cleared (ahead of landing at 5, before next FP at 8)
+        { timeline: 'A', position: 7, creatorId: 1 }, // Should be cleared
+        { timeline: 'A', position: 8, creatorId: 1 }, // Should NOT be cleared (at FP)
+        { timeline: 'A', position: 9, creatorId: 1 }, // Should NOT be cleared (beyond FP)
+      ];
+
+      // Fixed points at 5 (where player will land) and 8
+      game.board.fixedPoints = [
+        { timeline: 'A', position: 5, playerId: 1 },
+        { timeline: 'A', position: 8, playerId: 1 }
+      ];
+
+      updateTestSetup(testId, `
+        Player: Timeline A, Position 7<br>
+        Wormholes: A-6, A-7, A-8, A-9<br>
+        Fixed Points: A-5, A-8
+      `);
+
+      updateTestExpected(testId, `
+        After moving backward (← 2 spaces to position 5, landing on FP):<br>
+        - Wormholes A-6, A-7 should be cleared (between pos 5 and next FP at 8)<br>
+        - Wormholes A-8, A-9 should remain (at or beyond next fixed point)
+      `);
+
+      const initialWormholes = game.board.wormholes.length;
+
+      movePlayer('left'); // Position 6
+      movePlayer('left'); // Position 5 (on fixed point)
+
+      endTurn();
+
+      let allPassed = true;
+      allPassed &= addAssertion(testId, `Player final position = 5 (actual: ${player.position})`, player.position === 5);
+      allPassed &= addAssertion(testId, `Player landed on fixed point`, game.board.hasFixedPoint('A', 5));
+
+      const hasWormhole6 = game.board.hasWormhole('A', 6);
+      const hasWormhole7 = game.board.hasWormhole('A', 7);
+      const hasWormhole8 = game.board.hasWormhole('A', 8);
+      const hasWormhole9 = game.board.hasWormhole('A', 9);
+
+      allPassed &= addAssertion(testId, `Wormhole A-6 cleared`, !hasWormhole6);
+      allPassed &= addAssertion(testId, `Wormhole A-7 cleared`, !hasWormhole7);
+      allPassed &= addAssertion(testId, `Wormhole A-8 preserved (at next FP)`, hasWormhole8);
+      allPassed &= addAssertion(testId, `Wormhole A-9 preserved (beyond next FP)`, hasWormhole9);
+
+      const wormholeList = game.board.wormholes.map(w => `${w.timeline}-${w.position}`).join(', ');
+      updateBoardState(testId, `
+        Player: ${player.timeline}-${player.position}<br>
+        Wormholes: ${wormholeList}<br>
+        Total wormholes removed: ${initialWormholes - game.board.wormholes.length}
+      `);
+
+      finishTest(testId, allPassed);
+    }
+
+    // ==========================================
+    // TEST 5: No Wormholes to Clear
+    // ==========================================
+    function runTest5() {
+      const testId = 'test-5';
+      const testDiv = createTestResult(
+        testId,
+        'Test 5: No Wormholes to Clear',
+        'Player moves backward but there are no wormholes in the clearing range. Should complete without errors.'
+      );
+
+      initializeGame(['Alice']);
+      const player = game.players[0];
+
+      player.timeline = 'A';
+      player.position = 5;
+      player.hasTimeMachine = true;
+      player.movesRemaining = 2;
+      player.directionLock = null;
+
+      game.board.wormholes = [
+        { timeline: 'A', position: 2, creatorId: 1 }, // Behind player, should remain
+        { timeline: 'B', position: 5, creatorId: 1 }, // Different timeline, should remain
+      ];
+
+      game.board.fixedPoints = [
+        { timeline: 'A', position: 7, playerId: 1 }
+      ];
+
+      updateTestSetup(testId, `
+        Player: Timeline A, Position 5<br>
+        Wormholes: A-2 (behind), B-5 (different timeline)<br>
+        Fixed Points: A-7
+      `);
+
+      updateTestExpected(testId, `
+        After moving backward (← 2 spaces to position 3):<br>
+        - No wormholes in clearing range (3 to 7)<br>
+        - All wormholes should remain unchanged<br>
+        - No errors should occur
+      `);
+
+      const initialWormholes = game.board.wormholes.length;
+
+      movePlayer('left'); // Position 4
+      movePlayer('left'); // Position 3
+
+      endTurn();
+
+      let allPassed = true;
+      allPassed &= addAssertion(testId, `Player final position = 3 (actual: ${player.position})`, player.position === 3);
+      allPassed &= addAssertion(testId, `No wormholes cleared (actual: ${game.board.wormholes.length}, expected: ${initialWormholes})`, game.board.wormholes.length === initialWormholes);
+      allPassed &= addAssertion(testId, `Wormhole A-2 preserved`, game.board.hasWormhole('A', 2));
+      allPassed &= addAssertion(testId, `Wormhole B-5 preserved`, game.board.hasWormhole('B', 5));
+
+      const wormholeList = game.board.wormholes.map(w => `${w.timeline}-${w.position}`).join(', ');
+      updateBoardState(testId, `
+        Player: ${player.timeline}-${player.position}<br>
+        Wormholes: ${wormholeList}<br>
+        Total wormholes removed: ${initialWormholes - game.board.wormholes.length}
+      `);
+
+      finishTest(testId, allPassed);
+    }
+
+    // ==========================================
+    // TEST 6: Mixed Ownership Wormholes
+    // ==========================================
+    function runTest6() {
+      const testId = 'test-6';
+      const testDiv = createTestResult(
+        testId,
+        'Test 6: Mixed Ownership Wormholes',
+        'Player moves backward with wormholes owned by different players. ALL wormholes in range should be cleared regardless of owner.'
+      );
+
+      initializeGame(['Alice', 'Bob']);
+      const player = game.players[0];
+
+      player.timeline = 'A';
+      player.position = 6;
+      player.hasTimeMachine = true;
+      player.movesRemaining = 2;
+      player.directionLock = null;
+
+      game.board.wormholes = [
+        { timeline: 'A', position: 5, creatorId: 1 }, // Player 1's wormhole - should be cleared
+        { timeline: 'A', position: 6, creatorId: 2 }, // Player 2's wormhole - should be cleared
+        { timeline: 'A', position: 7, creatorId: 1 }, // Player 1's wormhole - should be cleared
+        { timeline: 'A', position: 8, creatorId: 2 }, // Player 2's wormhole - should be cleared
+      ];
+
+      game.board.fixedPoints = [];
+
+      updateTestSetup(testId, `
+        Player: Timeline A, Position 6<br>
+        Wormholes: A-5 (P1), A-6 (P2), A-7 (P1), A-8 (P2)<br>
+        Fixed Points: None
+      `);
+
+      updateTestExpected(testId, `
+        After moving backward (← 2 spaces to position 4):<br>
+        - ALL wormholes A-5, A-6, A-7, A-8 should be cleared<br>
+        - Ownership doesn't matter for Rewrite History
+      `);
+
+      const initialWormholes = game.board.wormholes.length;
+
+      movePlayer('left'); // Position 5
+      movePlayer('left'); // Position 4
+
+      endTurn();
+
+      let allPassed = true;
+      allPassed &= addAssertion(testId, `Player final position = 4 (actual: ${player.position})`, player.position === 4);
+
+      const remainingWormholes = game.board.wormholes.filter(w => w.timeline === 'A');
+      allPassed &= addAssertion(testId, `All wormholes cleared (actual: ${remainingWormholes.length}, expected: 0)`, remainingWormholes.length === 0);
+      allPassed &= addAssertion(testId, `Player 1 wormholes cleared`, !game.board.hasWormhole('A', 5) && !game.board.hasWormhole('A', 7));
+      allPassed &= addAssertion(testId, `Player 2 wormholes cleared`, !game.board.hasWormhole('A', 6) && !game.board.hasWormhole('A', 8));
+
+      const wormholeList = game.board.wormholes.map(w => `${w.timeline}-${w.position} (P${w.creatorId})`).join(', ') || 'None';
+      updateBoardState(testId, `
+        Player: ${player.timeline}-${player.position}<br>
+        Wormholes: ${wormholeList}<br>
+        Total wormholes removed: ${initialWormholes - game.board.wormholes.length}
+      `);
+
+      finishTest(testId, allPassed);
+    }
+
+    // ==========================================
+    // TEST RUNNER
+    // ==========================================
+    function runAllTests() {
+      // Clear previous results
+      document.getElementById('test-results').innerHTML = '';
+      document.getElementById('summary').style.display = 'none';
+      testResults.length = 0;
+
+      // Run all tests
+      runTest1();
+      runTest2();
+      runTest3();
+      runTest4();
+      runTest5();
+      runTest6();
+
+      // Show summary
+      showSummary();
+    }
+
+    // Event listeners
+    document.getElementById('run-all-btn').addEventListener('click', runAllTests);
+    document.getElementById('run-test-1-btn').addEventListener('click', () => {
+      document.getElementById('test-results').innerHTML = '';
+      document.getElementById('summary').style.display = 'none';
+      testResults.length = 0;
+      runTest1();
+      showSummary();
+    });
+    document.getElementById('run-test-2-btn').addEventListener('click', () => {
+      document.getElementById('test-results').innerHTML = '';
+      document.getElementById('summary').style.display = 'none';
+      testResults.length = 0;
+      runTest2();
+      showSummary();
+    });
+    document.getElementById('run-test-3-btn').addEventListener('click', () => {
+      document.getElementById('test-results').innerHTML = '';
+      document.getElementById('summary').style.display = 'none';
+      testResults.length = 0;
+      runTest3();
+      showSummary();
+    });
+    document.getElementById('run-test-4-btn').addEventListener('click', () => {
+      document.getElementById('test-results').innerHTML = '';
+      document.getElementById('summary').style.display = 'none';
+      testResults.length = 0;
+      runTest4();
+      showSummary();
+    });
+    document.getElementById('run-test-5-btn').addEventListener('click', () => {
+      document.getElementById('test-results').innerHTML = '';
+      document.getElementById('summary').style.display = 'none';
+      testResults.length = 0;
+      runTest5();
+      showSummary();
+    });
+    document.getElementById('run-test-6-btn').addEventListener('click', () => {
+      document.getElementById('test-results').innerHTML = '';
+      document.getElementById('summary').style.display = 'none';
+      testResults.length = 0;
+      runTest6();
+      showSummary();
+    });
+  </script>
+</body>
+</html>
