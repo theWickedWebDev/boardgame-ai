@@ -1381,5 +1381,130 @@ All improvements committed. Testing infrastructure now professional-grade:
 
 **Status:** Testing polished, mechanics validated, character cards still waiting.
 
+---
+
+## Chapter 9: The Territorial Pivot (October 18, 2025)
+
+### "Claim Your Timeline"
+
+It started with a simple observation: the old win condition (first to 3 loops, then score) felt indirect. You were racing, but toward what? Stephen wanted something clearer, more territorial.
+
+**The Big Question:**
+> "I think that would be a later thing to discuss, since the game should be playable without custom character abilities"
+
+Character cards were the plan. But then Stephen pivoted: **what if we changed the entire win condition instead?**
+
+### The New Vision
+
+**Old System:** Race → Score → Winner
+**New System:** Control your timeline = Win
+
+Each player gets assigned a timeline at game start. First to place their fixed points on ALL 10 positions wins instantly. Pure territorial control.
+
+### The Blocking Problem
+
+> "wait this may not work, you can end up running out of fragments and not being able to win"
+
+The insight: if fragments are needed to win BUT also to remove enemy FPs... you could make the game unwinnable. Dead end.
+
+**The Solution:** Fragments become defensive tools only. Win by controlling territory, not collecting fragments.
+
+### "we need different ideas for how to remove an enemy FP - give me some"
+
+10 options explored:
+- Time Credit Cost
+- Sacrifice Your Own FP
+- Time Machine Power
+- Backward Movement Clears
+- Wormhole Sacrifice
+- Card-Based Removal
+- "Overwrite" Placement
+- Collaborative Removal
+- Automatic Decay
+- Position-Based Rule
+
+**Stephen's choice:** Time Credits! Simple, elegant, uses existing economy.
+
+> "YES I forgot about time credits, this is perfect"
+
+### The Dual-Payment System
+
+Land on enemy FP on YOUR timeline? Two options:
+- **Spend 1 Time Fragment** (scarce, 4 total)
+- **Spend 10 Time Credits** (expensive but available)
+
+Creates strategic tension: fragments are precious but credits are also needed for... wait, what ARE they needed for?
+
+### "I like this - lets make this change"
+
+But first: where should fragments spawn?
+
+> "put one time fragment on a timeline that starts with a player. all in the same column"
+
+Column 7 (late-mid game). All 4 fragments in a vertical line. Geometric, clean, discoverable.
+
+### The Spot Bonus System
+
+Then Stephen added the missing piece: **credit income**.
+
+> "the idea of putting bonuses on spots will reward the player with time credits, different values/multipliers scattered around geometricly/fractal-ly"
+
+A diamond pattern emerges:
+- Center: A-5, J-5 (+5 credits each)
+- Middle ring: 6 spots (+3 credits each)
+- Outer corners: 4 spots (+2 credits each)
+
+**Trigger:** Place your FP on a bonus spot = collect credits
+
+Now it clicks:
+- Earn credits by strategic FP placement
+- Spend credits to remove enemy blocks
+- Or save for... future scoring? character powers?
+
+The economy makes sense.
+
+### The Implementation Flow
+
+**Step 1:** Document everything first
+- Update CLAUDE.md with new win condition
+- Update TODO.md with implementation tasks
+- Update story.md (this chapter!)
+- Update demo/CLAUDE.md
+
+**Step 2:** Then implement
+- Fragment placement (4 at column 7)
+- Dual payment removal (fragment OR 10 credits)
+- Spot bonus system (12 positions, credit rewards)
+- Visual indicators (show bonuses on board)
+
+### The Design Principles
+
+What made this pivot work:
+
+**Clarity:** "Claim all 10 positions" is concrete, visible, immediate
+**Tension:** Enemies can grief, you must respond
+**Economy:** Earn credits (bonuses) → Spend credits (removal)
+**Geometry:** Vertical fragments, diamond bonuses - patterns you can see
+**Choice:** Two payment methods = strategic flexibility
+
+### The Quotes
+
+- "nah, I think that would be a later thing to discuss" (deferring character cards)
+- "YES I forgot about time credits, this is perfect"
+- "put one time fragment on a timeline that starts with a player"
+- "yes, 4player = 4 fragments, on col 7"
+- "10 credits" (removal cost - expensive!)
+- "When placing FP on spot" (bonus trigger)
+- "+2, +3, +5 credits (small)" (modest rewards)
+
+### What Changed
+
+**Win Condition:** Loops/scoring → Territorial control
+**Fragments:** Collectibles → Defensive tools (4 total at column 7)
+**Credits:** Vague resource → Clear economy (earn via bonuses, spend on removal)
+**Strategy:** Race fastest → Control territory, manage economy, counter enemies
+
+**Status:** Documentation updated, implementation ready to begin.
+
 *The collaboration continues...*
 

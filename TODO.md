@@ -1,12 +1,49 @@
 # Timeline Racing - Development TODO
 
-**Last Updated:** October 17, 2025
+**Last Updated:** October 18, 2025
 
 **Status Legend:**
 - 🔴 Not Started
 - 🟡 In Progress
 - 🟢 Completed
 - 🔵 On Hold / Needs Discussion
+
+---
+
+## CURRENT SESSION (October 18, 2025) - Spot Bonuses & Fragment System
+
+### 🟡 Time Fragment System Overhaul
+- **Design Spec:** `/CLAUDE.md` lines 484-514
+- **Code Location:** `/demo/test/index.js` - `initializeGame()`, `removeEnemyFixedPoint()`
+- [ ] Change fragment count from 8 to 4 (one per assigned timeline)
+- [ ] Place all fragments at column 7 on assigned timelines
+- [ ] Update fragment removal to support TWO payment methods:
+  - Option A: 1 fragment (existing)
+  - Option B: 10 time credits (NEW)
+- [ ] Update UI to show both removal options
+- [ ] Remove fragment banking mechanic (no longer needed for win condition)
+- [ ] Update Board class to remove `collectedFragments` tracking
+
+### 🟡 Spot Bonus System (NEW)
+- **Design Spec:** `/CLAUDE.md` lines 506-513
+- **Code Location:** `/demo/test/index.js` - `placeFixedPoint()`, `/demo/classes/board.js`
+- [ ] Add bonus spot data structure to Board class (12 positions with credit values)
+- [ ] Pattern: Diamond/hourglass geometric layout
+  - A-5 (+5), J-5 (+5)
+  - B-3 (+3), B-7 (+3), I-3 (+3), I-7 (+3)
+  - E-1 (+3), E-9 (+3), F-1 (+3), F-9 (+3)
+  - C-2 (+2), C-8 (+2), H-2 (+2), H-8 (+2)
+- [ ] Modify `placeFixedPoint()` to check for bonus spots and award credits
+- [ ] Add visual indicators for bonus spots in HTML rendering (show credit value)
+- [ ] Add CSS styling for bonus spot markers
+- [ ] Update game log to show bonus credit awards
+
+### 🟢 Documentation Updates
+- [x] Update `/CLAUDE.md` with new win condition section
+- [x] Update `/CLAUDE.md` implementation status (Oct 18 changes)
+- [x] Update `/TODO.md` with current session tasks
+- [x] Update `/story.md` with design pivot narrative (Chapter 9)
+- [ ] Update `/demo/CLAUDE.md` with new mechanics
 
 ---
 

@@ -109,12 +109,24 @@ class Game {
   }
 
   checkWinCondition() {
-    // First player to complete 3 loops triggers end game
-    const winner = this.players.find(p => p.loopsCompleted >= 3);
-    if (winner) {
-      this.gameOver = true;
-      this.winner = winner;
-      return true;
+    // Check if any player has claimed all 10 positions on their assigned timeline
+    for (const player of this.players) {
+      if (!player.assignedTimeline) continue; // Skip if no assigned timeline
+
+      // Check if player has their FP on all 10 positions (0-9) of their assigned timeline
+      const playerFPs = this.board.fixedPoints.filter(fp =>
+        fp.playerId === player.id && fp.timeline === player.assignedTimeline
+      );
+
+      // Check if all positions 0-9 are covered
+      const positions = playerFPs.map(fp => fp.position);
+      const hasAllPositions = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].every(pos => positions.includes(pos));
+
+      if (hasAllPositions) {
+        this.gameOver = true;
+        this.winner = player;
+        return true;
+      }
     }
     return false;
   }

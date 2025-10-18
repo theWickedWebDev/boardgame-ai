@@ -481,12 +481,45 @@ BIG BANG
 
 ---
 
-## CURRENT IMPLEMENTATION STATUS (October 17, 2025)
+## MAJOR PIVOT: "CLAIM YOUR TIMELINE" WIN CONDITION (October 18, 2025)
+
+### Complete Win Condition Overhaul
+**Old System (Deprecated):** First to 3 loops → score by FP × 3 + Credits → highest wins
+**New System (Current):** First to claim ALL 10 positions on assigned timeline = instant win
+
+**Key Changes:**
+- Each player randomly assigned a timeline at game start
+- Must place YOUR fixed points on positions 0-9 of YOUR timeline
+- Enemies can grief by placing their FPs on your timeline (blocking you)
+- Time Fragments + Time Credits = removal tools for enemy FPs
+
+### Enemy FP Removal Mechanics
+**When landing on enemy FP on YOUR assigned timeline:**
+- **Option A:** Spend 1 Time Fragment to remove it
+- **Option B:** Spend 10 Time Credits to remove it
+
+**Strategic Implications:**
+- Fragments are scarce (4 total at column 7, one per assigned timeline)
+- Credits are plentiful (start with 15) but needed for scoring
+- Creates territorial warfare: grief enemies, defend your timeline
+
+### Spot Bonus System (NEW)
+**Trigger:** Placing FP on bonus spot awards time credits
+**Pattern:** Geometric diamond/hourglass (12 spots total)
+- 2× +5 credits (center: A-5, J-5)
+- 6× +3 credits (middle ring: B-3, B-7, E-1, E-9, F-1, F-9, I-3, I-7)
+- 4× +2 credits (outer: C-2, C-8, H-2, H-8)
+
+**Strategic value:** Plan FP placement routes to maximize credit income for removal costs
+
+---
+
+## CURRENT IMPLEMENTATION STATUS (October 18, 2025)
 
 ### Fully Working Demo
 **Location:** `/demo/test/` directory
 **Files:** `index.html` (UI) + `index.js` (logic) + `/classes/` (domain)
-**Status:** ✅ Complete playable game with all core mechanics
+**Status:** ✅ Complete playable game with "Claim Your Timeline" win condition
 
 ### Implemented Features
 
@@ -504,11 +537,11 @@ BIG BANG
 - Fixed Points: Earn 1 per loop, place on current position
 - Time Credits: 15 per player, modify via cards
 
-**Time Fragments:** [Updated Oct 15]
-- 8 total scattered on board
+**Time Fragments:** [Updated Oct 18]
+- 4 total at column 7 (one per assigned player timeline)
 - Pick up by landing on them (carried, stealable)
-- Bank when completing loop (locked, safe)
-- Game ends when all 8 fragments banked
+- Used to remove enemy FPs (1 fragment = remove 1 FP)
+- No longer banked or tracked for win condition
 
 **Time Machine:**
 - **Spawns at position 9 after first loop completion** [Updated Oct 15]
@@ -528,25 +561,32 @@ BIG BANG
 - Anchor: Gain 1 fixed point
 - Silly: Déjà Vu, Butterfly Effect (reroll)
 
-**Win Condition:**
-- First to 3 loops triggers game end
-- Scoring: (Fixed Points × 3) + (Time Credits × 1)
-- Highest score wins
+**Win Condition:** [Updated Oct 18]
+- Each player assigned a unique timeline at game start
+- First to place their FPs on ALL 10 positions (0-9) of their assigned timeline = instant win
+- No scoring, no loops needed - pure territorial control
+- Enemy FPs can block your positions (must remove with fragments or 10 credits)
 
 **AI Players:**
 - 3 AI opponents with decision-making
 - Strategy: forced moves, wormhole usage, backward movement, creation
 - Automated turns with delays for visibility
 
-**Visual Features:**
+**Visual Features:** [Updated Oct 18]
 - Grid board with color-coded elements
 - Player tokens with Time Machine marker (⏰)
 - **Wormhole ownership indicators (colored borders: red=P1, blue=P2, green=P3, orange=P4)**
+- **Fixed point ownership indicators (colored "F" markers by player)**
+- **Assigned timeline indicators (🎯 icon in player stats)**
+- **Spot bonus markers (visible credit values on board)**
 - Current player panel with full stats
 - Card display panel with last drawn card
-- Movement controls with arrow pad
+- Movement controls with arrow pad + End Turn button
+- **Fragment removal button (when landing on enemy FP)**
 - Game log with highlighted important events
+- **Win condition banner (🏆 overlay when player claims timeline)**
 - Debug controls (card selection, dice forcing)
+- Test scenario loaders (Rewrite History + Win Condition tests)
 - **Interactive rulebook with collapsible sections**
 - **Test scenario loaders with emoji-based instructions**
 

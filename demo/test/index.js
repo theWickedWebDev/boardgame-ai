@@ -245,36 +245,48 @@ function initializeGame(playerNames = ['Alice', 'Bob', 'Carol', 'Diana']) {
   const board = new Board();
   game.setBoard(board);
 
-  // Create players with specific starting positions (10x10 grid: positions 0-9)
-  // Player 1 (Alice) starts at C-7 - MANUAL CONTROL
-  const player1 = new Player(1, playerNames[0], 'C');
+  // Randomly assign timelines to players (each gets unique timeline)
+  const availableTimelines = [...TIMELINES]; // Copy all timelines
+  const shuffledTimelines = availableTimelines.sort(() => Math.random() - 0.5);
+  const assignedTimelines = shuffledTimelines.slice(0, playerNames.length); // Take first N timelines
+
+  // Create players with random starting positions (10x10 grid: positions 0-9)
+  // Player 1 (Alice) - MANUAL CONTROL
+  const player1 = new Player(1, playerNames[0], assignedTimelines[0]);
   player1.position = 7; // Position 7 (a few spots before 9)
+  player1.assignedTimeline = assignedTimelines[0]; // Must claim this timeline to win
   player1.isAI = false; // Manual control - you play as Alice
   // DEBUG: Give player 1 the Time Machine and 3 fixed points
   player1.hasTimeMachine = true;
   player1.modifyFixedPoints(3);
   if (typeof logDebug !== 'undefined') {
-    logDebug(`[INIT] ${player1.name} starts with Time Machine and ${player1.fixedPoints} FP`);
+    logDebug(`[INIT] ${player1.name} starts with Time Machine, ${player1.fixedPoints} FP, assigned timeline: ${player1.assignedTimeline}`);
   }
   game.addPlayer(player1);
 
-  // Player 2 (Bob) starts at F-5 - AI
-  const player2 = new Player(2, playerNames[1], 'F');
+  // Player 2 (Bob) - AI
+  const player2 = new Player(2, playerNames[1], assignedTimelines[1]);
   player2.position = 5;
+  player2.assignedTimeline = assignedTimelines[1];
   player2.isAI = true;
   game.addPlayer(player2);
 
-  // Player 3 (Carol) starts at A-3 - AI
-  const player3 = new Player(3, playerNames[2], 'A');
+  // Player 3 (Carol) - AI
+  const player3 = new Player(3, playerNames[2], assignedTimelines[2]);
   player3.position = 3;
+  player3.assignedTimeline = assignedTimelines[2];
   player3.isAI = true;
   game.addPlayer(player3);
 
-  // Player 4 (Diana) starts at E-1 - AI
-  const player4 = new Player(4, playerNames[3], 'E');
+  // Player 4 (Diana) - AI
+  const player4 = new Player(4, playerNames[3], assignedTimelines[3]);
   player4.position = 1;
+  player4.assignedTimeline = assignedTimelines[3];
   player4.isAI = true;
   game.addPlayer(player4);
+
+  // Log the assigned timelines
+  game.addLog(`Timeline assignments: ${playerNames.map((name, i) => `${name}=${assignedTimelines[i]}`).join(', ')}`, true);
 
   // Place some wormholes on the board (10x10 grid: positions 0-9)
   board.placeWormhole('C', 3, 1); // In column 3
@@ -285,23 +297,13 @@ function initializeGame(playerNames = ['Alice', 'Bob', 'Carol', 'Diana']) {
   // board.placeTimeMachine('C', 20); // Position 20 = K
   game.addLog('Alice starts with Time Machine and 3 fixed points (debug mode)!', true);
 
-  // Place Time Fragments on board (2 per player = 8 total)
-  // Spread them across different timelines and positions (10x10 grid: positions 0-9)
-  const fragmentPositions = [
-    { timeline: 'A', position: 3 },
-    { timeline: 'B', position: 7 },
-    { timeline: 'D', position: 2 },
-    { timeline: 'E', position: 5 },
-    { timeline: 'F', position: 8 },
-    { timeline: 'G', position: 4 },
-    { timeline: 'H', position: 6 },
-    { timeline: 'J', position: 1 }
-  ];
-  fragmentPositions.forEach((frag, index) => {
-    board.placeTimeFragment(frag.timeline, frag.position, index + 1);
+  // Place Time Fragments on board (1 per assigned timeline at column 7)
+  // Creates vertical line of fragments that players must collect
+  assignedTimelines.forEach((timeline, index) => {
+    board.placeTimeFragment(timeline, 7, index + 1);
   });
   if (typeof logDebug !== 'undefined') {
-    logDebug(`[INIT] Placed ${fragmentPositions.length} time fragments on board`);
+    logDebug(`[INIT] Placed ${assignedTimelines.length} time fragments at column 7 on assigned timelines`);
   }
 
   // Create deck with cards
@@ -468,18 +470,6 @@ function movePlayer(direction) {
       });
     }
 
-    // Check if banked fragments (on loop completion)
-    if (moveResult.fragmentsBanked > 0) {
-      // Mark each fragment as collected (in case player had multiple)
-      for (let i = 0; i < moveResult.fragmentsBanked; i++) {
-        game.board.markFragmentCollected();
-      }
-      game.addLog(`${player.name} banked ${moveResult.fragmentsBanked} time fragment(s)!`, true);
-      if (typeof logDebug !== 'undefined') {
-        logDebug(`[FRAGMENT BANK] ${player.name} banked ${moveResult.fragmentsBanked} | Total collected: ${game.board.collectedFragments}/${game.board.totalFragments}`);
-      }
-    }
-
     // Check if landed on Time Fragment
     if (game.board.hasTimeFragment(player.timeline, player.position)) {
       const fragment = game.board.getTimeFragment(player.timeline, player.position);
@@ -551,6 +541,29 @@ function movePlayer(direction) {
       }
     }
 
+    // Check if landed on enemy fixed point on YOUR assigned timeline
+    if (game.board.hasFixedPoint(player.timeline, player.position)) {
+      const fixedPointsHere = game.board.fixedPoints.filter(fp =>
+        fp.timeline === player.timeline && fp.position === player.position
+      );
+      const enemyFP = fixedPointsHere.find(fp => fp.playerId !== player.id);
+
+      if (enemyFP && player.timeline === player.assignedTimeline && player.hasCarriedFragments()) {
+        // Found enemy FP on YOUR assigned timeline and you have fragments - offer removal
+        const enemyPlayer = game.players.find(p => p.id === enemyFP.playerId);
+        const enemyName = enemyPlayer ? enemyPlayer.name : `Player ${enemyFP.playerId}`;
+        game.addLog(`${player.name} can spend 1 fragment to remove ${enemyName}'s FP at ${player.timeline}-${COLUMNS[player.position]}!`, true);
+
+        // Store opportunity for UI to handle (or AI to decide)
+        player.fragmentRemovalOpportunity = {
+          timeline: player.timeline,
+          position: player.position,
+          enemyPlayerId: enemyFP.playerId,
+          enemyName: enemyName
+        };
+      }
+    }
+
   } else if (direction === 'left') {
     // Check direction lock
     if (player.directionLock === 'right') {
@@ -612,6 +625,29 @@ function movePlayer(direction) {
           }
         }
       });
+
+      // Check if landed on enemy fixed point on YOUR assigned timeline
+      if (game.board.hasFixedPoint(player.timeline, player.position)) {
+        const fixedPointsHere = game.board.fixedPoints.filter(fp =>
+          fp.timeline === player.timeline && fp.position === player.position
+        );
+        const enemyFP = fixedPointsHere.find(fp => fp.playerId !== player.id);
+
+        if (enemyFP && player.timeline === player.assignedTimeline && player.hasCarriedFragments()) {
+          // Found enemy FP on YOUR assigned timeline and you have fragments - offer removal
+          const enemyPlayer = game.players.find(p => p.id === enemyFP.playerId);
+          const enemyName = enemyPlayer ? enemyPlayer.name : `Player ${enemyFP.playerId}`;
+          game.addLog(`${player.name} can spend 1 fragment to remove ${enemyName}'s FP at ${player.timeline}-${COLUMNS[player.position]}!`, true);
+
+          // Store opportunity for UI to handle (or AI to decide)
+          player.fragmentRemovalOpportunity = {
+            timeline: player.timeline,
+            position: player.position,
+            enemyPlayerId: enemyFP.playerId,
+            enemyName: enemyName
+          };
+        }
+      }
     } else {
       return { success: false, reason: 'Time machine required for backward movement' };
     }
@@ -717,12 +753,13 @@ function movePlayer(direction) {
     if (!result.noMovementConsumed) {
       game.decrementMovesRemaining();
 
-      if (game.movesRemaining === 0) {
-        // Automatically end turn when moves run out
-        const endResult = endTurn();
-        result.autoEndTurn = true;
-        result.endTurnResult = endResult;
-      }
+      // Don't auto-end turn when moves run out - player must manually end turn
+      // This allows placing FP/WH after exhausting moves
+      // if (game.movesRemaining === 0) {
+      //   const endResult = endTurn();
+      //   result.autoEndTurn = true;
+      //   result.endTurnResult = endResult;
+      // }
     }
 
     result.player = player;
@@ -758,11 +795,84 @@ function placeFixedPoint() {
 
   game.addLog(`${player.name} placed a fixed point at ${player.timeline}-${COLUMNS[player.position]}`);
 
+  // Check for spot bonus
+  const bonusSpot = game.board.getBonusSpot(player.timeline, player.position);
+  if (bonusSpot) {
+    player.modifyTimeCredits(bonusSpot.credits);
+    game.addLog(`💰 ${player.name} earned +${bonusSpot.credits} time credits from bonus spot!`, true);
+    if (typeof logDebug !== 'undefined') {
+      logDebug(`[BONUS] ${player.name} +${bonusSpot.credits} credits | Total: ${player.timeCredits}`);
+    }
+  }
+
+  // Check win condition after placing FP
+  if (game.checkWinCondition()) {
+    game.addLog(`🎉 ${player.name} has claimed all positions on timeline ${player.assignedTimeline}!`, true);
+    game.addLog(`🏆 ${player.name} WINS THE GAME!`, true);
+    if (typeof logDebug !== 'undefined') {
+      logDebug(`[GAME END] ${player.name} won by claiming timeline ${player.assignedTimeline}!`);
+    }
+  }
+
   return {
     success: true,
     player,
     timeline: player.timeline,
-    position: player.position
+    position: player.position,
+    bonusAwarded: bonusSpot ? bonusSpot.credits : 0
+  };
+}
+
+/**
+ * Remove enemy fixed point using time fragment OR time credits
+ * @param {string} paymentMethod - 'fragment' or 'credits'
+ */
+function removeEnemyFixedPoint(paymentMethod = 'fragment') {
+  const player = game.getCurrentPlayer();
+
+  if (!player.fragmentRemovalOpportunity) {
+    return { success: false, reason: 'No removal opportunity available' };
+  }
+
+  const opp = player.fragmentRemovalOpportunity;
+  const CREDIT_COST = 10;
+
+  // Check payment method and resources
+  if (paymentMethod === 'fragment') {
+    if (!player.hasCarriedFragments()) {
+      return { success: false, reason: 'No time fragments available' };
+    }
+    // Spend 1 fragment
+    player.removeCarriedFragments(1);
+    game.addLog(`${player.name} spent 1 fragment to remove ${opp.enemyName}'s FP at ${opp.timeline}-${COLUMNS[opp.position]}!`, true);
+    if (typeof logDebug !== 'undefined') {
+      logDebug(`[FP REMOVED] ${player.name} removed ${opp.enemyName}'s FP (fragment) | Fragments left: ${player.carriedFragments}`);
+    }
+  } else if (paymentMethod === 'credits') {
+    if (player.timeCredits < CREDIT_COST) {
+      return { success: false, reason: `Need ${CREDIT_COST} time credits` };
+    }
+    // Spend 10 credits
+    player.modifyTimeCredits(-CREDIT_COST);
+    game.addLog(`${player.name} spent ${CREDIT_COST} credits to remove ${opp.enemyName}'s FP at ${opp.timeline}-${COLUMNS[opp.position]}!`, true);
+    if (typeof logDebug !== 'undefined') {
+      logDebug(`[FP REMOVED] ${player.name} removed ${opp.enemyName}'s FP (credits) | Credits left: ${player.timeCredits}`);
+    }
+  } else {
+    return { success: false, reason: 'Invalid payment method' };
+  }
+
+  // Remove the enemy fixed point
+  game.board.removeFixedPoint(opp.timeline, opp.position);
+
+  // Clear the opportunity
+  player.fragmentRemovalOpportunity = null;
+
+  return {
+    success: true,
+    player,
+    removedFrom: opp,
+    paymentMethod
   };
 }
 
@@ -772,24 +882,6 @@ function placeFixedPoint() {
 function endTurn() {
   const player = game.getCurrentPlayer();
   game.addLog(`${player.name} ended their turn.`);
-
-  // Check win condition - all time fragments collected
-  if (game.board.allFragmentsCollected()) {
-    game.gameOver = true;
-    game.addLog(`🎉 All time fragments have been collected! Game Over!`, true);
-    if (typeof logDebug !== 'undefined') {
-      logDebug(`[GAME END] All ${game.board.totalFragments} fragments collected! Final scores calculated.`);
-      const scores = game.calculateScores();
-      scores.forEach(s => {
-        logDebug(`[GAME END] ${s.playerName}: ${s.fixedPointScore} (fixed points) + ${s.creditScore} (credits) = ${s.total} total`);
-      });
-    }
-    return {
-      gameOver: true,
-      winner: null, // Decided by scoring
-      scores: game.calculateScores()
-    };
-  }
 
   // REWRITE HISTORY: Backward time travel clears wormholes
   if (player.directionLock === 'left') {

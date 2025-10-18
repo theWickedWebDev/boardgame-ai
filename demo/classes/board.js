@@ -21,7 +21,25 @@ class Board {
     // Time Fragments on board (collectibles)
     this.timeFragments = []; // [{ timeline, position, id }, ...]
     this.totalFragments = 0; // Track how many fragments exist
-    this.collectedFragments = 0; // Track how many have been collected (banked)
+
+    // Spot Bonuses - positions that award time credits when FP placed
+    // Diamond/hourglass geometric pattern: 12 spots total
+    this.bonusSpots = [
+      { timeline: 'A', position: 5, credits: 5 },  // Center top
+      { timeline: 'B', position: 3, credits: 3 },  // Middle ring
+      { timeline: 'B', position: 7, credits: 3 },
+      { timeline: 'C', position: 2, credits: 2 },  // Outer corners
+      { timeline: 'C', position: 8, credits: 2 },
+      { timeline: 'E', position: 1, credits: 3 },  // Middle ring
+      { timeline: 'E', position: 9, credits: 3 },
+      { timeline: 'F', position: 1, credits: 3 },  // Middle ring
+      { timeline: 'F', position: 9, credits: 3 },
+      { timeline: 'H', position: 2, credits: 2 },  // Outer corners
+      { timeline: 'H', position: 8, credits: 2 },
+      { timeline: 'I', position: 3, credits: 3 },  // Middle ring
+      { timeline: 'I', position: 7, credits: 3 },
+      { timeline: 'J', position: 5, credits: 5 }   // Center bottom
+    ];
   }
 
   // Fixed points
@@ -40,6 +58,19 @@ class Board {
   removeFixedPoint(timeline, position) {
     this.fixedPoints = this.fixedPoints.filter(fp =>
       !(fp.timeline === timeline && fp.position === position)
+    );
+  }
+
+  // Bonus spots
+  getBonusSpot(timeline, position) {
+    return this.bonusSpots.find(spot =>
+      spot.timeline === timeline && spot.position === position
+    );
+  }
+
+  hasBonusSpot(timeline, position) {
+    return this.bonusSpots.some(spot =>
+      spot.timeline === timeline && spot.position === position
     );
   }
 
@@ -136,14 +167,6 @@ class Board {
     );
   }
 
-  markFragmentCollected() {
-    this.collectedFragments++;
-  }
-
-  allFragmentsCollected() {
-    return this.collectedFragments >= this.totalFragments;
-  }
-
   // Serialization
   toJSON() {
     return {
@@ -152,7 +175,7 @@ class Board {
       timeMachine: this.timeMachine,
       timeFragments: [...this.timeFragments],
       totalFragments: this.totalFragments,
-      collectedFragments: this.collectedFragments
+      bonusSpots: [...this.bonusSpots]
     };
   }
 
@@ -163,7 +186,7 @@ class Board {
     board.timeMachine = data.timeMachine || null;
     board.timeFragments = data.timeFragments || [];
     board.totalFragments = data.totalFragments || 0;
-    board.collectedFragments = data.collectedFragments || 0;
+    board.bonusSpots = data.bonusSpots || board.bonusSpots; // Use default if not in data
     return board;
   }
 }

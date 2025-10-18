@@ -218,6 +218,27 @@
       border: 3px solid #ffaa44;
     }
 
+    /* Fixed point ownership - colored markers */
+    .node.fp-p1::after {
+      color: #ff4444 !important;
+      text-shadow: 0 0 3px rgba(255,255,255,0.8);
+    }
+
+    .node.fp-p2::after {
+      color: #4444ff !important;
+      text-shadow: 0 0 3px rgba(255,255,255,0.8);
+    }
+
+    .node.fp-p3::after {
+      color: #55dd55 !important;
+      text-shadow: 0 0 3px rgba(0,0,0,0.5);
+    }
+
+    .node.fp-p4::after {
+      color: #ffaa44 !important;
+      text-shadow: 0 0 3px rgba(0,0,0,0.5);
+    }
+
     /* When a node has BOTH fixed point and wormhole */
     .node.fixed-point.wormhole {
       background: linear-gradient(135deg, #ffa500 0%, #ffa500 50%, #9370db 50%, #9370db 100%);
@@ -253,6 +274,23 @@
       content: '◆';
       font-size: 20px;
       color: #fff;
+    }
+
+    /* Bonus spots - show credit value */
+    .node.bonus-spot {
+      position: relative;
+    }
+
+    .node.bonus-spot::before {
+      content: attr(data-bonus);
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      font-size: 10px;
+      font-weight: bold;
+      color: #ffdd00;
+      text-shadow: 0 0 2px #000, 0 0 4px #000;
+      z-index: 1;
     }
 
     @keyframes pulse {
@@ -648,6 +686,11 @@
       <div class="action-buttons">
         <button id="create-wormhole-btn" disabled>Create Wormhole</button>
         <button id="place-fixed-btn" disabled>Place Fixed Point</button>
+        <div style="display: flex; gap: 5px; margin-top: 5px;">
+          <button id="remove-enemy-fp-fragment-btn" disabled style="background: #dd5555; flex: 1;">Remove FP (1 Fragment)</button>
+          <button id="remove-enemy-fp-credits-btn" disabled style="background: #aa5555; flex: 1;">Remove FP (10 Credits)</button>
+        </div>
+        <button id="end-turn-btn" disabled style="background: #666; margin-top: 10px; width: 100%;">End Turn</button>
       </div>
 
       <!-- Test Scenarios -->
@@ -663,6 +706,19 @@
         </div>
         <div style="margin-top: 10px; font-size: 11px; color: #aaa;">
           Sets up mid-game state to test Rewrite History mechanic. Use ← to move backward, then check wormhole clearing.
+        </div>
+      </details>
+
+      <!-- Win Condition Test Scenarios -->
+      <details style="margin-top: 10px; background: #444; padding: 10px; border-radius: 4px;">
+        <summary style="cursor: pointer; font-weight: bold; color: #44ff44;">🏆 Win Condition Tests (Claim Your Timeline)</summary>
+        <div style="margin-top: 10px; display: flex; gap: 5px; flex-wrap: wrap;">
+          <button id="test-win-1" style="font-size: 11px; padding: 8px;">One Move From Win</button>
+          <button id="test-win-2" style="font-size: 11px; padding: 8px;">Enemy Blocking Win</button>
+          <button id="test-win-3" style="font-size: 11px; padding: 8px;">Fragment Removal Test</button>
+        </div>
+        <div style="margin-top: 10px; font-size: 11px; color: #aaa;">
+          Tests for the new "Claim Your Timeline" win condition. Place one more FP to trigger victory!
         </div>
       </details>
 
@@ -942,10 +998,16 @@
             }
           }
 
-          // Check for fixed point
-          const hasFixed = state.board.hasFixedPoint(timeline, colIdx);
-          if (hasFixed) {
+          // Check for fixed point - add owner-colored indicator
+          const fixedPointsHere = state.board.fixedPoints.filter(fp =>
+            fp.timeline === timeline && fp.position === colIdx
+          );
+          if (fixedPointsHere.length > 0) {
             node.classList.add('fixed-point');
+            // Add owner-specific class for coloring
+            fixedPointsHere.forEach(fp => {
+              node.classList.add(`fp-p${fp.playerId}`);
+            });
           }
 
           // Check for wormhole - add owner-colored border
@@ -963,6 +1025,13 @@
           // Check for Time Fragment
           if (state.board.hasTimeFragment(timeline, colIdx)) {
             node.classList.add('time-fragment');
+          }
+
+          // Check for Bonus Spot
+          const bonusSpot = state.board.getBonusSpot(timeline, colIdx);
+          if (bonusSpot) {
+            node.classList.add('bonus-spot');
+            node.setAttribute('data-bonus', `+${bonusSpot.credits}`);
           }
 
           // Add players at this position with offset positioning
@@ -1141,7 +1210,8 @@
         statDiv.appendChild(icon);
 
         const text = document.createElement('span');
-        text.textContent = `${player.name}: ${player.timeline}-${COLUMNS[player.position]} | Credits: ${player.timeCredits} | FP: ${player.fixedPoints} | WH: ${player.wormholes} | Fragments: ◆${player.carriedFragments}+${player.bankedFragments}`;
+        const assignedTimelineText = player.assignedTimeline ? ` | 🎯 ${player.assignedTimeline}` : '';
+        text.textContent = `${player.name}: ${player.timeline}-${COLUMNS[player.position]}${assignedTimelineText} | Credits: ${player.timeCredits} | FP: ${player.fixedPoints} | WH: ${player.wormholes} | Fragments: ◆${player.carriedFragments}`;
         statDiv.appendChild(text);
 
         statsEl.appendChild(statDiv);
@@ -1221,7 +1291,12 @@
 
       // Check if game is over
       if (state.gameOver) {
-        document.getElementById('turn-info').textContent = '🎉 GAME OVER! All fragments collected!';
+        // Show winner in turn info
+        if (state.winner) {
+          document.getElementById('turn-info').textContent = `🏆 ${state.winner.name} WINS! Claimed timeline ${state.winner.assignedTimeline}!`;
+        } else {
+          document.getElementById('turn-info').textContent = '🎉 GAME OVER!';
+        }
         document.getElementById('dice-display').textContent = '';
 
         // Disable all controls
@@ -1230,13 +1305,22 @@
         document.getElementById('movement-controls').classList.add('hidden');
         document.querySelectorAll('.action-buttons button').forEach(btn => btn.disabled = true);
 
-        // Show final scores
-        const scores = getFinalScores();
-        scores.sort((a, b) => b.total - a.total);
-        game.addLog('=== FINAL SCORES ===', true);
-        scores.forEach((score, index) => {
-          game.addLog(`${index + 1}. ${score.playerName}: ${score.total} points (FP: ${score.fixedPointScore}, Credits: ${score.creditScore})`, true);
-        });
+        // Show game over banner
+        const banner = document.createElement('div');
+        banner.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.95); color: #fff; padding: 40px 60px; border-radius: 12px; text-align: center; font-size: 24px; z-index: 1000; border: 3px solid #44ff44;';
+        if (state.winner) {
+          banner.innerHTML = `
+            <div style="font-size: 48px; margin-bottom: 20px;">🏆</div>
+            <div style="font-size: 32px; margin-bottom: 10px;">${state.winner.name} WINS!</div>
+            <div style="font-size: 18px; color: #44ff44;">Claimed all positions on timeline ${state.winner.assignedTimeline}</div>
+          `;
+        } else {
+          banner.innerHTML = `
+            <div style="font-size: 48px; margin-bottom: 20px;">🎉</div>
+            <div style="font-size: 32px;">GAME OVER!</div>
+          `;
+        }
+        document.body.appendChild(banner);
 
         renderBoard();
         renderCurrentPlayer();
@@ -1285,10 +1369,19 @@
         diceRollButtons.classList.add('hidden');
       }
 
-      // Other buttons
-      document.getElementById('create-wormhole-btn').disabled = !moves.canCreateWormhole || state.movesRemaining === 0;
-      // Allow placing fixed points at ANY time during the turn (not just at start)
-      document.getElementById('place-fixed-btn').disabled = !moves.canPlaceFixedPoint;
+      // Other buttons - only enabled during moving phase (after card draw and dice roll)
+      document.getElementById('create-wormhole-btn').disabled = !isMovingPhase || !moves.canCreateWormhole || state.movesRemaining === 0;
+      document.getElementById('place-fixed-btn').disabled = !isMovingPhase || !moves.canPlaceFixedPoint;
+
+      // Enable fragment/credit removal buttons when opportunity exists and player has resources
+      const hasOpportunity = state.currentPlayer.fragmentRemovalOpportunity;
+      const hasFragments = state.currentPlayer.carriedFragments > 0;
+      const hasCredits = state.currentPlayer.timeCredits >= 10;
+      document.getElementById('remove-enemy-fp-fragment-btn').disabled = !isMovingPhase || !hasOpportunity || !hasFragments;
+      document.getElementById('remove-enemy-fp-credits-btn').disabled = !isMovingPhase || !hasOpportunity || !hasCredits;
+
+      // Enable end turn button during moving phase
+      document.getElementById('end-turn-btn').disabled = !isMovingPhase;
 
       updateMovementControls();
       renderBoard();
@@ -1391,6 +1484,21 @@
 
     document.getElementById('place-fixed-btn').addEventListener('click', () => {
       placeFixedPoint();
+      updateUI();
+    });
+
+    document.getElementById('remove-enemy-fp-fragment-btn').addEventListener('click', () => {
+      removeEnemyFixedPoint('fragment');
+      updateUI();
+    });
+
+    document.getElementById('remove-enemy-fp-credits-btn').addEventListener('click', () => {
+      removeEnemyFixedPoint('credits');
+      updateUI();
+    });
+
+    document.getElementById('end-turn-btn').addEventListener('click', () => {
+      endTurn();
       updateUI();
     });
 
@@ -1610,6 +1718,120 @@
       updateUI();
     }
 
+    // ==========================================
+    // WIN CONDITION TEST SCENARIOS
+    // ==========================================
+
+    function loadWinTest1() {
+      // Test: One Move From Win
+      // Setup: Alice has FPs on 9 out of 10 positions on timeline C
+      initializeGame(['Alice', 'Bob', 'Carol', 'Diana']);
+      const alice = game.players[0];
+      alice.assignedTimeline = 'C';
+      alice.timeline = 'C';
+      alice.position = 3; // Start behind the empty spot
+      alice.fixedPoints = 5; // Has enough to place
+      alice.isAI = false;
+
+      // Set turn phase to moving so player can act immediately
+      game.setTurnPhase('moving');
+      game.setMovesRemaining(2); // Exactly 2 moves to reach position 5
+
+      // Place Alice's FPs on all positions except 5
+      for (let pos = 0; pos <= 9; pos++) {
+        if (pos !== 5) {
+          game.board.placeFixedPoint('C', pos, alice.id);
+        }
+      }
+
+      // Other players get different timelines
+      game.players[1].assignedTimeline = 'A';
+      game.players[2].assignedTimeline = 'E';
+      game.players[3].assignedTimeline = 'G';
+
+      // All manual for testing
+      game.players.forEach(p => p.isAI = false);
+      alice.pathThisTurn = [{ timeline: alice.timeline, position: alice.position }];
+
+      game.addLog('📋 Win Test 1: Move to C-5, then place FP to win!', true);
+      updateUI();
+    }
+
+    function loadWinTest2() {
+      // Test: Enemy Blocking Win
+      // Setup: Alice needs position C-5, but Bob's FP is blocking it
+      initializeGame(['Alice', 'Bob', 'Carol', 'Diana']);
+      const alice = game.players[0];
+      const bob = game.players[1];
+
+      alice.assignedTimeline = 'C';
+      alice.timeline = 'C';
+      alice.position = 3; // Start behind the blocked spot
+      alice.fixedPoints = 5;
+      alice.carriedFragments = 2; // Has fragments to remove
+      alice.isAI = false;
+
+      // Set turn phase to moving so player can act immediately
+      game.setTurnPhase('moving');
+      game.setMovesRemaining(2); // Exactly 2 moves to reach position 5
+
+      // Place Alice's FPs on all positions except 5
+      for (let pos = 0; pos <= 9; pos++) {
+        if (pos !== 5) {
+          game.board.placeFixedPoint('C', pos, alice.id);
+        }
+      }
+
+      // Bob's FP blocks position 5
+      game.board.placeFixedPoint('C', 5, bob.id);
+
+      // Other players
+      bob.assignedTimeline = 'A';
+      game.players[2].assignedTimeline = 'E';
+      game.players[3].assignedTimeline = 'G';
+
+      // All manual
+      game.players.forEach(p => p.isAI = false);
+      alice.pathThisTurn = [{ timeline: alice.timeline, position: alice.position }];
+
+      game.addLog('📋 Win Test 2: Move to C-5, remove Bob\'s FP, then place yours to win!', true);
+      updateUI();
+    }
+
+    function loadWinTest3() {
+      // Test: Fragment Removal Mechanic
+      // Setup: Test landing on enemy FP and removal flow
+      initializeGame(['Alice', 'Bob', 'Carol', 'Diana']);
+      const alice = game.players[0];
+      const bob = game.players[1];
+
+      alice.assignedTimeline = 'D';
+      alice.timeline = 'D';
+      alice.position = 3;
+      alice.carriedFragments = 3; // Has fragments
+      alice.fixedPoints = 10; // Has FPs to place
+      alice.hasTimeMachine = true;
+      alice.isAI = false;
+
+      bob.assignedTimeline = 'B';
+
+      // Bob's FPs griefing Alice's timeline
+      game.board.placeFixedPoint('D', 4, bob.id);
+      game.board.placeFixedPoint('D', 5, bob.id);
+      game.board.placeFixedPoint('D', 7, bob.id);
+
+      // Other players
+      game.players[2].assignedTimeline = 'F';
+      game.players[3].assignedTimeline = 'H';
+
+      // All manual
+      game.players.forEach(p => p.isAI = false);
+      alice.pathThisTurn = [{ timeline: alice.timeline, position: alice.position }];
+
+      game.addLog('📋 Win Test 3: Move to D-4, D-5, or D-7 to test fragment removal!', true);
+      updateUI();
+    }
+
     // Event listeners for test scenario buttons
     document.getElementById('test-scenario-1').addEventListener('click', loadTestScenario1);
     document.getElementById('test-scenario-2').addEventListener('click', loadTestScenario2);
@@ -1617,6 +1839,11 @@
     document.getElementById('test-scenario-4').addEventListener('click', loadTestScenario4);
     document.getElementById('test-scenario-5').addEventListener('click', loadTestScenario5);
     document.getElementById('test-scenario-6').addEventListener('click', loadTestScenario6);
+
+    // Win condition test scenario buttons
+    document.getElementById('test-win-1').addEventListener('click', loadWinTest1);
+    document.getElementById('test-win-2').addEventListener('click', loadWinTest2);
+    document.getElementById('test-win-3').addEventListener('click', loadWinTest3);
 
     // ==========================================
     // INITIALIZE GAME ON LOAD

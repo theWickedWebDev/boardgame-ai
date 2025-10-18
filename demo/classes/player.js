@@ -13,6 +13,9 @@ class Player {
     this.timeline = startingTimeline;
     this.position = 0; // 0-20 (0-9, then A=10, B=11, ... K=20)
 
+    // Win condition: each player must claim their assigned timeline
+    this.assignedTimeline = null; // Set during game initialization
+
     // Resources
     this.timeCredits = 15;
     this.wormholes = 1;
@@ -24,9 +27,8 @@ class Player {
     // Special abilities/states
     this.hasTimeMachine = false;
 
-    // Time Fragments (collectibles)
+    // Time Fragments (collectibles - used for removing enemy FPs)
     this.carriedFragments = 0; // Fragments being carried (can be stolen)
-    this.bankedFragments = 0; // Fragments locked in (cannot be stolen)
 
     // Wormhole state
     this.mustTraverseWormhole = false; // If true, next move must be through wormhole
@@ -43,20 +45,14 @@ class Player {
       this.loopsCompleted += loopsGained;
       this.fixedPoints += loopsGained;
 
-      // Bank any carried fragments when completing loop
-      const fragmentsBanked = this.carriedFragments;
-      this.bankedFragments += this.carriedFragments;
-      this.carriedFragments = 0;
-
       return {
         loopsGained,
         crossedFinishLine: true,
-        finishLineTimeline: this.timeline,
-        fragmentsBanked
+        finishLineTimeline: this.timeline
       };
     }
 
-    return { loopsGained: 0, crossedFinishLine: false, fragmentsBanked: 0 };
+    return { loopsGained: 0, crossedFinishLine: false };
   }
 
   moveBackward(spaces = 1) {
@@ -126,10 +122,6 @@ class Player {
     return this.carriedFragments > 0;
   }
 
-  getTotalFragments() {
-    return this.carriedFragments + this.bankedFragments;
-  }
-
   // Serialization
   toJSON() {
     return {
@@ -137,14 +129,14 @@ class Player {
       name: this.name,
       timeline: this.timeline,
       position: this.position,
+      assignedTimeline: this.assignedTimeline,
       timeCredits: this.timeCredits,
       wormholes: this.wormholes,
       fixedPoints: this.fixedPoints,
       loopsCompleted: this.loopsCompleted,
       hasTimeMachine: this.hasTimeMachine,
       mustTraverseWormhole: this.mustTraverseWormhole,
-      carriedFragments: this.carriedFragments,
-      bankedFragments: this.bankedFragments
+      carriedFragments: this.carriedFragments
     };
   }
 
