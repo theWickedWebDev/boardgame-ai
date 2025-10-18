@@ -204,6 +204,11 @@
 - 🔴 Expanded card deck (16 → 30-50 cards)
 - 🔴 Era-based abilities (optional mechanic, 50/50 on inclusion)
 - 🔴 Advanced Time Machine powers beyond backward movement
+- 🔴 **Timeline Era Visualization** - Visual representation of timelines as different eras
+  - Each timeline represents a different time period (Stone Age → Futuristic)
+  - Affects physical board design/printing
+  - May tie into era-based abilities if that mechanic is included
+  - Provides thematic immersion (players literally moving through time)
 
 ### Polish & UX
 - 🔴 Animations for movement, wormhole creation, fragment collection
