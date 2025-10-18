@@ -92,16 +92,21 @@
   - [x] Update UI to show wormhole owner (CSS classes: wormhole-p1 through wormhole-p4)
   - [x] Test interaction with Rewrite History (works - clears all wormholes regardless of owner)
 
-- 🔴 **Player Character Cards** - Asymmetric abilities
+- 🟡 **Player Character Cards** - Asymmetric abilities (IN PROGRESS)
   - **Design Spec:** `/CLAUDE.md` lines 196-208 (character card structure + balance)
-  - **Code Location:** New file `/demo/classes/character.js` (create)
+  - **Design File:** `/demo/classes/characters.md` (card designs and progress tracker)
+  - **Code Location:** New file `/demo/classes/character.js` (to implement)
   - **UI Location:** `/demo/test/index.html` - add character selection panel
-  - [ ] Design 10-20 character cards with Strength/Weakness/Neutral
-  - [ ] Balance: Strength (6-10) + Weakness (1-4) = 10-12
+  - [x] Establish design framework (Time Refugees theme, 15-20 cards, interactive Q&A)
+  - [x] Increase starting wormholes to 4 (enables "0 wormholes" weakness)
+  - [x] Design Card #1: Grok the Swift (Aggressive Racer, Prehistoric)
+  - [x] Design Card #2: Merchant of Time (Economic Engine, Medieval)
+  - [ ] Design Card #3: [TBD] (Territorial Controller, Ancient Rome) - **NEXT: Answer Q3a**
+  - [ ] Design Cards #4-20 (remaining archetypes and eras)
   - [ ] Create character selection at game start
-  - [ ] Implement character modifiers in game logic
+  - [ ] Implement character modifiers in game logic (Character class)
   - [ ] Add character display to UI
-  - [ ] Test balance through playtesting
+  - [ ] Test balance through automated simulation (see Testing & Balance section)
 
 ---
 
@@ -202,11 +207,42 @@
 - 🔴 Keyboard shortcuts for movement controls
 
 ### Testing & Balance
+
+- 🔴 **Automated Character Balance Testing Framework**
+  - **Goal:** Statistical analysis of character card balance
+  - **Phase 1: Improved AI**
+    - [ ] Upgrade AI from random decisions to strategic thinking
+    - [ ] Make AI evaluate board state (threats, opportunities)
+    - [ ] Make AI actively try to win using character abilities
+    - [ ] Make AI use resources intelligently (credits, wormholes, fragments)
+    - [ ] Avoid obviously dumb moves (e.g., don't waste resources needlessly)
+  - **Phase 2: Simulation Infrastructure**
+    - [ ] Create headless game mode (no UI, fast execution)
+    - [ ] Auto-run games with configurable speed (skip delays)
+    - [ ] Track win/loss statistics per character matchup
+    - [ ] Log game data (turn count, resource usage, win conditions)
+  - **Phase 3: Head-to-Head Testing**
+    - [ ] Run Character A vs Character B multiple times (10+ games)
+    - [ ] Record win/loss ratio for each matchup
+    - [ ] Identify if matchup is balanced (50/50) or skewed
+    - [ ] Document imbalanced matchups for analysis
+  - **Phase 4: Tournament Bracket**
+    - [ ] Run all characters against all others (round-robin or bracket)
+    - [ ] Aggregate win rates across all matchups
+    - [ ] Identify strongest/weakest characters overall
+    - [ ] Generate balance report with statistics
+  - **Phase 5: Correlation Analysis**
+    - [ ] Analyze which abilities correlate with high win rates
+    - [ ] Identify which mechanics are under/overpowered
+    - [ ] Test if global balance changes help (more credits? more fragments?)
+    - [ ] Adjust character ratings (Strength/Weakness values)
+    - [ ] Re-run tournament to validate changes
+
 - 🔴 Real playtest with family/friends (not just AI)
 - 🔴 Balance adjustments from feedback
 - 🔴 Starting resource tuning (wormholes, time credits, FP)
 - 🔴 Scoring formula validation ((FP × 3) + Credits optimal?)
-- 🔴 AI strategy improvements (currently basic)
+- 🔴 AI strategy improvements (currently basic - see Automated Testing above)
 
 ### Documentation
 - 🟢 Player-facing rulebook (in-game, interactive, auto-updating)
