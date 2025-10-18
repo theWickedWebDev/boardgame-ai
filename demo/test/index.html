@@ -458,6 +458,97 @@
       justify-content: center;
       font-weight: bold;
     }
+
+    /* Rulebook Styles */
+    .rulebook {
+      max-width: 1600px;
+      margin: 30px auto 0;
+      background: #2a2a2a;
+      padding: 20px;
+      border-radius: 8px;
+      border: 2px solid #555;
+    }
+
+    .rulebook details {
+      background: #333;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .rulebook summary {
+      font-size: 20px;
+      font-weight: bold;
+      color: #ffff44;
+      cursor: pointer;
+      user-select: none;
+      padding: 5px;
+    }
+
+    .rulebook summary:hover {
+      color: #ffff88;
+    }
+
+    .rulebook h3 {
+      color: #ffff44;
+      margin-top: 15px;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+
+    .rulebook h4 {
+      color: #aaffaa;
+      margin-top: 12px;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .rulebook p {
+      margin-bottom: 10px;
+      line-height: 1.6;
+      color: #ccc;
+    }
+
+    .rulebook ul {
+      margin-left: 20px;
+      margin-bottom: 10px;
+      color: #ccc;
+    }
+
+    .rulebook li {
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+
+    .rulebook code {
+      background: #1a1a1a;
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: #ffff44;
+      font-family: 'Courier New', monospace;
+    }
+
+    .rulebook .icon-legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .rulebook .icon-item {
+      background: #2a2a2a;
+      padding: 8px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rulebook .icon-symbol {
+      font-size: 24px;
+      min-width: 30px;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -562,6 +653,164 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- Rulebook -->
+  <div class="rulebook">
+    <details open>
+      <summary>📖 How to Play Timeline Racing</summary>
+
+      <h3>🎯 Objective</h3>
+      <p>Collect and <strong>bank</strong> all 8 time fragments scattered across timelines. Fragments are banked when you complete a loop (reach position 9 and wrap to 0). The game ends when all 8 fragments are banked. Highest score wins!</p>
+
+      <h3>🎲 Turn Structure</h3>
+      <ul>
+        <li><strong>1. Draw Card</strong> - Draw and execute a card effect</li>
+        <li><strong>2. Roll Dice</strong> - Roll 1d6 to determine moves available</li>
+        <li><strong>3. Move</strong> - Use arrow buttons to move (← ↑ ↓ →)</li>
+        <li><strong>4. Optional Actions</strong> - Create wormholes or place fixed points</li>
+        <li><strong>5. End Turn</strong> - Automatically ends when moves are exhausted</li>
+      </ul>
+
+      <h3>🎴 Card Effects</h3>
+      <p>Cards modify your turn with various effects:</p>
+      <ul>
+        <li><strong>Positive cards</strong> (green border) - Add moves, wormholes, or credits</li>
+        <li><strong>Negative cards</strong> (red border) - Reduce moves or credits</li>
+        <li><strong>Choice cards</strong> (blue border) - Give you strategic options</li>
+        <li><strong>Interactive cards</strong> (purple border) - Affect all players or board state</li>
+        <li><strong>Silly cards</strong> (orange border) - Unpredictable fun effects</li>
+      </ul>
+
+      <h3>🚶 Movement Rules</h3>
+      <h4>→ Forward (Right)</h4>
+      <p>Always available. Move one position forward (costs 1 move). When you pass position 9, you complete a loop and return to position 0.</p>
+
+      <h4>← Backward (Left)</h4>
+      <p>Requires the <strong>Time Machine</strong> (⏰). Move one position backward (costs 1 move). Creates strategic opportunities but has consequences (see Rewrite History below).</p>
+
+      <h4>↑↓ Timeline Jumping (Up/Down)</h4>
+      <p>Move to adjacent timeline at same position (costs 1 move). Timelines wrap around: A↔J are adjacent.</p>
+      <ul>
+        <li>If a <strong>wormhole</strong> exists at your destination, you can use it (free traversal, no move cost)</li>
+        <li>If no wormhole exists, you must spend 1 wormhole resource to create a new wormhole opening</li>
+      </ul>
+
+      <h3>🌀 Wormhole Mechanics</h3>
+      <h4>Ownership System (NEW!)</h4>
+      <p>Wormholes remember who created them:</p>
+      <ul>
+        <li><strong>YOUR wormholes</strong> - Optional traversal (you can bypass or use them)</li>
+        <li><strong>ENEMY wormholes</strong> - Mandatory traversal (you must use them)</li>
+      </ul>
+
+      <h4>Creating Wormholes</h4>
+      <p>When moving Up/Down to a position without a wormhole, you must spend 1 wormhole resource to create a new opening. This costs 1 move.</p>
+
+      <h4>Traversing Wormholes</h4>
+      <p>When you land on a wormhole marker (exact position match), traversal is <strong>FREE</strong> - no move cost! However:</p>
+      <ul>
+        <li>Enemy wormholes are mandatory (must traverse)</li>
+        <li>Your own wormholes are optional (can choose to traverse or continue forward)</li>
+      </ul>
+
+      <h3>⚡ Rewrite History (NEW!)</h3>
+      <p>When you move <strong>backward</strong> using the Time Machine and end your turn, you rewrite history!</p>
+      <ul>
+        <li>All wormholes on your timeline from your final position to the first fixed point ahead are <strong>removed</strong></li>
+        <li>If no fixed points exist ahead, wormholes are cleared to the end of the timeline</li>
+        <li><strong>Fixed points protect the future</strong> - wormholes beyond a fixed point are safe</li>
+        <li>Strategic use: Clear enemy wormhole traps, but be careful not to destroy your own paths!</li>
+      </ul>
+
+      <h3>🔶 Fixed Points</h3>
+      <p>Fixed points are permanent markers you place on the board (costs 1 wormhole resource):</p>
+      <ul>
+        <li>Earn 1 fixed point each time you complete a loop</li>
+        <li>Place them on your current position during your turn</li>
+        <li><strong>Protect wormholes</strong> from Rewrite History effects</li>
+        <li>Worth <strong>3 points</strong> each at game end</li>
+      </ul>
+
+      <h3>🔷 Resources</h3>
+      <h4>Time Credits</h4>
+      <p>Currency earned from various actions. Worth 1 point each at game end.</p>
+
+      <h4>Wormholes</h4>
+      <p>Start with 1. Used to create new wormhole openings or place fixed points.</p>
+
+      <h4>⏰ Time Machine</h4>
+      <p>Spawns at position 9 after someone completes their first loop. First player to land on it claims it. Enables backward time travel (← movement).</p>
+
+      <h4>◆ Time Fragments</h4>
+      <p>8 total scattered across the board:</p>
+      <ul>
+        <li><strong>Carried Fragments</strong> - Held by player (can be stolen if another player lands on you)</li>
+        <li><strong>Banked Fragments</strong> - Safely deposited when completing a loop (cannot be stolen)</li>
+        <li>Game ends when all 8 fragments are banked</li>
+      </ul>
+
+      <h3>🏁 Completing a Loop</h3>
+      <p>When you reach position > 9, you complete a loop and return to position 0. You gain:</p>
+      <ul>
+        <li>+1 Fixed Point resource</li>
+        <li>+5 Time Credits</li>
+        <li>Any carried fragments become <strong>banked</strong> (safe from theft)</li>
+      </ul>
+
+      <h3>🏆 Winning the Game</h3>
+      <p>Game ends when all 8 time fragments are banked. Scoring:</p>
+      <ul>
+        <li><strong>Fixed Points × 3</strong></li>
+        <li><strong>Time Credits × 1</strong></li>
+      </ul>
+      <p>Highest total wins!</p>
+
+      <h3>🎨 Board Legend</h3>
+      <div class="icon-legend">
+        <div class="icon-item">
+          <span class="icon-symbol" style="color: #ffa500;">F</span>
+          <span>Fixed Point (placed by players)</span>
+        </div>
+        <div class="icon-item">
+          <span class="icon-symbol" style="color: #9370db;">W</span>
+          <span>Wormhole (timeline jump point)</span>
+        </div>
+        <div class="icon-item">
+          <span class="icon-symbol">⏰</span>
+          <span>Time Machine (enables backward movement)</span>
+        </div>
+        <div class="icon-item">
+          <span class="icon-symbol" style="color: #00ffff;">◆</span>
+          <span>Time Fragment (collect and bank to win)</span>
+        </div>
+        <div class="icon-item">
+          <span class="icon-symbol" style="color: #ff4444;">1</span>
+          <span>Player 1 (Alice - Red)</span>
+        </div>
+        <div class="icon-item">
+          <span class="icon-symbol" style="color: #4444ff;">2</span>
+          <span>Player 2 (Bob - Blue)</span>
+        </div>
+        <div class="icon-item">
+          <span class="icon-symbol" style="color: #55dd55;">3</span>
+          <span>Player 3 (Carol - Green)</span>
+        </div>
+        <div class="icon-item">
+          <span class="icon-symbol" style="color: #ffaa44;">4</span>
+          <span>Player 4 (Diana - Orange)</span>
+        </div>
+      </div>
+
+      <h3>💡 Strategic Tips</h3>
+      <ul>
+        <li>Enemy wormholes can trap you - use backward movement to clear them with Rewrite History</li>
+        <li>Your own wormholes give you flexibility - keep or bypass as needed</li>
+        <li>Place fixed points strategically to protect important wormhole networks</li>
+        <li>Balance fragment collection with loop completion - carried fragments are vulnerable!</li>
+        <li>The Time Machine is powerful but dangerous - clearing your own paths hurts you too</li>
+      </ul>
+    </details>
   </div>
 
   <!-- Load classes first -->
