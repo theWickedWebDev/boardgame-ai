@@ -287,11 +287,20 @@
           <option value="random">Random Character</option>
         </select>
       </div>
+      <div style="margin-bottom: 15px;">
+        <label style="color: #4ecca3; margin-right: 10px;">Number of Games:</label>
+        <select id="numGames" style="padding: 8px; border-radius: 4px; background: #0f3460; color: #eee; border: 1px solid #4ecca3; min-width: 100px;">
+          <option value="1">1 Game</option>
+          <option value="3" selected>3 Games</option>
+          <option value="5">5 Games</option>
+          <option value="10">10 Games</option>
+        </select>
+      </div>
     </div>
 
     <div class="controls">
       <h2>Test Controls</h2>
-      <button id="runSingleBtn" onclick="runSingleTest()">Run 3 Games</button>
+      <button id="runSingleBtn" onclick="runSingleTest()">Run Games</button>
       <button id="downloadJSONBtn" onclick="downloadJSON()" disabled>Download JSON</button>
       <button id="downloadCSVBtn" onclick="downloadCSV()" disabled>Download CSV</button>
       <button id="resetBtn" onclick="resetTests()">Reset All Data</button>
@@ -299,7 +308,7 @@
 
     <div class="status">
       <h2>Status</h2>
-      <div class="status-text" id="statusText">Ready to run tests. Click "Run 3 Games" to start.</div>
+      <div class="status-text" id="statusText">Ready to run tests. Select characters and number of games, then click "Run Games".</div>
     </div>
 
     <div class="board-display" id="boardDisplay">
@@ -465,7 +474,7 @@
       document.getElementById('boardDisplay').style.display = 'block';
 
       try {
-        const NUM_GAMES = 3;
+        const NUM_GAMES = parseInt(document.getElementById('numGames').value);
         setStatus(`Running game 1 of ${NUM_GAMES}...`);
 
         // Run games one at a time with visual updates
