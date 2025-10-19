@@ -249,6 +249,13 @@
     - [ ] Auto-run games with configurable speed (skip delays)
     - [ ] Track win/loss statistics per character matchup
     - [ ] Log game data (turn count, resource usage, win conditions)
+    - [ ] **Resource Analytics System** - Track resource accumulation over time per character
+      - Running count each turn: Time Credits, Wormholes (created/used/remaining), Fixed Points, Fragments
+      - Calculate averages, min, max for each resource type per character
+      - Identify resource-starved characters (consistently low resources)
+      - Identify resource-hoarding characters (consistently high resources)
+      - Graph resource curves over game duration
+      - Compare resource efficiency between characters
   - **Phase 3: Head-to-Head Testing**
     - [ ] Run Character A vs Character B multiple times (10+ games)
     - [ ] Record win/loss ratio for each matchup
