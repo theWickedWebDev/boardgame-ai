@@ -788,7 +788,13 @@
         });
 
         log('=== TOURNAMENT COMPLETE! ===', 'success');
-        log(`Champion: ${tournamentRunner.bracket[tournamentRunner.bracket.length - 1][0].winner.name}`, 'success');
+
+        // Safely get champion
+        const finalRound = tournamentRunner.bracket[tournamentRunner.bracket.length - 1];
+        const championName = (finalRound && finalRound[0] && finalRound[0].winner)
+          ? finalRound[0].winner.name
+          : 'Unknown';
+        log(`Champion: ${championName}`, 'success');
 
         // Enable download
         document.getElementById('downloadTournamentCSVBtn').disabled = false;

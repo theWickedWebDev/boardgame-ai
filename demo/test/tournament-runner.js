@@ -188,6 +188,11 @@ class TournamentRunner {
     const previousRound = this.bracket[this.bracket.length - 1];
     const winners = previousRound.map(m => m.winner);
 
+    // Validate all winners are set
+    if (winners.some(w => !w)) {
+      throw new Error('Cannot generate next round: some matchups have no winner');
+    }
+
     if (winners.length === 1) {
       // Tournament complete
       return null;
@@ -195,14 +200,27 @@ class TournamentRunner {
 
     const nextRound = [];
     for (let i = 0; i < winners.length; i += 2) {
-      nextRound.push({
-        char1: winners[i],
-        char2: winners[i + 1],
-        char1Wins: 0,
-        char2Wins: 0,
-        games: [],
-        winner: null
-      });
+      // Safety check for odd number of winners
+      if (i + 1 >= winners.length) {
+        console.warn(`Odd number of winners (${winners.length}), character ${winners[i].name} gets a bye`);
+        nextRound.push({
+          char1: winners[i],
+          char2: null,
+          char1Wins: 0,
+          char2Wins: 0,
+          games: [],
+          winner: winners[i] // Auto-advance
+        });
+      } else {
+        nextRound.push({
+          char1: winners[i],
+          char2: winners[i + 1],
+          char1Wins: 0,
+          char2Wins: 0,
+          games: [],
+          winner: null
+        });
+      }
     }
 
     this.bracket.push(nextRound);
@@ -257,7 +275,15 @@ class TournamentRunner {
       const nextRound = this.generateNextRound();
       if (!nextRound) {
         // Tournament complete!
-        const champion = this.bracket[this.bracket.length - 1][0].winner;
+        const finalRound = this.bracket[this.bracket.length - 1];
+        if (!finalRound || finalRound.length === 0) {
+          throw new Error('Tournament ended but no final round exists');
+        }
+        const finalMatchup = finalRound[0];
+        if (!finalMatchup || !finalMatchup.winner) {
+          throw new Error('Tournament ended but champion has no winner set');
+        }
+        const champion = finalMatchup.winner;
 
         if (onUpdate) {
           onUpdate({
@@ -321,13 +347,22 @@ class TournamentRunner {
    * Get tournament summary statistics
    */
   getSummary() {
+    // Safely get champion
+    let champion = null;
+    if (this.bracket.length > 0) {
+      const finalRound = this.bracket[this.bracket.length - 1];
+      if (finalRound && finalRound.length > 0 && finalRound[0]) {
+        champion = finalRound[0].winner;
+      }
+    }
+
     const summary = {
       totalRounds: this.bracket.length,
       totalMatchups: this.bracket.reduce((sum, round) => sum + round.length, 0),
       totalGames: this.bracket.reduce((sum, round) =>
         sum + round.reduce((s, m) => s + (m.games ? m.games.length : 0), 0), 0
       ),
-      champion: this.bracket[this.bracket.length - 1][0].winner,
+      champion: champion,
       rounds: []
     };
 
@@ -336,7 +371,7 @@ class TournamentRunner {
       summary.rounds.push({
         name: this.getRoundName(round.length),
         matchups: round.length,
-        winners: round.map(m => m.winner.name)
+        winners: round.map(m => m.winner ? m.winner.name : 'TBD')
       });
     }
 
