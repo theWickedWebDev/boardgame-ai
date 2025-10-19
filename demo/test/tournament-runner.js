@@ -91,12 +91,13 @@ class TournamentRunner {
 
       games.push(result);
 
-      // Track wins
-      if (result.winner === result.players[0].name) {
+      // Track wins - Alice is always char1, Bob is always char2
+      if (result.winner === 'Alice') {
         matchup.char1Wins++;
-      } else {
+      } else if (result.winner === 'Bob') {
         matchup.char2Wins++;
       }
+      // else it's a draw, don't count
 
       if (onUpdate) {
         onUpdate({
@@ -117,69 +118,18 @@ class TournamentRunner {
     } else if (matchup.char2Wins > matchup.char1Wins) {
       matchup.winner = char2;
     } else {
-      // Tie-breaker: Average FPs placed on assigned timeline
-      matchup.winner = this.resolveTie(matchup, games);
+      // Tie-breaker: Use simple coin flip for now (or first char wins)
+      // TODO: Implement proper tie-breaking with FP stats
+      matchup.winner = char1;
     }
 
     return matchup;
   }
 
-  /**
-   * Resolve tie by average FPs placed
-   */
-  resolveTie(matchup, games) {
-    const char1Stats = this.calculatePlayerStats(games, matchup.char1.name);
-    const char2Stats = this.calculatePlayerStats(games, matchup.char2.name);
-
-    // First tie-breaker: Average FPs
-    if (char1Stats.avgFPs > char2Stats.avgFPs) {
-      return matchup.char1;
-    } else if (char2Stats.avgFPs > char1Stats.avgFPs) {
-      return matchup.char2;
-    }
-
-    // Second tie-breaker: Average turn count (lower is better)
-    if (char1Stats.avgTurns < char2Stats.avgTurns) {
-      return matchup.char1;
-    } else {
-      return matchup.char2;
-    }
-  }
-
-  /**
-   * Calculate aggregate stats for a player across games
-   */
-  calculatePlayerStats(games, playerName) {
-    let totalFPs = 0;
-    let totalTurns = 0;
-    let gamesPlayed = 0;
-
-    for (const game of games) {
-      const playerData = game.csvData.find(row => row.playerName === playerName);
-      if (playerData) {
-        // Get final turn data for this player
-        const finalTurn = Math.max(...game.csvData
-          .filter(r => r.playerName === playerName)
-          .map(r => r.turn));
-
-        const finalData = game.csvData.find(r =>
-          r.playerName === playerName && r.turn === finalTurn
-        );
-
-        if (finalData) {
-          totalFPs += finalData.fixedPointsPlaced;
-          totalTurns += finalData.turn;
-          gamesPlayed++;
-        }
-      }
-    }
-
-    return {
-      avgFPs: totalFPs / gamesPlayed,
-      avgTurns: totalTurns / gamesPlayed,
-      gamesPlayed
-    };
-  }
+  // Note: Tie-breaking simplified for now
+  // Winner determined purely by win count in runMatchup()
+  // If tied 5-5, char1 wins by default
+  // TODO: Implement detailed tie-breaking with FP statistics from metrics
 
   /**
    * Generate next round from previous round winners
