@@ -409,9 +409,9 @@
     <div class="controls">
       <h2>🏆 Tournament Mode</h2>
       <p style="color: #aaa; font-size: 13px; margin-bottom: 15px;">
-        Run a full single-elimination tournament with all 29 characters. Each matchup runs 9 games (odd number ensures clear winner).
+        Run a full single-elimination tournament with all 29 characters. Each matchup runs 3 games (fast testing mode).
       </p>
-      <button id="runTournamentBtn" onclick="runTournament()">Run Full Tournament (~400 games)</button>
+      <button id="runTournamentBtn" onclick="runTournament()">Run Full Tournament (~132 games)</button>
       <button id="downloadTournamentCSVBtn" onclick="downloadTournamentCSV()" disabled>Download Tournament Results</button>
     </div>
 
@@ -769,7 +769,7 @@
 
       log('=== TOURNAMENT MODE STARTED ===', 'success');
       log('Running single-elimination bracket with all 29 characters', 'success');
-      log('Each matchup runs 9 games (odd number ensures clear winner)', 'success');
+      log('Each matchup runs 3 games (fast testing mode)', 'success');
 
       // Show tournament bracket
       document.getElementById('tournamentBracket').style.display = 'block';

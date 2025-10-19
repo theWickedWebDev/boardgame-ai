@@ -779,6 +779,43 @@ function movePlayer(direction) {
         }
       });
 
+      // Check if landed on wormhole - OWNERSHIP-BASED TRAVERSAL (same as forward movement)
+      if (game.board.hasWormhole(player.timeline, player.position)) {
+        const wormhole = game.board.getWormhole(player.timeline, player.position);
+        const hasFixedPointHere = game.board.hasFixedPoint(player.timeline, player.position);
+
+        // Check ownership: your wormholes are optional, enemy wormholes are mandatory
+        const allWormholesOptional = player.character && player.character.special.type === 'allWormholesOptional';
+
+        if (wormhole.creatorId === player.id || allWormholesOptional) {
+          // YOUR wormhole OR Paradox Weaver - optional traversal
+          if (allWormholesOptional && wormhole.creatorId !== player.id) {
+            game.addLog(`${player.name} landed on enemy wormhole (optional - ${player.character.name}).`);
+          } else if (hasFixedPointHere) {
+            game.addLog(`${player.name} landed on their wormhole with fixed point (optional).`);
+          } else {
+            game.addLog(`${player.name} landed on their wormhole (optional).`);
+          }
+          if (typeof logDebug !== 'undefined') {
+            logDebug(`[WH OWN BACK] ${player.name} @ ${player.timeline}-${COLUMNS[player.position]} | Optional`);
+          }
+        } else {
+          // ENEMY wormhole - mandatory traversal
+          player.mustTraverseWormhole = true;
+          if (hasFixedPointHere) {
+            game.addLog(`${player.name} landed on enemy wormhole with fixed point! Must traverse immediately.`, true);
+            if (typeof logDebug !== 'undefined') {
+              logDebug(`[WH+FP ENEMY BACK] ${player.name} must traverse @ ${player.timeline}-${COLUMNS[player.position]}`);
+            }
+          } else {
+            game.addLog(`${player.name} landed on enemy wormhole! Must traverse immediately.`, true);
+            if (typeof logDebug !== 'undefined') {
+              logDebug(`[WH ENEMY BACK] ${player.name} must traverse @ ${player.timeline}-${COLUMNS[player.position]}`);
+            }
+          }
+        }
+      }
+
       // Check if landed on enemy fixed point on YOUR assigned timeline
       if (game.board.hasFixedPoint(player.timeline, player.position)) {
         const fixedPointsHere = game.board.fixedPoints.filter(fp =>
