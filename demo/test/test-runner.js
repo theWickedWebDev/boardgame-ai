@@ -12,11 +12,11 @@ class TestRunner {
 
   /**
    * Run a single 1v1 game
-   * @param {Object} options - { visualMode: true/false, onUpdate: callback }
+   * @param {Object} options - { visualMode: true/false, onUpdate: callback, characters: [char1, char2] }
    * @returns {Promise<Object>} - Game results
    */
   async runSingle1v1Game(options = {}) {
-    const { visualMode = true, onUpdate = null } = options;
+    const { visualMode = true, onUpdate = null, characters = null } = options;
 
     if (this.isRunning) {
       throw new Error('Test already running');
@@ -27,7 +27,27 @@ class TestRunner {
     try {
       // Initialize game with 2 AI players (1v1)
       const playerNames = ['Alice', 'Bob'];
-      const game = initializeGame(playerNames);
+
+      // Character selection: use provided characters or random
+      let selectedCharacters;
+      if (characters && Array.isArray(characters) && characters.length === playerNames.length) {
+        // Use specified characters for controlled testing
+        selectedCharacters = characters;
+        console.log(`[TEST] Using specified characters: ${selectedCharacters.map(c => c.name).join(' vs ')}`);
+      } else {
+        // Randomly select characters if not specified
+        const shuffled = [...CHARACTERS].sort(() => Math.random() - 0.5);
+        selectedCharacters = shuffled.slice(0, playerNames.length);
+        console.log(`[TEST] Randomly selected: ${selectedCharacters.map(c => c.name).join(' vs ')}`);
+      }
+
+      // Alternate starting player: Game 1 starts with Alice (0), Game 2 with Bob (1), etc.
+      const startingPlayerIndex = (this.currentGameId - 1) % playerNames.length;
+      const game = initializeGame(playerNames, startingPlayerIndex, selectedCharacters);
+
+      // Log starting player and characters
+      game.addLog(`Game ${this.currentGameId}: ${playerNames[startingPlayerIndex]} goes first`, true);
+      game.addLog(`Characters: ${selectedCharacters.map((c, i) => `${playerNames[i]}=${c.name}`).join(', ')}`, true);
 
       // Start metrics tracking
       this.metrics.startGame(this.currentGameId);
@@ -37,6 +57,7 @@ class TestRunner {
         this.metrics.addPlayer({
           id: player.id,
           name: player.name,
+          character: player.character ? player.character.name : 'None',
           assignedTimeline: player.assignedTimeline
         });
       });
@@ -67,18 +88,24 @@ class TestRunner {
         // Execute AI turn
         await executeAITurn(onUpdate);
 
+        // Count FPs placed on assigned timeline (for win tracking)
+        const placedFPs = game.board.fixedPoints.filter(fp =>
+          fp.playerId === currentPlayer.id && fp.timeline === currentPlayer.assignedTimeline
+        ).length;
+
         // Capture state AFTER turn (including dice/card from turn)
         const afterState = {
           turn: turnNumber,
           credits: currentPlayer.timeCredits,
           wormholes: currentPlayer.wormholes,
-          fixedPoints: currentPlayer.fixedPoints,
+          fixedPoints: currentPlayer.fixedPoints, // Inventory count
+          fixedPointsPlaced: placedFPs, // Placed on assigned timeline (for win condition)
           fragments: currentPlayer.carriedFragments,
           timeline: currentPlayer.timeline,
           positionNum: currentPlayer.position,
           position: `${currentPlayer.timeline}-${currentPlayer.position}`,
           diceRoll: game.currentDiceRoll,
-          cardDrawn: game.lastCardDrawn || 'Unknown' // We'll need to track this
+          cardDrawn: game.lastCardDrawn || 'No card drawn'
         };
 
         // Record turn data
@@ -132,16 +159,16 @@ class TestRunner {
   /**
    * Run multiple 1v1 games
    * @param {number} numGames - Number of games to run
-   * @param {Object} options - { visualMode, onGameComplete callback }
+   * @param {Object} options - { visualMode, onGameComplete callback, characters: [char1, char2] }
    * @returns {Promise<Object>} - Aggregate results
    */
   async runMultiple1v1Games(numGames, options = {}) {
-    const { visualMode = false, onGameComplete = null } = options;
+    const { visualMode = false, onGameComplete = null, characters = null } = options;
 
     const results = [];
 
     for (let i = 0; i < numGames; i++) {
-      const result = await this.runSingle1v1Game({ visualMode, onUpdate: null });
+      const result = await this.runSingle1v1Game({ visualMode, onUpdate: null, characters });
       results.push(result);
 
       if (onGameComplete) {

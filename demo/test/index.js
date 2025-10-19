@@ -182,14 +182,17 @@ function createCardDeck() {
 function drawCard(forcedCardIndex = null) {
   const player = game.getCurrentPlayer();
 
-  // Turn-based credit income: 1 base + 1 per owned FP on assigned timeline
+  // Turn-based credit income: 1 base + 1 per owned FP on assigned timeline + character bonus
   const ownedFPs = game.board.fixedPoints.filter(fp =>
     fp.playerId === player.id && fp.timeline === player.assignedTimeline
   ).length;
-  const creditIncome = 1 + ownedFPs;
+  const characterBonus = player.getTurnIncomeBonus();
+  const creditIncome = 1 + ownedFPs + characterBonus;
   player.modifyTimeCredits(creditIncome);
 
-  if (ownedFPs > 0) {
+  if (characterBonus > 0) {
+    game.addLog(`💰 ${player.name} earned ${creditIncome} credits (1 base + ${ownedFPs} FP + ${characterBonus} ${player.character.name})`, true);
+  } else if (ownedFPs > 0) {
     game.addLog(`💰 ${player.name} earned ${creditIncome} credits (1 base + ${ownedFPs} FP bonus)`, true);
   } else {
     game.addLog(`💰 ${player.name} earned ${creditIncome} credit (turn income)`, true);
@@ -197,6 +200,28 @@ function drawCard(forcedCardIndex = null) {
 
   if (typeof logDebug !== 'undefined') {
     logDebug(`[INCOME] ${player.name} +${creditIncome} credits | Total: ${player.timeCredits}`);
+  }
+
+  // Check if character cannot draw cards (Inspector Paradox)
+  if (player.character && player.character.weakness.type === 'cannotDrawCards') {
+    game.addLog(`${player.name} cannot draw cards (${player.character.name})`, true);
+
+    // Inspector Paradox: See all opponents' cards instead
+    if (player.character.strength.type === 'seeAllCards') {
+      // In automated testing, this is passive (AI would know this info)
+      // Just log it for transparency
+      game.addLog(`${player.name} sees all opponent cards (passive)`, true);
+    }
+
+    // Skip card draw, advance to roll dice phase
+    game.lastCardDrawn = 'No card drawn';
+    game.setTurnPhase('rollDice');
+    return {
+      success: true,
+      card: null,
+      player: player,
+      noCardDrawn: true
+    };
   }
 
   let card;
@@ -210,16 +235,57 @@ function drawCard(forcedCardIndex = null) {
     }
     game.addLog(`${player.name} forced draw: ${card.name}`, true);
   } else {
-    // Normal draw from deck
-    card = game.drawCard();
-    if (!card) {
-      game.addLog(`Deck is empty! No card drawn.`);
-      return { success: false, reason: 'Deck empty' };
+    // Check for draw2ChooseOne ability (Steam Baroness)
+    if (player.character && player.character.special.type === 'draw2ChooseOne') {
+      const card1 = game.drawCard();
+      const card2 = game.drawCard();
+
+      if (!card1 || !card2) {
+        game.addLog(`Deck low! Drew ${card1 ? 1 : 0} card(s).`);
+        card = card1 || card2;
+      } else {
+        game.addLog(`${player.name} drew 2 cards (${player.character.name})`, true);
+
+        // AI Decision: Choose card that helps win condition
+        // Prioritize: Movement cards > Resource cards > Other
+        const scoreCard = (c) => {
+          // Prioritize movement cards
+          if (c.name.includes('Boost') || c.name.includes('Flash') || c.name.includes('Acceleration')) return 3;
+          // Then resource gain
+          if (c.name.includes('Credit') && c.description.includes('Gain')) return 2;
+          if (c.name.includes('Wormhole') && c.description.includes('Gain')) return 2;
+          if (c.name.includes('Anchor')) return 2; // Gain FP
+          // Everything else
+          return 1;
+        };
+
+        const score1 = scoreCard(card1);
+        const score2 = scoreCard(card2);
+
+        // Pick the better card
+        card = score1 >= score2 ? card1 : card2;
+        const discarded = score1 >= score2 ? card2 : card1;
+
+        game.addLog(`→ Chose: ${card.name}, discarded: ${discarded.name}`, true);
+
+        // Discard the unchosen card immediately
+        game.deck.addToDiscard(discarded);
+      }
+    } else {
+      // Normal draw from deck
+      card = game.drawCard();
+      if (!card) {
+        game.addLog(`Deck is empty! No card drawn.`);
+        return { success: false, reason: 'Deck empty' };
+      }
+      game.addLog(`${player.name} drew: ${card.name}`, true);
     }
-    game.addLog(`${player.name} drew: ${card.name}`, true);
   }
 
   game.addLog(`→ ${card.description}`);
+
+  // Track the card for metrics
+  game.lastCardDrawn = card.name;
 
   // Execute the card effect
   card.execute(game, player);
@@ -255,8 +321,11 @@ function drawCard(forcedCardIndex = null) {
 /**
  * Initialize a new game
  */
-function initializeGame(playerNames = ['Alice', 'Bob', 'Carol', 'Diana']) {
+function initializeGame(playerNames = ['Alice', 'Bob', 'Carol', 'Diana'], startingPlayerIndex = 0, characters = []) {
   game = new Game();
+
+  // Set starting player (for alternating in tests)
+  game.currentPlayerIndex = startingPlayerIndex;
 
   // Create board
   const board = new Board();
@@ -269,13 +338,18 @@ function initializeGame(playerNames = ['Alice', 'Bob', 'Carol', 'Diana']) {
 
   // Create players dynamically based on playerNames array
   playerNames.forEach((name, index) => {
-    const player = new Player(index + 1, name, assignedTimelines[index]);
+    const character = characters[index] || null; // Assign character if provided
+    const player = new Player(index + 1, name, assignedTimelines[index], character);
     player.position = 0; // Start at beginning
     player.assignedTimeline = assignedTimelines[index]; // Must claim this timeline to win
-    player.timeCredits = 0; // Start with no credits (earn through play)
-    player.wormholes = 4; // Start with 4 wormholes
-    player.fixedPoints = 0; // Start with no fixed points (earn through loops)
+    player.timeCredits = 0; // Will be overridden by character starting resources
+    player.wormholes = 4; // Will be overridden by character starting resources
+    player.fixedPoints = 0; // Will be overridden by character starting resources
     player.isAI = (index > 0); // First player is manual, rest are AI
+
+    // Apply character starting resources
+    player.applyCharacterStartingResources();
+
     game.addPlayer(player);
   });
 
@@ -313,12 +387,49 @@ function initializeGame(playerNames = ['Alice', 'Bob', 'Carol', 'Diana']) {
  */
 function rollDice(forcedRoll = null) {
   const player = game.getCurrentPlayer();
-  const roll = forcedRoll !== null ? forcedRoll : game.rollDice();
+
+  // Check for special dice rolling abilities
+  const specialRollType = player.getSpecialDiceRollType();
+  let roll = forcedRoll !== null ? forcedRoll : game.rollDice();
+
+  if (specialRollType && forcedRoll === null) {
+    // Roll 2 dice for special abilities
+    const roll1 = game.rollDice();
+    const roll2 = game.rollDice();
+
+    if (specialRollType === 'roll2PickHigher') {
+      // Neon Flash: Pick higher
+      roll = Math.max(roll1, roll2);
+      game.addLog(`${player.name} rolled ${roll1} and ${roll2}, chose ${roll} (${player.character.name})`, true);
+    } else if (specialRollType === 'roll2Average') {
+      // Quantum Chorus: Can use either or average
+      const avg = Math.floor((roll1 + roll2) / 2);
+
+      // Check for extreme roll lock
+      if (player.character.weakness.type === 'extremeRollLock' && (roll1 === 1 || roll1 === 6 || roll2 === 1 || roll2 === 6)) {
+        // Must use the extreme roll
+        roll = (roll1 === 1 || roll1 === 6) ? roll1 : roll2;
+        game.addLog(`${player.name} rolled ${roll1} and ${roll2}, LOCKED to ${roll} (extreme roll)`, true);
+      } else {
+        // AI chooses best option
+        roll = Math.max(roll1, roll2, avg);
+        game.addLog(`${player.name} rolled ${roll1} and ${roll2}, chose ${roll} (avg: ${avg})`, true);
+      }
+    }
+  }
+
+  // Apply character dice modifiers
+  const charModifier = player.getDiceModifier(game);
+  const modifiedRoll = Math.max(1, Math.min(6, roll + charModifier));
+
+  if (charModifier !== 0 && !specialRollType) {
+    game.addLog(`${player.name} rolled ${roll} ${charModifier > 0 ? '+' : ''}${charModifier} = ${modifiedRoll} (${player.character ? player.character.name : 'No character'})`, true);
+  }
 
   // Apply any move bonus/penalty from cards
-  let totalMoves = roll;
+  let totalMoves = modifiedRoll;
   if (player.moveBonus) {
-    totalMoves = Math.max(0, roll + player.moveBonus);
+    totalMoves = Math.max(0, modifiedRoll + player.moveBonus);
     if (player.moveBonus > 0) {
       game.addLog(`${player.name} gained ${player.moveBonus} bonus moves!`, true);
     } else {
@@ -342,8 +453,11 @@ function rollDice(forcedRoll = null) {
     const hasFixedPointHere = game.board.hasFixedPoint(player.timeline, player.position);
 
     // Check ownership: your wormholes are optional, enemy wormholes are mandatory
-    if (wormhole.creatorId !== player.id) {
-      // ENEMY wormhole - must traverse
+    // UNLESS character has allWormholesOptional ability (Paradox Weaver)
+    const allWormholesOptional = player.character && player.character.special.type === 'allWormholesOptional';
+
+    if (wormhole.creatorId !== player.id && !allWormholesOptional) {
+      // ENEMY wormhole - must traverse (unless Paradox Weaver)
       player.mustTraverseWormhole = true;
       if (hasFixedPointHere) {
         game.addLog(`${player.name} must traverse enemy wormhole (fixed point blocks forward movement)!`, true);
@@ -351,8 +465,10 @@ function rollDice(forcedRoll = null) {
         game.addLog(`${player.name} must traverse enemy wormhole!`, true);
       }
     } else {
-      // YOUR wormhole - optional
-      if (hasFixedPointHere) {
+      // YOUR wormhole OR Paradox Weaver - optional
+      if (allWormholesOptional && wormhole.creatorId !== player.id) {
+        game.addLog(`${player.name} can use enemy wormhole (${player.character.name}).`);
+      } else if (hasFixedPointHere) {
         game.addLog(`${player.name} is on their wormhole with fixed point (can traverse or move forward).`);
       } else {
         game.addLog(`${player.name} is on their wormhole (can traverse or move forward).`);
@@ -458,12 +574,27 @@ function movePlayer(direction) {
 
     // Check if landed on Time Fragment
     if (game.board.hasTimeFragment(player.timeline, player.position)) {
-      const fragment = game.board.getTimeFragment(player.timeline, player.position);
-      game.board.removeTimeFragment(player.timeline, player.position);
-      player.addCarriedFragment(1);
-      game.addLog(`${player.name} picked up time fragment #${fragment.id}!`, true);
-      if (typeof logDebug !== 'undefined') {
-        logDebug(`[FRAGMENT] ${player.name} picked up #${fragment.id} | Carrying: ${player.carriedFragments}`);
+      // Check if character can pick up fragments (Paradox Weaver cannot)
+      const canPickup = !player.character || player.character.weakness.type !== 'cannotPickupFragments';
+
+      if (canPickup) {
+        const fragment = game.board.getTimeFragment(player.timeline, player.position);
+        game.board.removeTimeFragment(player.timeline, player.position);
+        player.addCarriedFragment(1);
+        game.addLog(`${player.name} picked up time fragment #${fragment.id}!`, true);
+
+        // Nova Pioneer: Gain 5 credits when collecting fragment
+        if (player.character && player.character.special.type === 'fragmentBonus') {
+          const bonus = player.character.special.value;
+          player.modifyTimeCredits(bonus);
+          game.addLog(`💰 ${player.name} gained +${bonus} credits from fragment (${player.character.name})!`, true);
+        }
+
+        if (typeof logDebug !== 'undefined') {
+          logDebug(`[FRAGMENT] ${player.name} picked up #${fragment.id} | Carrying: ${player.carriedFragments}`);
+        }
+      } else {
+        game.addLog(`${player.name} cannot pick up fragments (${player.character.name})`, true);
       }
     }
 
@@ -490,6 +621,27 @@ function movePlayer(direction) {
           if (typeof logDebug !== 'undefined') {
             logDebug(`[FRAGMENT STEAL] ${player.name} stole ${stolenFragments} from ${otherPlayer.name} | Carrying: ${player.carriedFragments}`);
           }
+        }
+
+        // Ice Stalker: Earn 5 credits when landing on same position as another player
+        if (player.character && player.character.strength.type === 'huntBonus') {
+          const bonus = player.character.strength.value;
+          player.modifyTimeCredits(bonus);
+          game.addLog(`💰 ${player.name} hunted ${otherPlayer.name} and earned ${bonus} credits (${player.character.name})!`, true);
+        }
+
+        // The Physician: Earn 3 credits when landing on same position
+        if (player.character && player.character.special.type === 'proximityBonus') {
+          const bonus = player.character.special.value;
+          player.modifyTimeCredits(bonus);
+          game.addLog(`💰 ${player.name} earned ${bonus} credits from proximity to ${otherPlayer.name} (${player.character.name})!`, true);
+        }
+
+        // Fire Keeper: OTHER player gains 2 credits when you land on their position (position toll)
+        if (otherPlayer.character && otherPlayer.character.special.type === 'positionToll') {
+          const toll = otherPlayer.character.special.value;
+          otherPlayer.modifyTimeCredits(toll);
+          game.addLog(`💰 ${otherPlayer.name} collected ${toll} credit toll from ${player.name} (${otherPlayer.character.name})!`, true);
         }
       }
     });
@@ -587,12 +739,27 @@ function movePlayer(direction) {
 
       // Check if landed on Time Fragment
       if (game.board.hasTimeFragment(player.timeline, player.position)) {
-        const fragment = game.board.getTimeFragment(player.timeline, player.position);
-        game.board.removeTimeFragment(player.timeline, player.position);
-        player.addCarriedFragment(1);
-        game.addLog(`${player.name} picked up time fragment #${fragment.id}!`, true);
-        if (typeof logDebug !== 'undefined') {
-          logDebug(`[FRAGMENT] ${player.name} picked up #${fragment.id} (backward) | Carrying: ${player.carriedFragments}`);
+        // Check if character can pick up fragments (Paradox Weaver cannot)
+        const canPickup = !player.character || player.character.weakness.type !== 'cannotPickupFragments';
+
+        if (canPickup) {
+          const fragment = game.board.getTimeFragment(player.timeline, player.position);
+          game.board.removeTimeFragment(player.timeline, player.position);
+          player.addCarriedFragment(1);
+          game.addLog(`${player.name} picked up time fragment #${fragment.id}!`, true);
+
+          // Nova Pioneer: Gain 5 credits when collecting fragment
+          if (player.character && player.character.special.type === 'fragmentBonus') {
+            const bonus = player.character.special.value;
+            player.modifyTimeCredits(bonus);
+            game.addLog(`💰 ${player.name} gained +${bonus} credits from fragment (${player.character.name})!`, true);
+          }
+
+          if (typeof logDebug !== 'undefined') {
+            logDebug(`[FRAGMENT] ${player.name} picked up #${fragment.id} (backward) | Carrying: ${player.carriedFragments}`);
+          }
+        } else {
+          game.addLog(`${player.name} cannot pick up fragments (${player.character.name})`, true);
         }
       }
 
@@ -765,29 +932,136 @@ function createWormhole() {
 /**
  * Place a fixed point at player's current position
  */
-function placeFixedPoint() {
+/**
+ * Get valid placement positions for current player based on character abilities
+ * @returns {Array} - Array of {timeline, position} objects
+ */
+function getValidPlacementPositions() {
+  const player = game.getCurrentPlayer();
+
+  // Default: Can only place at current position
+  let positions = [{ timeline: player.timeline, position: player.position }];
+
+  if (!player.character) return positions;
+
+  // The Astronomer: Can place on any position on assigned timeline
+  if (player.character.strength.type === 'remotePlacement') {
+    positions = [];
+    for (let pos = 0; pos <= 9; pos++) {
+      positions.push({ timeline: player.assignedTimeline, position: pos });
+    }
+  }
+  // Imhotep's Heir: Can place on adjacent positions (±1)
+  else if (player.character.special.type === 'adjacentPlacement') {
+    const currentPos = player.position;
+    const timeline = player.timeline;
+
+    positions = [
+      { timeline, position: currentPos }, // Current position
+      { timeline, position: Math.max(0, currentPos - 1) }, // One behind
+      { timeline, position: Math.min(9, currentPos + 1) }  // One ahead
+    ];
+
+    // Remove duplicates (edge cases where currentPos is 0 or 9)
+    positions = positions.filter((pos, index, self) =>
+      index === self.findIndex(p => p.timeline === pos.timeline && p.position === pos.position)
+    );
+  }
+
+  return positions;
+}
+
+/**
+ * Choose best position from available placement options (for AI)
+ * @param {Array} positions - Valid placement positions
+ * @returns {Object} - {timeline, position}
+ */
+function chooseBestPlacementPosition(positions) {
+  const player = game.getCurrentPlayer();
+
+  // Filter to only positions on assigned timeline (for win condition)
+  const assignedTimelinePositions = positions.filter(p => p.timeline === player.assignedTimeline);
+
+  // Prioritize positions we don't already have FPs on
+  const neededPositions = assignedTimelinePositions.filter(p => {
+    return !game.board.hasFixedPoint(p.timeline, p.position) ||
+           !game.board.fixedPoints.some(fp =>
+             fp.playerId === player.id && fp.timeline === p.timeline && fp.position === p.position
+           );
+  });
+
+  if (neededPositions.length > 0) {
+    // Return first needed position (prioritize lower positions)
+    return neededPositions[0];
+  }
+
+  // Fallback: Return first available position
+  return positions[0];
+}
+
+function placeFixedPoint(targetTimeline = null, targetPosition = null) {
   const player = game.getCurrentPlayer();
 
   if (!player.canPlaceFixedPoint()) {
     return { success: false, reason: 'No fixed points available' };
   }
 
-  game.placeFixedPoint(player.timeline, player.position, player.id);
+  // Determine placement position
+  let timeline, position;
+
+  if (targetTimeline !== null && targetPosition !== null) {
+    // Explicit position provided (for advanced placement abilities)
+    timeline = targetTimeline;
+    position = targetPosition;
+  } else {
+    // No explicit position - check for advanced placement abilities
+    const validPositions = getValidPlacementPositions();
+
+    if (validPositions.length > 1) {
+      // Character has advanced placement - choose best position (AI logic)
+      const chosenPosition = chooseBestPlacementPosition(validPositions);
+      timeline = chosenPosition.timeline;
+      position = chosenPosition.position;
+
+      game.addLog(`${player.name} using ${player.character.name} ability to place remotely`, true);
+    } else {
+      // Default: Place at current position
+      timeline = player.timeline;
+      position = player.position;
+    }
+  }
+
+  game.placeFixedPoint(timeline, position, player.id);
   player.modifyFixedPoints(-1);
 
   if (typeof logDebug !== 'undefined') {
-    logDebug(`[FP PLACED] ${player.name} @ ${player.timeline}-${COLUMNS[player.position]} | Inventory: ${player.fixedPoints}`);
+    logDebug(`[FP PLACED] ${player.name} @ ${timeline}-${COLUMNS[position]} | Inventory: ${player.fixedPoints}`);
   }
 
-  game.addLog(`${player.name} placed a fixed point at ${player.timeline}-${COLUMNS[player.position]}`);
+  game.addLog(`${player.name} placed a fixed point at ${timeline}-${COLUMNS[position]}`);
 
-  // Check for spot bonus
-  const bonusSpot = game.board.getBonusSpot(player.timeline, player.position);
+  // Check for spot bonus (at the actual placement position)
+  const bonusSpot = game.board.getBonusSpot(timeline, position);
   if (bonusSpot) {
-    player.modifyTimeCredits(bonusSpot.credits);
-    game.addLog(`💰 ${player.name} earned +${bonusSpot.credits} time credits from bonus spot!`, true);
+    let bonusCredits = bonusSpot.credits;
+
+    // Character bonuses for spot bonuses
+    if (player.character) {
+      if (player.character.strength.type === 'bonusSpotBonus') {
+        bonusCredits += player.character.strength.value;
+      }
+    }
+
+    player.modifyTimeCredits(bonusCredits);
+
+    if (bonusCredits > bonusSpot.credits) {
+      game.addLog(`💰 ${player.name} earned +${bonusCredits} credits from bonus spot (+${bonusSpot.credits} base, +${bonusCredits - bonusSpot.credits} ${player.character.name})!`, true);
+    } else {
+      game.addLog(`💰 ${player.name} earned +${bonusCredits} time credits from bonus spot!`, true);
+    }
+
     if (typeof logDebug !== 'undefined') {
-      logDebug(`[BONUS] ${player.name} +${bonusSpot.credits} credits | Total: ${player.timeCredits}`);
+      logDebug(`[BONUS] ${player.name} +${bonusCredits} credits | Total: ${player.timeCredits}`);
     }
   }
 
@@ -821,7 +1095,7 @@ function removeEnemyFixedPoint(paymentMethod = 'fragment') {
   }
 
   const opp = player.fragmentRemovalOpportunity;
-  const CREDIT_COST = 10;
+  const CREDIT_COST = player.getFPRemovalCost(); // Character-dependent cost
 
   // Check payment method and resources
   if (paymentMethod === 'fragment') {
@@ -838,11 +1112,12 @@ function removeEnemyFixedPoint(paymentMethod = 'fragment') {
     if (player.timeCredits < CREDIT_COST) {
       return { success: false, reason: `Need ${CREDIT_COST} time credits` };
     }
-    // Spend 10 credits
+    // Spend credits (character-dependent cost)
     player.modifyTimeCredits(-CREDIT_COST);
-    game.addLog(`${player.name} spent ${CREDIT_COST} credits to remove ${opp.enemyName}'s FP at ${opp.timeline}-${COLUMNS[opp.position]}!`, true);
+    const costNote = CREDIT_COST !== 10 ? ` (${player.character.name})` : '';
+    game.addLog(`${player.name} spent ${CREDIT_COST} credits to remove ${opp.enemyName}'s FP at ${opp.timeline}-${COLUMNS[opp.position]}${costNote}!`, true);
     if (typeof logDebug !== 'undefined') {
-      logDebug(`[FP REMOVED] ${player.name} removed ${opp.enemyName}'s FP (credits) | Credits left: ${player.timeCredits}`);
+      logDebug(`[FP REMOVED] ${player.name} removed ${opp.enemyName}'s FP (${CREDIT_COST} credits) | Credits left: ${player.timeCredits}`);
     }
   } else {
     return { success: false, reason: 'Invalid payment method' };
@@ -1032,6 +1307,29 @@ async function executeAITurn(onUpdate) {
     return;
   }
 
+  // TRANSMUTER: Resource conversion (AI decides if beneficial)
+  if (player.character && player.character.strength.type === 'resourceConversion') {
+    await new Promise(resolve => setTimeout(resolve, 25));
+
+    // AI Logic: Convert if beneficial
+    const needsWormholes = player.wormholes < 2 && player.timeCredits >= 5;
+    const needsCredits = player.timeCredits < 5 && player.wormholes > 2;
+
+    if (needsWormholes) {
+      // Convert 5 credits → 1 wormhole
+      player.modifyTimeCredits(-5);
+      player.modifyWormholes(1);
+      game.addLog(`${player.name} converted 5 credits into 1 wormhole (${player.character.name})`, true);
+    } else if (needsCredits) {
+      // Convert 1 wormhole → 5 credits
+      player.modifyWormholes(-1);
+      player.modifyTimeCredits(5);
+      game.addLog(`${player.name} converted 1 wormhole into 5 credits (${player.character.name})`, true);
+    }
+
+    if (typeof onUpdate === 'function') onUpdate();
+  }
+
   // Roll dice
   await new Promise(resolve => setTimeout(resolve, 25)); // FASTER MODE: 25ms (was 50ms)
   const rollResult = rollDice();
@@ -1104,6 +1402,14 @@ async function executeAITurn(onUpdate) {
     await new Promise(resolve => setTimeout(resolve, 25));
     const fpResult = placeFixedPoint();
     if (typeof onUpdate === 'function') onUpdate();
+
+    // Check if placing FP won the game
+    if (game.gameOver) {
+      if (typeof logDebug !== 'undefined') {
+        logDebug(`[GAME END] ${player.name} won! Stopping turn execution.`);
+      }
+      return; // Stop executing this turn, game is over
+    }
   }
 
   // If turn didn't end inside the loop (e.g., 0 moves remaining from start), end it now

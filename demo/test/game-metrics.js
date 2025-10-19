@@ -26,7 +26,7 @@ class GameMetrics {
 
   /**
    * Initialize player tracking for this game
-   * @param {Object} playerData - { id, name, assignedTimeline }
+   * @param {Object} playerData - { id, name, character, assignedTimeline }
    */
   addPlayer(playerData) {
     if (!this.currentGame) {
@@ -36,6 +36,7 @@ class GameMetrics {
     this.currentGame.players.push({
       id: playerData.id,
       name: playerData.name,
+      character: playerData.character || 'None',
       assignedTimeline: playerData.assignedTimeline,
       finalScore: null,
       turnHistory: []
@@ -62,6 +63,7 @@ class GameMetrics {
       credits: turnData.credits,
       wormholes: turnData.wormholes,
       fixedPoints: turnData.fixedPoints,
+      fixedPointsPlaced: turnData.fixedPointsPlaced || 0, // Track FPs placed on assigned timeline
       fragments: turnData.fragments,
       diceRoll: turnData.diceRoll,
       cardDrawn: turnData.cardDrawn,
@@ -169,7 +171,7 @@ class GameMetrics {
     const rows = [];
 
     // Header row
-    rows.push('gameId,playerId,playerName,assignedTimeline,turn,credits,wormholes,fixedPoints,fragments,diceRoll,cardDrawn,timeline,position');
+    rows.push('gameId,playerId,playerName,character,assignedTimeline,turn,credits,wormholes,fixedPoints,fixedPointsPlaced,fragments,diceRoll,cardDrawn,timeline,position');
 
     // Data rows - one row per player per turn
     this.games.forEach(game => {
@@ -179,11 +181,13 @@ class GameMetrics {
             game.gameId,
             player.id,
             player.name,
+            `"${player.character}"`, // Quoted in case of commas
             player.assignedTimeline,
             turn.turn,
             turn.credits,
             turn.wormholes,
             turn.fixedPoints,
+            turn.fixedPointsPlaced || 0,
             turn.fragments,
             turn.diceRoll,
             `"${turn.cardDrawn}"`, // Quoted in case of commas

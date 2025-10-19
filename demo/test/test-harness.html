@@ -274,8 +274,24 @@
     <h1>🧪 Testing Harness - Anchored in Time</h1>
 
     <div class="controls">
+      <h2>Character Selection</h2>
+      <div style="margin-bottom: 15px;">
+        <label style="color: #4ecca3; margin-right: 10px;">Alice (Player 1):</label>
+        <select id="aliceCharacter" style="padding: 8px; border-radius: 4px; background: #0f3460; color: #eee; border: 1px solid #4ecca3; min-width: 200px;">
+          <option value="random">Random Character</option>
+        </select>
+      </div>
+      <div style="margin-bottom: 15px;">
+        <label style="color: #4ecca3; margin-right: 10px;">Bob (Player 2):</label>
+        <select id="bobCharacter" style="padding: 8px; border-radius: 4px; background: #0f3460; color: #eee; border: 1px solid #4ecca3; min-width: 200px;">
+          <option value="random">Random Character</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="controls">
       <h2>Test Controls</h2>
-      <button id="runSingleBtn" onclick="runSingleTest()">Run 1v1 Game (Visual Mode)</button>
+      <button id="runSingleBtn" onclick="runSingleTest()">Run 3 Games</button>
       <button id="downloadJSONBtn" onclick="downloadJSON()" disabled>Download JSON</button>
       <button id="downloadCSVBtn" onclick="downloadCSV()" disabled>Download CSV</button>
       <button id="resetBtn" onclick="resetTests()">Reset All Data</button>
@@ -283,7 +299,7 @@
 
     <div class="status">
       <h2>Status</h2>
-      <div class="status-text" id="statusText">Ready to run tests. Click "Run 1v1 Game" to start.</div>
+      <div class="status-text" id="statusText">Ready to run tests. Click "Run 3 Games" to start.</div>
     </div>
 
     <div class="board-display" id="boardDisplay">
@@ -322,6 +338,7 @@
   </div>
 
   <!-- Load all dependencies -->
+  <script src="../classes/character.js"></script>
   <script src="../classes/player.js"></script>
   <script src="../classes/board.js"></script>
   <script src="../classes/card.js"></script>
@@ -339,7 +356,25 @@
     // Initialize
     function init() {
       testRunner = new TestRunner();
+
+      // Populate character selection dropdowns
+      const aliceSelect = document.getElementById('aliceCharacter');
+      const bobSelect = document.getElementById('bobCharacter');
+
+      CHARACTERS.forEach((char, index) => {
+        const option1 = document.createElement('option');
+        option1.value = index;
+        option1.textContent = `${char.name} (${char.era})`;
+        aliceSelect.appendChild(option1);
+
+        const option2 = document.createElement('option');
+        option2.value = index;
+        option2.textContent = `${char.name} (${char.era})`;
+        bobSelect.appendChild(option2);
+      });
+
       log('Test harness initialized', 'success');
+      log(`Loaded ${CHARACTERS.length} character options`, 'success');
     }
 
     // Log to console display
@@ -409,30 +444,50 @@
       boardGrid.innerHTML = html;
     }
 
-    // Run single 1v1 test
+    // Run 3 games for testing
     async function runSingleTest() {
       const runBtn = document.getElementById('runSingleBtn');
       runBtn.disabled = true;
-      setStatus('Running 1v1 game...');
-      log('Starting 1v1 game (visual mode)', 'success');
+
+      // Get selected characters
+      const aliceIndex = document.getElementById('aliceCharacter').value;
+      const bobIndex = document.getElementById('bobCharacter').value;
+
+      let selectedCharacters = null;
+      if (aliceIndex !== 'random' && bobIndex !== 'random') {
+        selectedCharacters = [CHARACTERS[parseInt(aliceIndex)], CHARACTERS[parseInt(bobIndex)]];
+        log(`Starting 3-game test: ${selectedCharacters[0].name} vs ${selectedCharacters[1].name}`, 'success');
+      } else {
+        log('Starting 3-game test with random characters', 'success');
+      }
 
       // Show board display
       document.getElementById('boardDisplay').style.display = 'block';
 
       try {
-        const result = await testRunner.runSingle1v1Game({
-          visualMode: true,
-          onUpdate: () => {
-            // Update board display during game
-            renderBoard();
+        const NUM_GAMES = 3;
+        setStatus(`Running game 1 of ${NUM_GAMES}...`);
+
+        const results = await testRunner.runMultiple1v1Games(NUM_GAMES, {
+          visualMode: false, // Run fast (no delays)
+          characters: selectedCharacters,
+          onGameComplete: (result, gameNum, totalGames) => {
+            // Update progress after each game
+            log(`Game ${gameNum}/${totalGames} completed! Winner: ${result.winner} in ${result.turnCount} turns`, 'success');
+            setStatus(`Running game ${gameNum + 1} of ${totalGames}...`);
+
+            // Update board for last game only
+            if (gameNum === totalGames) {
+              renderBoard();
+            }
           }
         });
 
-        log(`Game completed! Winner: ${result.winner} in ${result.turnCount} turns`, 'success');
-        setStatus(`Game completed! Winner: ${result.winner}`);
+        log(`All ${NUM_GAMES} games completed!`, 'success');
+        setStatus(`Completed ${NUM_GAMES} games! Check summary below.`);
 
-        // Display results
-        displayResults(result);
+        // Display aggregate results
+        displayResults(results);
 
         // Enable download buttons
         document.getElementById('downloadJSONBtn').disabled = false;
@@ -452,21 +507,34 @@
       resultsSection.style.display = 'block';
 
       const resultGrid = document.getElementById('resultGrid');
+
+      // Build win rate summary
+      const summary = result.summary;
+      let winRatesHTML = '';
+
+      for (const playerId in summary.winRates) {
+        const winData = summary.winRates[playerId];
+        const playerName = playerId === '1' ? 'Alice' : 'Bob'; // Assume 2-player game
+        winRatesHTML += `
+          <div class="result-card ${winData.wins > summary.totalGames / 2 ? 'winner' : ''}">
+            <h3>${winData.wins > summary.totalGames / 2 ? '🏆' : '📊'} ${playerName}</h3>
+            <p><strong>Wins: ${winData.wins}/${summary.totalGames}</strong></p>
+            <p>Win Rate: ${winData.winRate}</p>
+          </div>
+        `;
+      }
+
       resultGrid.innerHTML = `
-        <div class="result-card winner">
-          <h3>🏆 Winner</h3>
-          <p><strong>${result.winner}</strong></p>
-          <p>Turns: ${result.turnCount}</p>
-        </div>
+        ${winRatesHTML}
         <div class="result-card">
-          <h3>📊 Summary</h3>
-          <p>Total Games: ${result.summary.totalGames}</p>
-          <p>Avg Turns: ${result.summary.avgTurnCount}</p>
-          <p>Avg Duration: ${result.summary.avgDurationSec}s</p>
+          <h3>📊 Overall Stats</h3>
+          <p>Total Games: ${summary.totalGames}</p>
+          <p>Avg Turns: ${summary.avgTurnCount}</p>
+          <p>Avg Duration: ${summary.avgDurationSec}s</p>
         </div>
       `;
 
-      // Show turn data table
+      // Show turn data table for all games
       displayTurnData();
     }
 
@@ -477,26 +545,31 @@
 
       if (games.length === 0) return;
 
-      const lastGame = games[games.length - 1];
       const turnDataSection = document.getElementById('turnDataSection');
 
-      let html = '<h3 style="color: #4ecca3; margin-top: 20px;">Turn-by-Turn Data</h3>';
+      let html = '<h3 style="color: #4ecca3; margin-top: 20px;">Turn-by-Turn Data (All Games)</h3>';
       html += '<table><thead><tr>';
-      html += '<th>Turn</th><th>Player</th><th>Credits</th><th>Wormholes</th><th>FPs</th><th>Fragments</th><th>Dice</th><th>Position</th>';
+      html += '<th>Game</th><th>Turn</th><th>Player</th><th>Character</th><th>Credits</th><th>Wormholes</th><th>FPs</th><th>FPs Placed</th><th>Fragments</th><th>Dice</th><th>Position</th>';
       html += '</tr></thead><tbody>';
 
-      lastGame.players.forEach(player => {
-        player.turnHistory.forEach(turn => {
-          html += '<tr>';
-          html += `<td>${turn.turn}</td>`;
-          html += `<td>${player.name}</td>`;
-          html += `<td>${turn.credits}</td>`;
-          html += `<td>${turn.wormholes}</td>`;
-          html += `<td>${turn.fixedPoints}</td>`;
-          html += `<td>${turn.fragments}</td>`;
-          html += `<td>${turn.diceRoll}</td>`;
-          html += `<td>${turn.position}</td>`;
-          html += '</tr>';
+      // Show data for ALL games
+      games.forEach(game => {
+        game.players.forEach(player => {
+          player.turnHistory.forEach(turn => {
+            html += '<tr>';
+            html += `<td>${game.gameId}</td>`;
+            html += `<td>${turn.turn}</td>`;
+            html += `<td>${player.name}</td>`;
+            html += `<td>${player.character}</td>`;
+            html += `<td>${turn.credits}</td>`;
+            html += `<td>${turn.wormholes}</td>`;
+            html += `<td>${turn.fixedPoints}</td>`;
+            html += `<td>${turn.fixedPointsPlaced || 0}</td>`;
+            html += `<td>${turn.fragments}</td>`;
+            html += `<td>${turn.diceRoll}</td>`;
+            html += `<td>${turn.position}</td>`;
+            html += '</tr>';
+          });
         });
       });
 

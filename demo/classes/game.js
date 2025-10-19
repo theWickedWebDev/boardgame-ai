@@ -12,6 +12,7 @@ class Game {
     // Turn state
     this.currentPlayerIndex = 0;
     this.currentDiceRoll = null;
+    this.lastCardDrawn = null;
     this.movesRemaining = 0;
     this.turnPhase = 'start'; // 'start', 'drawCard', 'rollDice', 'moving', 'afterMove', 'end'
 
@@ -49,6 +50,7 @@ class Game {
     this.currentPlayerIndex = (this.currentPlayerIndex + 1) % this.players.length;
     this.turnPhase = 'drawCard'; // Start turn with card draw
     this.currentDiceRoll = null;
+    // Don't clear lastCardDrawn here - it needs to persist for metrics capture
     this.movesRemaining = 0;
   }
 
@@ -129,6 +131,57 @@ class Game {
       }
     }
     return false;
+  }
+
+  /**
+   * Get player ranking based on FP placement progress
+   * Returns array of players sorted by progress (most FPs placed = rank 1)
+   * @returns {Array} - Players sorted by FP count on assigned timeline (descending)
+   */
+  getPlayerRankings() {
+    return this.players.map(player => {
+      const fpCount = this.board.fixedPoints.filter(fp =>
+        fp.playerId === player.id && fp.timeline === player.assignedTimeline
+      ).length;
+
+      return {
+        player: player,
+        fpCount: fpCount,
+        progress: (fpCount / 10) * 100 // Percentage toward win
+      };
+    }).sort((a, b) => b.fpCount - a.fpCount); // Descending order
+  }
+
+  /**
+   * Check if player is in first place (most FPs placed on assigned timeline)
+   * Ties count as both being in first place
+   * @param {Player} player - Player to check
+   * @returns {boolean}
+   */
+  isPlayerInFirstPlace(player) {
+    const rankings = this.getPlayerRankings();
+    if (rankings.length === 0) return false;
+
+    const topCount = rankings[0].fpCount;
+    const playerRanking = rankings.find(r => r.player.id === player.id);
+
+    return playerRanking && playerRanking.fpCount === topCount;
+  }
+
+  /**
+   * Check if player is in last place (fewest FPs placed on assigned timeline)
+   * Ties count as both being in last place
+   * @param {Player} player - Player to check
+   * @returns {boolean}
+   */
+  isPlayerInLastPlace(player) {
+    const rankings = this.getPlayerRankings();
+    if (rankings.length === 0) return false;
+
+    const bottomCount = rankings[rankings.length - 1].fpCount;
+    const playerRanking = rankings.find(r => r.player.id === player.id);
+
+    return playerRanking && playerRanking.fpCount === bottomCount;
   }
 
   // Logging
