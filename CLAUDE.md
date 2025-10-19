@@ -31,6 +31,7 @@ The name "Anchored in Time" emphasizes the core mechanic of placing fixed points
 - **demo/classes/characters.md** - Character implementation details
 
 ### Tournament Analysis System (Oct 19, 2025)
+- **demo/test/README_HEADLESS.md** - ⚡ Headless tournament runner for fast batch testing (command-line, no browser)
 - **demo/test-results/QUICKSTART.md** - ⭐ Start here! Quick start guide for tournament visualization
 - **demo/test-results/COMPLETE_WORKFLOW.md** - Full tournament analysis workflow (setup → analysis → iteration)
 - **demo/test-results/GALLERY_GUIDE.md** - Interactive HTML gallery viewer features

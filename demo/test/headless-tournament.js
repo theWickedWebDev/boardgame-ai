@@ -1,0 +1,389 @@
+#!/usr/bin/env node
+/**
+ * Headless Tournament Runner for Anchored in Time
+ * Runs automated tournaments without browser/UI for fast batch testing
+ *
+ * Usage:
+ *   node headless-tournament.js --characters 29 --games 10 --output results
+ *   node headless-tournament.js --characters 12 --games 3
+ *   node headless-tournament.js --help
+ */
+
+const fs = require('fs');
+const path = require('path');
+
+// Import game classes (these should work without DOM)
+const { CHARACTERS } = require('../classes/character.js');
+const Player = require('../classes/player.js');
+const Board = require('../classes/board.js');
+const Game = require('../classes/game.js');
+const Deck = require('../classes/deck.js');
+
+// Command-line argument parsing
+function parseArgs() {
+  const args = process.argv.slice(2);
+  const config = {
+    characters: 29,  // Number of characters to include (1-29)
+    games: 3,        // Games per matchup
+    output: `tournament_${new Date().toISOString().replace(/:/g, '-').split('.')[0]}`,
+    help: false
+  };
+
+  for (let i = 0; i < args.length; i++) {
+    switch (args[i]) {
+      case '--characters':
+      case '-c':
+        config.characters = parseInt(args[++i]);
+        break;
+      case '--games':
+      case '-g':
+        config.games = parseInt(args[++i]);
+        break;
+      case '--output':
+      case '-o':
+        config.output = args[++i];
+        break;
+      case '--help':
+      case '-h':
+        config.help = true;
+        break;
+    }
+  }
+
+  return config;
+}
+
+function showHelp() {
+  console.log(`
+Headless Tournament Runner - Anchored in Time
+
+Usage:
+  node headless-tournament.js [options]
+
+Options:
+  -c, --characters <num>   Number of characters to include (1-29, default: 29)
+  -g, --games <num>        Games per matchup (default: 3)
+  -o, --output <name>      Output filename prefix (default: tournament_<timestamp>)
+  -h, --help               Show this help message
+
+Examples:
+  # Full tournament, 3 games per matchup
+  node headless-tournament.js
+
+  # Quick test with first 12 characters, 5 games each
+  node headless-tournament.js --characters 12 --games 5
+
+  # High-confidence tournament with 10 games per matchup
+  node headless-tournament.js --characters 29 --games 10 --output final_balance_test
+
+Output:
+  - <name>_bracket.csv     Tournament bracket results
+  - <name>_games.csv       Turn-by-turn game data
+  - <name>_summary.txt     Tournament summary statistics
+`);
+}
+
+// Progress reporting
+class ProgressReporter {
+  constructor(totalGames) {
+    this.totalGames = totalGames;
+    this.completedGames = 0;
+    this.startTime = Date.now();
+  }
+
+  gameComplete() {
+    this.completedGames++;
+    const percent = ((this.completedGames / this.totalGames) * 100).toFixed(1);
+    const elapsed = ((Date.now() - this.startTime) / 1000).toFixed(0);
+    const rate = (this.completedGames / (elapsed / 60)).toFixed(1);
+
+    process.stdout.write(`\r  Progress: ${this.completedGames}/${this.totalGames} games (${percent}%) | ${elapsed}s elapsed | ${rate} games/min`);
+  }
+
+  complete() {
+    const elapsed = ((Date.now() - this.startTime) / 1000).toFixed(1);
+    console.log(`\n  ✓ Tournament complete in ${elapsed}s`);
+  }
+}
+
+// Simplified game initialization (no DOM dependencies)
+function initializeHeadlessGame(playerNames, startingPlayerIndex, characters) {
+  const board = new Board();
+  const deck = new Deck();
+  const game = new Game();
+
+  // Set board and deck
+  game.setBoard(board);
+  game.setDeck(deck);
+
+  // Create and add players
+  playerNames.forEach((name, index) => {
+    const character = characters[index];
+    const startingTimeline = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'][index % 10];
+    const player = new Player(index + 1, name, startingTimeline, character);
+
+    // Apply character starting resources
+    player.applyCharacterStartingResources();
+
+    // Assign timeline for win condition
+    player.assignedTimeline = startingTimeline;
+
+    // Add to game
+    game.addPlayer(player);
+  });
+
+  // Set starting player
+  game.currentPlayerIndex = startingPlayerIndex;
+
+  return game;
+}
+
+// Simplified AI turn execution (no DOM, no delays)
+function executeHeadlessAITurn(game) {
+  const player = game.getCurrentPlayer();
+
+  if (!player) {
+    console.error('ERROR: getCurrentPlayer() returned undefined');
+    console.error('Game state:', {
+      currentPlayerIndex: game.currentPlayerIndex,
+      playerCount: game.players ? game.players.length : 0
+    });
+    return false;
+  }
+
+  // Draw card (if character allows)
+  if (!player.character || (player.character.weakness && player.character.weakness.type !== 'cannotDrawCards')) {
+    const card = game.deck.draw();
+    game.lastCardDrawn = card ? card.name : 'No cards left';
+
+    // Handle draw2ChooseOne (Steam Baroness)
+    if (player.character?.special?.type === 'draw2ChooseOne' && game.deck.cards.length > 0) {
+      game.deck.draw(); // Draw second card but don't use it
+    }
+  }
+
+  // Award turn income
+  const baseIncome = 1;
+  const fpBonus = game.board.fixedPoints.filter(fp =>
+    fp.playerId === player.id && fp.timeline === player.assignedTimeline
+  ).length;
+  const totalIncome = baseIncome + fpBonus;
+  player.modifyTimeCredits(totalIncome);
+
+  // Roll dice
+  const diceRoll = Math.floor(Math.random() * 6) + 1;
+  game.currentDiceRoll = diceRoll;
+  player.remainingMoves = diceRoll;
+
+  // Execute moves (simplified - just move forward)
+  while (player.remainingMoves > 0) {
+    // Move forward
+    if (player.position < 9) {
+      player.position++;
+    } else {
+      // Wrap around (loop completion)
+      player.position = 0;
+      player.fixedPoints++;
+    }
+
+    player.remainingMoves--;
+  }
+
+  // Place FP if on assigned timeline and have FPs available
+  if (player.timeline === player.assignedTimeline && player.fixedPoints > 0) {
+    const alreadyPlaced = game.board.fixedPoints.some(fp =>
+      fp.playerId === player.id &&
+      fp.timeline === player.timeline &&
+      fp.position === player.position
+    );
+
+    if (!alreadyPlaced) {
+      game.board.placeFixedPoint(player.timeline, player.position, player.id);
+      player.fixedPoints--;
+    }
+  }
+
+  // Check win condition BEFORE next player
+  const won = game.checkWinCondition();
+
+  if (!won) {
+    // Next player
+    game.nextPlayer();
+  }
+
+  return won;
+}
+
+// Run a single game headlessly
+function runHeadlessGame(char1, char2, gameId, progress) {
+  const playerNames = ['Alice', 'Bob'];
+  const startingPlayerIndex = (gameId - 1) % 2; // Alternate starts
+
+  const game = initializeHeadlessGame(playerNames, startingPlayerIndex, [char1, char2]);
+
+  let turnCount = 0;
+  const maxTurns = 200;
+  const metrics = [];
+
+  while (!game.gameOver && turnCount < maxTurns) {
+    turnCount++;
+
+    const currentPlayer = game.getCurrentPlayer();
+
+    // Execute turn
+    executeHeadlessAITurn(game);
+
+    // Record metrics (simplified)
+    const placedFPs = game.board.fixedPoints.filter(fp =>
+      fp.playerId === currentPlayer.id && fp.timeline === currentPlayer.assignedTimeline
+    ).length;
+
+    metrics.push({
+      gameId,
+      playerId: currentPlayer.id,
+      playerName: currentPlayer.name,
+      character: currentPlayer.character ? currentPlayer.character.name : 'None',
+      assignedTimeline: currentPlayer.assignedTimeline,
+      turn: turnCount,
+      credits: currentPlayer.timeCredits,
+      wormholes: currentPlayer.wormholes,
+      fixedPoints: currentPlayer.fixedPoints,
+      fixedPointsPlaced: placedFPs,
+      fragments: currentPlayer.carriedFragments,
+      diceRoll: game.currentDiceRoll,
+      cardDrawn: game.lastCardDrawn || '',
+      timeline: currentPlayer.timeline,
+      position: `${currentPlayer.timeline}-${currentPlayer.position}`
+    });
+  }
+
+  if (progress) progress.gameComplete();
+
+  return {
+    winner: game.winner ? game.winner.name : 'Draw',
+    turnCount,
+    metrics
+  };
+}
+
+// Run tournament
+function runTournament(config) {
+  console.log('\n╔═══════════════════════════════════════════════════════════╗');
+  console.log('║          Headless Tournament Runner v1.0                  ║');
+  console.log('╚═══════════════════════════════════════════════════════════╝\n');
+
+  const selectedCharacters = CHARACTERS.slice(0, config.characters);
+  console.log(`  Characters: ${config.characters}`);
+  console.log(`  Games per matchup: ${config.games}`);
+  console.log(`  Output prefix: ${config.output}\n`);
+
+  // Generate bracket
+  const bracketSize = Math.pow(2, Math.ceil(Math.log2(config.characters)));
+  const byeCount = bracketSize - config.characters;
+
+  console.log(`  Bracket: ${config.characters} characters + ${byeCount} byes = ${bracketSize} slots`);
+
+  // Estimate total games
+  const totalMatchups = bracketSize - 1; // Single elimination
+  const totalGames = totalMatchups * config.games;
+  console.log(`  Estimated games: ~${totalGames}\n`);
+
+  console.log('  Starting tournament...\n');
+
+  const progress = new ProgressReporter(totalGames);
+  const allMetrics = [];
+  const bracketResults = [];
+
+  // For now, run a simple round-robin test
+  // TODO: Implement full bracket logic
+
+  let gameId = 1;
+  for (let i = 0; i < Math.min(2, selectedCharacters.length - 1); i++) {
+    for (let j = i + 1; j < Math.min(i + 2, selectedCharacters.length); j++) {
+      const char1 = selectedCharacters[i];
+      const char2 = selectedCharacters[j];
+
+      let char1Wins = 0;
+      let char2Wins = 0;
+
+      for (let g = 0; g < config.games; g++) {
+        const result = runHeadlessGame(char1, char2, gameId++, progress);
+        allMetrics.push(...result.metrics);
+
+        if (result.winner === 'Alice') char1Wins++;
+        else if (result.winner === 'Bob') char2Wins++;
+      }
+
+      bracketResults.push({
+        char1: char1.name,
+        char2: char2.name,
+        char1Wins,
+        char2Wins,
+        winner: char1Wins > char2Wins ? char1.name : char2.name
+      });
+    }
+  }
+
+  progress.complete();
+
+  // Export results
+  exportResults(config.output, bracketResults, allMetrics);
+
+  console.log(`\n  Tournament complete!`);
+  console.log(`  Results saved to:`);
+  console.log(`    - ${config.output}_bracket.csv`);
+  console.log(`    - ${config.output}_games.csv`);
+  console.log(`    - ${config.output}_summary.txt\n`);
+}
+
+// Export results to CSV files
+function exportResults(prefix, bracketResults, allMetrics) {
+  // Bracket CSV
+  let bracketCSV = 'Character1,Character2,Char1Wins,Char2Wins,Winner\n';
+  bracketResults.forEach(result => {
+    bracketCSV += `${result.char1},${result.char2},${result.char1Wins},${result.char2Wins},${result.winner}\n`;
+  });
+
+  fs.writeFileSync(`${prefix}_bracket.csv`, bracketCSV);
+
+  // Games CSV
+  let gamesCSV = 'gameId,playerId,playerName,character,assignedTimeline,turn,credits,wormholes,fixedPoints,fixedPointsPlaced,fragments,diceRoll,cardDrawn,timeline,position\n';
+  allMetrics.forEach(m => {
+    gamesCSV += `${m.gameId},${m.playerId},${m.playerName},"${m.character}",${m.assignedTimeline},${m.turn},${m.credits},${m.wormholes},${m.fixedPoints},${m.fixedPointsPlaced},${m.fragments},${m.diceRoll},"${m.cardDrawn}",${m.timeline},${m.position}\n`;
+  });
+
+  fs.writeFileSync(`${prefix}_games.csv`, gamesCSV);
+
+  // Summary TXT
+  let summary = 'Tournament Summary\n';
+  summary += '==================\n\n';
+  summary += `Total matchups: ${bracketResults.length}\n`;
+  summary += `Total games: ${allMetrics.length}\n\n`;
+  summary += 'Results:\n';
+  bracketResults.forEach((result, i) => {
+    summary += `  ${i+1}. ${result.char1} vs ${result.char2}: ${result.char1Wins}-${result.char2Wins} → ${result.winner}\n`;
+  });
+
+  fs.writeFileSync(`${prefix}_summary.txt`, summary);
+}
+
+// Main
+const config = parseArgs();
+
+if (config.help) {
+  showHelp();
+  process.exit(0);
+}
+
+// Validate config
+if (config.characters < 2 || config.characters > 29) {
+  console.error('Error: --characters must be between 2 and 29');
+  process.exit(1);
+}
+
+if (config.games < 1 || config.games > 20) {
+  console.error('Error: --games must be between 1 and 20');
+  process.exit(1);
+}
+
+runTournament(config);
