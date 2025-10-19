@@ -1,0 +1,548 @@
+# CHARACTER CARD PROMPTS FOR CHATGPT
+# Game: Anchored in Time
+# Cards #1-20 (temporary abilities, pending approval)
+
+================================================================================
+CARD #1: GROK THE SWIFT (COMPLETED)
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: Grok the Swift
+- Era: Prehistoric (cave dweller)
+- Archetype: Aggressive Racer
+- Backstory: Survived by outrunning saber-toothed predators
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: +1 to all dice rolls
+- WEAKNESS: Rolling a 1 = lose entire turn
+- SPECIAL: Immune to "Time Drag" cards
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+Grok is the fast-but-reckless character - high speed but sometimes trips over himself.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #2: MERCHANT OF TIME (COMPLETED)
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: Merchant of Time
+- Era: Medieval (trader/merchant)
+- Archetype: Economic Engine
+- Backstory: Built wealth through patient investment and shrewd deals
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: Start with 10 time credits
+- WEAKNESS: Start with 0 wormholes
+- SPECIAL: Immune to "Time Tax" card
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Merchant is the slow-and-steady character - starts rich but can't create
+wormholes without earning them through gameplay.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #3: CENTURION MAXIMUS
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: Centurion Maximus
+- Era: Ancient Rome (military strategist)
+- Archetype: Territorial Controller
+- Backstory: Conquered and held territory through strategic fortifications
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: Earn 2 Fixed Points per loop (instead of 1)
+- WEAKNESS: -1 to all dice rolls (methodical, not fast)
+- SPECIAL: Fixed Points cost enemies 15 credits to remove (instead of 10)
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Centurion is about claiming and defending territory - slow but unstoppable.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #4: PARADOX WEAVER
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: Paradox Weaver
+- Era: Far Future (quantum physicist)
+- Archetype: Chaos Agent
+- Backstory: Mastered the art of creating and collapsing temporal anomalies
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: Start with 3 extra wormholes (7 total instead of 4)
+- WEAKNESS: Cannot pick up Time Fragments
+- SPECIAL: Can use own wormholes or enemy wormholes at will (both optional)
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+Paradox Weaver creates chaos on the board but sacrifices defensive tools.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #5: STEAM BARONESS
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: Steam Baroness
+- Era: Industrial Revolution (inventor/tycoon)
+- Archetype: Hybrid (Economic + Aggressive)
+- Backstory: Built railroads and factories that changed the world
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: +2 credits per turn income (on top of normal income)
+- WEAKNESS: FP removal costs 12 credits (instead of 10)
+- SPECIAL: Draw 2 cards at start of turn, choose 1 to keep
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+Steam Baroness has resources but pays premium prices.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #6: VIKING RAIDER
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: Erik the Timewalker
+- Era: Viking Age (warrior/explorer)
+- Archetype: Aggressive + Chaos
+- Backstory: Raids timelines seeking glory and treasure
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: When landing on enemy Fixed Point, steal 3 credits from owner
+- WEAKNESS: Start with only 2 wormholes (instead of 4)
+- SPECIAL: Immune to "Wormhole Collapse" card
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Viking thrives on aggression and disrupting opponents.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #7: RENAISSANCE SCHOLAR
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: Leonardo's Apprentice
+- Era: Renaissance (artist/inventor/polymath)
+- Archetype: Hybrid (Economic + Territorial)
+- Backstory: Studied under the masters, now masters time itself
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: Earn +3 credits when placing FP on bonus spots (instead of listed value)
+- WEAKNESS: Must place FP within 2 spaces of another player's FP
+- SPECIAL: Can see opponents' carried fragments count
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Scholar excels at capitalizing on strategic positions near opponents.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #8: PHARAOH'S ARCHITECT
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: Imhotep's Heir
+- Era: Ancient Egypt (pyramid builder)
+- Archetype: Territorial Controller
+- Backstory: Built monuments that would last through the ages
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: Start with 3 Fixed Points (instead of 0)
+- WEAKNESS: Earn only 1 FP every 2 loops (instead of 1 per loop)
+- SPECIAL: Can place FP on positions adjacent to current position (±1)
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Architect starts strong but slows down in the long game.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #9: CYBERPUNK RUNNER
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: Neon Flash
+- Era: Cyberpunk Future (hacker/street runner)
+- Archetype: Aggressive Racer
+- Backstory: Jacks into the timestream like it's the net
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: Roll 2 dice, pick the higher result
+- WEAKNESS: Cannot use "Time Boost" cards
+- SPECIAL: When passing through wormhole, may move +1 extra space
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Runner is consistently fast with explosive wormhole combos.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #10: WILD WEST GUNSLINGER
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: "Quick Draw" Quinn
+- Era: Wild West (outlaw/gunslinger)
+- Archetype: Chaos Agent
+- Backstory: Fastest draw in any timeline
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: Once per game, force another player to reroll their dice
+- WEAKNESS: Start with 5 credits in debt (must pay back before spending)
+- SPECIAL: Immune to card effects from player in 1st place
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Gunslinger has a powerful one-time ability but starts in the hole.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #11: ORACLE OF DELPHI
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: Pythia the Seer
+- Era: Ancient Greece (oracle/prophet)
+- Archetype: Support/Information
+- Backstory: Sees all possible futures, chooses the best path
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: Look at top 3 cards of deck, put back in any order
+- WEAKNESS: Rolling a 6 only gives 4 moves (cautious, won't overextend)
+- SPECIAL: Once per game, copy another player's Special ability for one turn
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Oracle manipulates fate through information and adaptability.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #12: SAMURAI RONIN
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: Wandering Blade
+- Era: Feudal Japan (masterless samurai)
+- Archetype: Balanced/Honorable
+- Backstory: Walks the path of honor across all timelines
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: +1 to dice rolls when on your assigned timeline
+- WEAKNESS: -1 to dice rolls when on other timelines
+- SPECIAL: Cannot be affected by "steal" or "attack" card effects
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Ronin rewards focused play on your home timeline with defensive resilience.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #13: SPACE COLONIST
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: Nova Pioneer
+- Era: Space Age Future (asteroid miner/colonist)
+- Archetype: Economic Engine
+- Backstory: Claimed the stars, now claims the timelines
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: Earn 1 credit every time any player completes a loop
+- WEAKNESS: Start with 0 credits and 0 wormholes
+- SPECIAL: When collecting Time Fragment, gain 5 credits
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Colonist starts with nothing but scales exponentially.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #14: AZTEC PRIEST
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: Sun Caller
+- Era: Aztec Empire (priest/ritualist)
+- Archetype: Territorial + Chaos
+- Backstory: Performs rituals to anchor reality itself
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: Once per loop, destroy one enemy wormhole anywhere on the board
+- WEAKNESS: Cannot create wormholes (only starts with 4, cannot gain more)
+- SPECIAL: Earn +2 credits when any player uses your wormholes
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Priest has limited but valuable wormholes that also generate income.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #15: ALCHEMIST
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: The Transmuter
+- Era: Dark Ages (alchemist/mystic)
+- Archetype: Resource Manipulation
+- Backstory: Turns lead into gold, time into opportunity
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: Once per turn, convert 5 credits into 1 wormhole OR 1 wormhole into 5 credits
+- WEAKNESS: All FP placement costs 1 wormhole (cannot place for free)
+- SPECIAL: Immune to all "lose credits" card effects
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Alchemist is the ultimate resource converter with flexible strategy.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #16: PLAGUE DOCTOR
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: The Physician
+- Era: Medieval Plague Era (doctor/scientist)
+- Archetype: Defensive/Denial
+- Backstory: Fights chaos and disease across all timelines
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: All players within 2 spaces of you cannot steal or attack you
+- WEAKNESS: Cannot use offensive cards (Grand Theft Temporal, etc.)
+- SPECIAL: Earn 3 credits when landing on same position as another player
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Doctor creates safe zones and profits from proximity.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #17: LOST ASTRONAUT
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: Stranded Voyager
+- Era: Deep Space Future (lost explorer)
+- Archetype: Comeback/Underdog
+- Backstory: Adrift in time, fighting to find home
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: When in last place, +2 to all dice rolls
+- WEAKNESS: When in first place, -2 to all dice rolls
+- SPECIAL: Can trade positions with any player once per game
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Astronaut excels from behind but struggles when ahead.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #18: REVOLUTION LEADER
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: Liberator
+- Era: Age of Revolutions (rebel leader)
+- Archetype: Aggressive + Territorial
+- Backstory: Overthrows tyrants across every timeline
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: FP removal only costs 5 credits (instead of 10)
+- WEAKNESS: Start with -5 credits in debt
+- SPECIAL: When removing enemy FP, place your own FP there for free
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Liberator excels at overthrowing enemy positions.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #19: TIME MONK
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: The Ascetic
+- Era: Ancient Temple Monastery (monk/mystic)
+- Archetype: Minimalist/Patient
+- Backstory: Seeks enlightenment through detachment from material time
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: Earn 5 credits for each turn where you don't spend any resources
+- WEAKNESS: Cannot hold more than 15 credits at once (excess is lost)
+- SPECIAL: Immune to Time Storm and Paradox Loop cards
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Monk rewards patient, minimal play with steady income.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #20: CHRONO DETECTIVE
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: Inspector Paradox
+- Era: Victorian Era (detective/investigator)
+- Archetype: Information/Control
+- Backstory: Solves crimes across timelines, always one step ahead
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: At start of turn, look at all opponents' cards
+- WEAKNESS: Cannot draw cards (Special ability replaces card draw)
+- SPECIAL: Once per game, steal a card from another player's hand
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Detective trades card advantage for perfect information.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+END OF CHARACTER PROMPTS
+================================================================================
