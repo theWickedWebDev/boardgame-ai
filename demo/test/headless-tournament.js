@@ -19,6 +19,31 @@ const Board = require('../classes/board.js');
 const Game = require('../classes/game.js');
 const Deck = require('../classes/deck.js');
 
+// Seeded random number generator (for reproducible tournaments)
+class SeededRandom {
+  constructor(seed) {
+    this.seed = seed;
+  }
+
+  next() {
+    this.seed = (this.seed * 9301 + 49297) % 233280;
+    return this.seed / 233280;
+  }
+}
+
+// Fisher-Yates shuffle with optional seed
+function shuffleArray(array, seed = null) {
+  const arr = [...array];
+  const rng = seed !== null ? new SeededRandom(seed) : null;
+
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor((rng ? rng.next() : Math.random()) * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+
+  return arr;
+}
+
 // Command-line argument parsing
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -26,6 +51,7 @@ function parseArgs() {
     characters: 29,  // Number of characters to include (1-29)
     games: 3,        // Games per matchup
     output: `tournament_${new Date().toISOString().replace(/:/g, '-').split('.')[0]}`,
+    seed: null,      // Random seed (null = use timestamp)
     help: false
   };
 
@@ -42,6 +68,10 @@ function parseArgs() {
       case '--output':
       case '-o':
         config.output = args[++i];
+        break;
+      case '--seed':
+      case '-s':
+        config.seed = parseInt(args[++i]);
         break;
       case '--help':
       case '-h':
@@ -64,22 +94,31 @@ Options:
   -c, --characters <num>   Number of characters to include (1-29, default: 29)
   -g, --games <num>        Games per matchup (default: 3)
   -o, --output <name>      Output filename prefix (default: tournament_<timestamp>)
+  -s, --seed <num>         Random seed for reproducible tournaments (default: random)
   -h, --help               Show this help message
 
 Examples:
-  # Full tournament, 3 games per matchup
+  # Full tournament with random matchups
   node headless-tournament.js
 
   # Quick test with first 12 characters, 5 games each
   node headless-tournament.js --characters 12 --games 5
 
-  # High-confidence tournament with 10 games per matchup
-  node headless-tournament.js --characters 29 --games 10 --output final_balance_test
+  # Reproducible tournament (same matchups every time)
+  node headless-tournament.js --seed 12345
+
+  # Re-run exact same tournament for comparison
+  node headless-tournament.js --seed 12345 --output retest
 
 Output:
   - <name>_bracket.csv     Tournament bracket results
   - <name>_games.csv       Turn-by-turn game data
   - <name>_summary.txt     Tournament summary statistics
+
+Seed:
+  Use --seed for reproducible tournaments (same matchups every run).
+  Without --seed, characters are shuffled randomly each time.
+  Save the seed from output to reproduce exact tournament later.
 `);
 }
 
@@ -272,10 +311,16 @@ function runTournament(config) {
   console.log('║          Headless Tournament Runner v1.0                  ║');
   console.log('╚═══════════════════════════════════════════════════════════╝\n');
 
-  const selectedCharacters = CHARACTERS.slice(0, config.characters);
+  // Generate seed if not provided
+  const seed = config.seed !== null ? config.seed : Date.now();
+
+  // Shuffle characters for random matchups
+  const selectedCharacters = shuffleArray(CHARACTERS.slice(0, config.characters), seed);
+
   console.log(`  Characters: ${config.characters}`);
   console.log(`  Games per matchup: ${config.games}`);
-  console.log(`  Output prefix: ${config.output}\n`);
+  console.log(`  Output prefix: ${config.output}`);
+  console.log(`  Random seed: ${seed} ${config.seed === null ? '(random)' : '(fixed)'}\n`);
 
   // Generate bracket
   const bracketSize = Math.pow(2, Math.ceil(Math.log2(config.characters)));

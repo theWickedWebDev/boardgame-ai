@@ -16,14 +16,17 @@ The headless tournament runner (`headless-tournament.js`) allows you to run char
 ### Basic Usage
 
 ```bash
-# Run tournament with default settings (29 characters, 3 games per matchup)
+# Run tournament with random matchups (default)
 node headless-tournament.js
 
 # Quick test with first 12 characters, 5 games each
 node headless-tournament.js --characters 12 --games 5
 
-# Custom output filename
-node headless-tournament.js --games 10 --output balance_test_v2
+# Reproducible tournament (same matchups every run)
+node headless-tournament.js --seed 12345 --output test_v1
+
+# Re-run exact same matchups for comparison
+node headless-tournament.js --seed 12345 --output test_v2
 ```
 
 ### With Visualization (Recommended)
@@ -48,7 +51,19 @@ The wrapper script runs the tournament AND generates charts automatically:
 | `--characters` | `-c` | 29 | Number of characters to include (2-29) |
 | `--games` | `-g` | 3 | Games per matchup (1-20) |
 | `--output` | `-o` | `tournament_<timestamp>` | Output filename prefix |
+| `--seed` | `-s` | random | Random seed for reproducible matchups |
 | `--help` | `-h` | - | Show help message |
+
+### About Seeds
+
+**Random matchups (default):** Without `--seed`, characters are shuffled randomly each tournament run, giving different matchup combinations.
+
+**Reproducible matchups:** Use `--seed <number>` to get the same matchup order every time. Useful for:
+- Comparing before/after balance changes
+- Debugging specific matchup combinations
+- Ensuring statistical consistency across test runs
+
+**Note:** Seed controls matchup ORDER only. Game outcomes still have randomness (dice rolls), so winners may differ even with the same seed.
 
 ## Output Files
 
@@ -178,7 +193,26 @@ node headless-tournament.js --characters 2 --games 10 --output grok_v_merchant
 - 6-graph charts for each game in `/demo/test-results/charts/`
 - Interactive gallery at `/demo/test-results/view_charts.html`
 
-### Example 3: CI/CD Integration
+### Example 3: Before/After Balance Comparison
+```bash
+# Test current character balance
+node headless-tournament.js --seed 42 --games 10 --output before_balance
+
+# (Make balance changes to character.js)
+
+# Re-test with SAME matchups for comparison
+node headless-tournament.js --seed 42 --games 10 --output after_balance
+
+# Compare results
+echo "Grok before:"
+grep "Grok" before_balance_bracket.csv
+echo "Grok after:"
+grep "Grok" after_balance_bracket.csv
+```
+
+**Result:** Same matchup combinations tested before and after changes, isolating effect of balance adjustments
+
+### Example 4: CI/CD Integration
 ```bash
 #!/bin/bash
 # balance_test.sh - Run automated balance check
