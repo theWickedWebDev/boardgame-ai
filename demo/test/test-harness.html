@@ -267,6 +267,106 @@
       border-radius: 50%;
       border: 2px solid #0f3460;
     }
+
+    /* Tournament Bracket Styles */
+    .tournament-bracket {
+      background: #16213e;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .tournament-bracket h2 {
+      color: #4ecca3;
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+
+    .bracket-rounds {
+      display: flex;
+      gap: 30px;
+      min-width: max-content;
+    }
+
+    .bracket-round {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      min-width: 200px;
+    }
+
+    .bracket-round h3 {
+      color: #4ecca3;
+      font-size: 14px;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .bracket-matchup {
+      background: #0f3460;
+      border-radius: 4px;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 2px solid #0f3460;
+    }
+
+    .bracket-matchup.active {
+      border-color: #4ecca3;
+      box-shadow: 0 0 10px rgba(78, 204, 163, 0.3);
+    }
+
+    .bracket-matchup.complete {
+      opacity: 0.7;
+    }
+
+    .bracket-player {
+      padding: 8px;
+      margin: 4px 0;
+      background: #1a1a2e;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .bracket-player.winner {
+      background: #2d5016;
+      font-weight: bold;
+    }
+
+    .bracket-player.bye {
+      opacity: 0.5;
+      font-style: italic;
+    }
+
+    .bracket-score {
+      color: #4ecca3;
+      font-weight: bold;
+      margin-left: 10px;
+    }
+
+    .tournament-stats {
+      background: #0f3460;
+      padding: 15px;
+      border-radius: 4px;
+      margin-top: 20px;
+    }
+
+    .tournament-stats h3 {
+      color: #4ecca3;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      color: #ddd;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
@@ -306,6 +406,15 @@
       <button id="resetBtn" onclick="resetTests()">Reset All Data</button>
     </div>
 
+    <div class="controls">
+      <h2>🏆 Tournament Mode</h2>
+      <p style="color: #aaa; font-size: 13px; margin-bottom: 15px;">
+        Run a full single-elimination tournament with all 29 characters. Each matchup runs 10 games.
+      </p>
+      <button id="runTournamentBtn" onclick="runTournament()">Run Full Tournament (~440 games)</button>
+      <button id="downloadTournamentCSVBtn" onclick="downloadTournamentCSV()" disabled>Download Tournament Results</button>
+    </div>
+
     <div class="status">
       <h2>Status</h2>
       <div class="status-text" id="statusText">Ready to run tests. Select characters and number of games, then click "Run Games".</div>
@@ -334,6 +443,30 @@
       </div>
     </div>
 
+    <div class="tournament-bracket" id="tournamentBracket" style="display: none;">
+      <h2>🏆 Tournament Bracket</h2>
+      <div id="tournamentStats" class="tournament-stats" style="display: none;">
+        <h3>Tournament Progress</h3>
+        <div class="stat-row">
+          <span>Current Round:</span>
+          <span id="currentRoundName">-</span>
+        </div>
+        <div class="stat-row">
+          <span>Current Matchup:</span>
+          <span id="currentMatchupName">-</span>
+        </div>
+        <div class="stat-row">
+          <span>Games Completed:</span>
+          <span id="gamesCompleted">0</span>
+        </div>
+        <div class="stat-row">
+          <span>Champion:</span>
+          <span id="championName" style="color: #4ecca3; font-weight: bold;">TBD</span>
+        </div>
+      </div>
+      <div id="bracketDisplay" class="bracket-rounds"></div>
+    </div>
+
     <div class="results" id="resultsSection" style="display: none;">
       <h2>Test Results</h2>
       <div class="result-grid" id="resultGrid"></div>
@@ -357,10 +490,13 @@
   <script src="ai-strategy.js"></script>
   <script src="game-metrics.js"></script>
   <script src="test-runner.js"></script>
+  <script src="tournament-runner.js"></script>
 
   <script>
     // Global test runner instance
     let testRunner = null;
+    let tournamentRunner = null;
+    let totalGamesCompleted = 0;
 
     // Initialize
     function init() {
@@ -624,6 +760,158 @@
         setStatus('All data reset. Ready to run tests.');
         log('All data reset', 'success');
       }
+    }
+
+    // Run full tournament
+    async function runTournament() {
+      const runBtn = document.getElementById('runTournamentBtn');
+      runBtn.disabled = true;
+
+      log('=== TOURNAMENT MODE STARTED ===', 'success');
+      log('Running single-elimination bracket with all 29 characters', 'success');
+      log('Each matchup runs 10 games for statistical balance', 'success');
+
+      // Show tournament bracket
+      document.getElementById('tournamentBracket').style.display = 'block';
+      document.getElementById('tournamentStats').style.display = 'block';
+      document.getElementById('boardDisplay').style.display = 'block';
+
+      // Initialize tournament runner
+      tournamentRunner = new TournamentRunner(CHARACTERS, testRunner);
+      totalGamesCompleted = 0;
+
+      try {
+        setStatus('Generating tournament bracket...');
+
+        await tournamentRunner.runTournament((update) => {
+          handleTournamentUpdate(update);
+        });
+
+        log('=== TOURNAMENT COMPLETE! ===', 'success');
+        log(`Champion: ${tournamentRunner.bracket[tournamentRunner.bracket.length - 1][0].winner.name}`, 'success');
+
+        // Enable download
+        document.getElementById('downloadTournamentCSVBtn').disabled = false;
+
+      } catch (error) {
+        log(`Tournament error: ${error.message}`, 'error');
+        setStatus(`Error: ${error.message}`);
+      } finally {
+        runBtn.disabled = false;
+      }
+    }
+
+    // Handle tournament update events
+    function handleTournamentUpdate(update) {
+      switch (update.type) {
+        case 'tournament_start':
+          log(`Tournament starting! ${update.totalCharacters} characters, estimated ${update.totalRounds} rounds`, 'success');
+          renderBracket();
+          break;
+
+        case 'round_start':
+          log(`\n--- ${update.roundName} Starting (${update.matchups} matchups) ---`, 'success');
+          document.getElementById('currentRoundName').textContent = update.roundName;
+          renderBracket();
+          break;
+
+        case 'game_start':
+          const matchupLabel = `${update.char1} vs ${update.char2} (Game ${update.game}/${update.totalGames})`;
+          document.getElementById('currentMatchupName').textContent = matchupLabel;
+          document.getElementById('currentGameLabel').textContent = `(${matchupLabel})`;
+          setStatus(`${update.roundName}: ${matchupLabel}`);
+          break;
+
+        case 'board_update':
+          renderBoard();
+          break;
+
+        case 'game_complete':
+          totalGamesCompleted++;
+          document.getElementById('gamesCompleted').textContent = totalGamesCompleted;
+          log(`Game ${update.game} complete! Score: ${update.char1Wins}-${update.char2Wins}`, 'success');
+          break;
+
+        case 'round_complete':
+          log(`${update.roundName} complete! Winners: ${update.winners.join(', ')}`, 'success');
+          renderBracket();
+          break;
+
+        case 'tournament_complete':
+          document.getElementById('championName').textContent = `🏆 ${update.champion}`;
+          setStatus(`Tournament complete! Champion: ${update.champion}`);
+          renderBracket();
+          break;
+      }
+    }
+
+    // Render tournament bracket
+    function renderBracket() {
+      if (!tournamentRunner || !tournamentRunner.bracket) return;
+
+      const bracketDisplay = document.getElementById('bracketDisplay');
+      let html = '';
+
+      // Render each round
+      tournamentRunner.bracket.forEach((round, roundIndex) => {
+        const roundName = tournamentRunner.getRoundName(round.length);
+
+        html += `<div class="bracket-round">`;
+        html += `<h3>${roundName}</h3>`;
+
+        round.forEach((matchup, matchupIndex) => {
+          const isActive = roundIndex === tournamentRunner.currentRound &&
+                           matchupIndex === tournamentRunner.currentMatchup;
+          const isComplete = matchup.winner !== null;
+
+          html += `<div class="bracket-matchup ${isActive ? 'active' : ''} ${isComplete ? 'complete' : ''}">`;
+
+          // Player 1
+          const isWinner1 = matchup.winner === matchup.char1;
+          html += `<div class="bracket-player ${isWinner1 ? 'winner' : ''}">`;
+          html += `<span>${matchup.char1.name}</span>`;
+          if (matchup.games.length > 0) {
+            html += `<span class="bracket-score">${matchup.char1Wins}</span>`;
+          }
+          html += `</div>`;
+
+          // Player 2
+          if (matchup.char2) {
+            const isWinner2 = matchup.winner === matchup.char2;
+            html += `<div class="bracket-player ${isWinner2 ? 'winner' : ''}">`;
+            html += `<span>${matchup.char2.name}</span>`;
+            if (matchup.games.length > 0) {
+              html += `<span class="bracket-score">${matchup.char2Wins}</span>`;
+            }
+            html += `</div>`;
+          } else {
+            html += `<div class="bracket-player bye">`;
+            html += `<span>BYE</span>`;
+            html += `</div>`;
+          }
+
+          html += `</div>`; // matchup
+        });
+
+        html += `</div>`; // round
+      });
+
+      bracketDisplay.innerHTML = html;
+    }
+
+    // Download tournament results CSV
+    function downloadTournamentCSV() {
+      if (!tournamentRunner) return;
+
+      const csv = tournamentRunner.exportResults();
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tournament_results_${new Date().toISOString().replace(/:/g, '-').split('.')[0]}.csv`;
+      a.click();
+
+      log('Downloaded tournament results CSV', 'success');
     }
 
     // Initialize on page load
