@@ -409,9 +409,16 @@
     <div class="controls">
       <h2>🏆 Tournament Mode</h2>
       <p style="color: #aaa; font-size: 13px; margin-bottom: 15px;">
-        Run a full single-elimination tournament with all 29 characters. Each matchup runs 3 games (fast testing mode).
+        Run a single-elimination tournament. Each matchup runs 3 games (fast testing mode).
       </p>
-      <button id="runTournamentBtn" onclick="runTournament()">Run Full Tournament (~132 games)</button>
+      <div style="margin-bottom: 15px;">
+        <label style="color: #4ecca3; margin-right: 10px;">Tournament Size:</label>
+        <select id="tournamentSize" style="padding: 8px; border-radius: 4px; background: #0f3460; color: #eee; border: 1px solid #4ecca3; min-width: 200px;">
+          <option value="12">First 12 Characters (~33 games)</option>
+          <option value="29">All 29 Characters (~132 games)</option>
+        </select>
+      </div>
+      <button id="runTournamentBtn" onclick="runTournament()">Run Tournament</button>
       <button id="downloadTournamentCSVBtn" onclick="downloadTournamentCSV()" disabled>Download Tournament Results</button>
     </div>
 
@@ -767,8 +774,12 @@
       const runBtn = document.getElementById('runTournamentBtn');
       runBtn.disabled = true;
 
+      // Get tournament size from dropdown
+      const tournamentSize = parseInt(document.getElementById('tournamentSize').value);
+      const selectedCharacters = CHARACTERS.slice(0, tournamentSize);
+
       log('=== TOURNAMENT MODE STARTED ===', 'success');
-      log('Running single-elimination bracket with all 29 characters', 'success');
+      log(`Running single-elimination bracket with ${tournamentSize} characters`, 'success');
       log('Each matchup runs 3 games (fast testing mode)', 'success');
 
       // Show tournament bracket
@@ -776,8 +787,8 @@
       document.getElementById('tournamentStats').style.display = 'block';
       document.getElementById('boardDisplay').style.display = 'block';
 
-      // Initialize tournament runner
-      tournamentRunner = new TournamentRunner(CHARACTERS, testRunner);
+      // Initialize tournament runner with selected characters
+      tournamentRunner = new TournamentRunner(selectedCharacters, testRunner);
       totalGamesCompleted = 0;
 
       try {
