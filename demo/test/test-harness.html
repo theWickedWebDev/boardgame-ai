@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anchored in Time - Testing Harness</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: #1a1a2e;
+      color: #eee;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      color: #4ecca3;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .controls {
+      background: #16213e;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .controls h2 {
+      color: #4ecca3;
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+
+    button {
+      background: #4ecca3;
+      color: #16213e;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+      margin-right: 10px;
+      margin-bottom: 10px;
+    }
+
+    button:hover {
+      background: #45b393;
+    }
+
+    button:disabled {
+      background: #555;
+      cursor: not-allowed;
+    }
+
+    .status {
+      background: #16213e;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .status h2 {
+      color: #4ecca3;
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+
+    .status-text {
+      color: #fff;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .results {
+      background: #16213e;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .results h2 {
+      color: #4ecca3;
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .result-card {
+      background: #0f3460;
+      padding: 15px;
+      border-radius: 4px;
+    }
+
+    .result-card h3 {
+      color: #4ecca3;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .result-card p {
+      color: #ddd;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .winner {
+      background: #2d5016;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #0f3460;
+    }
+
+    th {
+      background: #0f3460;
+      color: #4ecca3;
+      font-weight: bold;
+    }
+
+    td {
+      color: #ddd;
+    }
+
+    .log {
+      background: #0a0a0a;
+      padding: 15px;
+      border-radius: 4px;
+      max-height: 400px;
+      overflow-y: auto;
+      font-size: 12px;
+      color: #0f0;
+      margin-top: 15px;
+    }
+
+    .log-entry {
+      margin-bottom: 4px;
+    }
+
+    .error {
+      color: #ff6b6b;
+    }
+
+    .success {
+      color: #51cf66;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧪 Testing Harness - Anchored in Time</h1>
+
+    <div class="controls">
+      <h2>Test Controls</h2>
+      <button id="runSingleBtn" onclick="runSingleTest()">Run 1v1 Game (Visual Mode)</button>
+      <button id="downloadJSONBtn" onclick="downloadJSON()" disabled>Download JSON</button>
+      <button id="downloadCSVBtn" onclick="downloadCSV()" disabled>Download CSV</button>
+      <button id="resetBtn" onclick="resetTests()">Reset All Data</button>
+    </div>
+
+    <div class="status">
+      <h2>Status</h2>
+      <div class="status-text" id="statusText">Ready to run tests. Click "Run 1v1 Game" to start.</div>
+    </div>
+
+    <div class="results" id="resultsSection" style="display: none;">
+      <h2>Test Results</h2>
+      <div class="result-grid" id="resultGrid"></div>
+      <div id="turnDataSection"></div>
+    </div>
+
+    <div class="results">
+      <h2>Console Log</h2>
+      <div class="log" id="consoleLog"></div>
+    </div>
+  </div>
+
+  <!-- Load all dependencies -->
+  <script src="../classes/player.js"></script>
+  <script src="../classes/board.js"></script>
+  <script src="../classes/card.js"></script>
+  <script src="../classes/deck.js"></script>
+  <script src="../classes/game.js"></script>
+  <script src="index.js"></script>
+  <script src="ai-strategy.js"></script>
+  <script src="game-metrics.js"></script>
+  <script src="test-runner.js"></script>
+
+  <script>
+    // Global test runner instance
+    let testRunner = null;
+
+    // Initialize
+    function init() {
+      testRunner = new TestRunner();
+      log('Test harness initialized', 'success');
+    }
+
+    // Log to console display
+    function log(message, type = 'normal') {
+      const logDiv = document.getElementById('consoleLog');
+      const entry = document.createElement('div');
+      entry.className = 'log-entry ' + type;
+      entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+      logDiv.appendChild(entry);
+      logDiv.scrollTop = logDiv.scrollHeight;
+    }
+
+    // Update status text
+    function setStatus(text) {
+      document.getElementById('statusText').textContent = text;
+    }
+
+    // Run single 1v1 test
+    async function runSingleTest() {
+      const runBtn = document.getElementById('runSingleBtn');
+      runBtn.disabled = true;
+      setStatus('Running 1v1 game...');
+      log('Starting 1v1 game (visual mode)', 'success');
+
+      try {
+        const result = await testRunner.runSingle1v1Game({
+          visualMode: true,
+          onUpdate: () => {
+            // Could update UI here during game
+          }
+        });
+
+        log(`Game completed! Winner: ${result.winner} in ${result.turnCount} turns`, 'success');
+        setStatus(`Game completed! Winner: ${result.winner}`);
+
+        // Display results
+        displayResults(result);
+
+        // Enable download buttons
+        document.getElementById('downloadJSONBtn').disabled = false;
+        document.getElementById('downloadCSVBtn').disabled = false;
+
+      } catch (error) {
+        log(`Error: ${error.message}`, 'error');
+        setStatus(`Error: ${error.message}`);
+      } finally {
+        runBtn.disabled = false;
+      }
+    }
+
+    // Display test results
+    function displayResults(result) {
+      const resultsSection = document.getElementById('resultsSection');
+      resultsSection.style.display = 'block';
+
+      const resultGrid = document.getElementById('resultGrid');
+      resultGrid.innerHTML = `
+        <div class="result-card winner">
+          <h3>🏆 Winner</h3>
+          <p><strong>${result.winner}</strong></p>
+          <p>Turns: ${result.turnCount}</p>
+        </div>
+        <div class="result-card">
+          <h3>📊 Summary</h3>
+          <p>Total Games: ${result.summary.totalGames}</p>
+          <p>Avg Turns: ${result.summary.avgTurnCount}</p>
+          <p>Avg Duration: ${result.summary.avgDurationSec}s</p>
+        </div>
+      `;
+
+      // Show turn data table
+      displayTurnData();
+    }
+
+    // Display turn-by-turn data
+    function displayTurnData() {
+      const metrics = testRunner.getMetrics();
+      const games = metrics.games;
+
+      if (games.length === 0) return;
+
+      const lastGame = games[games.length - 1];
+      const turnDataSection = document.getElementById('turnDataSection');
+
+      let html = '<h3 style="color: #4ecca3; margin-top: 20px;">Turn-by-Turn Data</h3>';
+      html += '<table><thead><tr>';
+      html += '<th>Turn</th><th>Player</th><th>Credits</th><th>Wormholes</th><th>FPs</th><th>Fragments</th><th>Dice</th><th>Position</th>';
+      html += '</tr></thead><tbody>';
+
+      lastGame.players.forEach(player => {
+        player.turnHistory.forEach(turn => {
+          html += '<tr>';
+          html += `<td>${turn.turn}</td>`;
+          html += `<td>${player.name}</td>`;
+          html += `<td>${turn.credits}</td>`;
+          html += `<td>${turn.wormholes}</td>`;
+          html += `<td>${turn.fixedPoints}</td>`;
+          html += `<td>${turn.fragments}</td>`;
+          html += `<td>${turn.diceRoll}</td>`;
+          html += `<td>${turn.position}</td>`;
+          html += '</tr>';
+        });
+      });
+
+      html += '</tbody></table>';
+      turnDataSection.innerHTML = html;
+    }
+
+    // Download JSON
+    function downloadJSON() {
+      const timestamp = new Date().toISOString().replace(/:/g, '-').split('.')[0];
+      testRunner.downloadJSON(`test_1v1_${timestamp}.json`);
+      log('Downloaded JSON results', 'success');
+    }
+
+    // Download CSV
+    function downloadCSV() {
+      const timestamp = new Date().toISOString().replace(/:/g, '-').split('.')[0];
+      testRunner.downloadCSV(`test_1v1_${timestamp}.csv`);
+      log('Downloaded CSV results', 'success');
+    }
+
+    // Reset all data
+    function resetTests() {
+      if (confirm('Reset all test data? This cannot be undone.')) {
+        testRunner.reset();
+        document.getElementById('resultsSection').style.display = 'none';
+        document.getElementById('downloadJSONBtn').disabled = true;
+        document.getElementById('downloadCSVBtn').disabled = true;
+        document.getElementById('consoleLog').innerHTML = '';
+        setStatus('All data reset. Ready to run tests.');
+        log('All data reset', 'success');
+      }
+    }
+
+    // Initialize on page load
+    init();
+  </script>
+</body>
+</html>

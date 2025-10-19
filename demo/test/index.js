@@ -1066,13 +1066,6 @@ async function executeAITurn(onUpdate) {
   const rollResult = rollDice();
   if (typeof onUpdate === 'function') onUpdate();
 
-  // PLACE FIXED POINT at start of turn if we have any
-  if (player.canPlaceFixedPoint() && Math.random() < 0.5) {
-    await new Promise(resolve => setTimeout(resolve, 25));
-    const fpResult = placeFixedPoint();
-    if (typeof onUpdate === 'function') onUpdate();
-  }
-
   // Make moves
   let moveCount = 0;
   let turnEndedInLoop = false;
@@ -1123,6 +1116,14 @@ async function executeAITurn(onUpdate) {
 
   if (typeof logDebug !== 'undefined') {
     logDebug(`  ${player.name} → ${player.timeline}-${COLUMNS[player.position]} | Moves: ${moveLog.join('')} | FP: ${player.fixedPoints}`);
+  }
+
+  // PLACE FIXED POINT after movement complete (if AI decides to)
+  // NOTE: This will be replaced with strategic AI decision function
+  if (!turnEndedInLoop && player.canPlaceFixedPoint() && Math.random() < 0.5) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+    const fpResult = placeFixedPoint();
+    if (typeof onUpdate === 'function') onUpdate();
   }
 
   // If turn didn't end inside the loop (e.g., 0 moves remaining from start), end it now
