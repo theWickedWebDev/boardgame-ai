@@ -66,8 +66,8 @@ class TournamentRunner {
       return matchup;
     }
 
-    // Run 10 games
-    const NUM_GAMES = 10;
+    // Run 9 games (odd number ensures clear winner, no ties)
+    const NUM_GAMES = 9;
     const games = [];
 
     for (let i = 0; i < NUM_GAMES; i++) {
