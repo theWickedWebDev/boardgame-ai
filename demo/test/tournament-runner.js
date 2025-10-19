@@ -21,12 +21,17 @@ class TournamentRunner {
     // Shuffle characters for random seeding
     const shuffled = [...this.characters].sort(() => Math.random() - 0.5);
 
-    // Round 1: 32 slots (29 chars + 3 byes)
-    const round1 = [];
-    const numByes = 32 - shuffled.length;
+    // Calculate bracket size (next power of 2)
+    const bracketSize = Math.pow(2, Math.ceil(Math.log2(shuffled.length)));
+    const numByes = bracketSize - shuffled.length;
 
-    // Add actual matchups
-    for (let i = 0; i < shuffled.length - numByes; i += 2) {
+    console.log(`[TOURNAMENT] ${shuffled.length} characters → ${bracketSize} bracket size → ${numByes} byes`);
+
+    const round1 = [];
+
+    // Add actual matchups (pair up non-bye characters)
+    const numMatchups = Math.floor((shuffled.length - numByes) / 2);
+    for (let i = 0; i < numMatchups * 2; i += 2) {
       round1.push({
         char1: shuffled[i],
         char2: shuffled[i + 1],
@@ -37,8 +42,8 @@ class TournamentRunner {
       });
     }
 
-    // Add byes (automatic advancement)
-    for (let i = shuffled.length - numByes; i < shuffled.length; i++) {
+    // Add byes (automatic advancement for remaining characters)
+    for (let i = numMatchups * 2; i < shuffled.length; i++) {
       round1.push({
         char1: shuffled[i],
         char2: null, // BYE
@@ -48,6 +53,8 @@ class TournamentRunner {
         winner: shuffled[i] // Auto-advance
       });
     }
+
+    console.log(`[TOURNAMENT] Round 1: ${numMatchups} matchups + ${numByes} byes = ${round1.length} total`);
 
     this.bracket = [round1];
     return round1;
