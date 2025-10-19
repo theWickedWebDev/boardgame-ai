@@ -1,10 +1,9 @@
 /**
  * Strategic AI for Anchored in Time
  * Replaces random decision-making with goal-oriented strategy
+ *
+ * Note: TIMELINES and COLUMNS are already declared in index.js
  */
-
-const TIMELINES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
-const COLUMNS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 /**
  * Evaluate how close a player is to winning
