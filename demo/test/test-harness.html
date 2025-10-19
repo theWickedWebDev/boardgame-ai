@@ -303,7 +303,7 @@
     </div>
 
     <div class="board-display" id="boardDisplay">
-      <h2>Game Board</h2>
+      <h2>Game Board <span id="currentGameLabel" style="color: #4ecca3;"></span></h2>
       <div id="boardGrid" class="board-grid"></div>
       <div class="player-legend">
         <div class="legend-item">
@@ -468,20 +468,33 @@
         const NUM_GAMES = 3;
         setStatus(`Running game 1 of ${NUM_GAMES}...`);
 
-        const results = await testRunner.runMultiple1v1Games(NUM_GAMES, {
-          visualMode: false, // Run fast (no delays)
-          characters: selectedCharacters,
-          onGameComplete: (result, gameNum, totalGames) => {
-            // Update progress after each game
-            log(`Game ${gameNum}/${totalGames} completed! Winner: ${result.winner} in ${result.turnCount} turns`, 'success');
-            setStatus(`Running game ${gameNum + 1} of ${totalGames}...`);
+        // Run games one at a time with visual updates
+        for (let i = 0; i < NUM_GAMES; i++) {
+          const gameNum = i + 1;
+          log(`\n=== Starting Game ${gameNum}/${NUM_GAMES} ===`, 'success');
+          setStatus(`Running game ${gameNum} of ${NUM_GAMES}...`);
 
-            // Update board for last game only
-            if (gameNum === totalGames) {
+          // Update board label
+          document.getElementById('currentGameLabel').textContent = `(Game ${gameNum}/${NUM_GAMES})`;
+
+          const result = await testRunner.runSingle1v1Game({
+            visualMode: true, // Show visual updates during game
+            characters: selectedCharacters,
+            onUpdate: () => {
+              // Update board during gameplay
               renderBoard();
             }
+          });
+
+          log(`Game ${gameNum} completed! Winner: ${result.winner} in ${result.turnCount} turns`, 'success');
+
+          // Brief pause between games
+          if (gameNum < NUM_GAMES) {
+            await new Promise(resolve => setTimeout(resolve, 500));
           }
-        });
+        }
+
+        const results = { summary: testRunner.getMetrics().getSummary() };
 
         log(`All ${NUM_GAMES} games completed!`, 'success');
         setStatus(`Completed ${NUM_GAMES} games! Check summary below.`);
