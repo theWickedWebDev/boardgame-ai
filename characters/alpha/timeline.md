@@ -1,8 +1,24 @@
 # Anchored in Time - Character Era Timeline
 
-**25 Character Cards Spanning ~40,000 Years of History**
+**29 Character Cards Spanning ~800,000 Years from Neanderthal to Post-Human**
 
-This timeline shows the chronological distribution of all 25 character cards from Ice Age to Deep Space Future.
+This timeline shows the chronological distribution of all 29 character cards from ancient Neanderthal era to far-future evolved humanity.
+
+---
+
+## NEANDERTHAL ERA (~300,000 - 40,000 BCE)
+
+### Card #29: The Stone Shaper
+- **Name:** Stone Shaper
+- **Era:** Neanderthal (~300,000 BCE)
+- **Archetype:** Resource/Crafting
+- **Lore:** Created the first refined tools that allowed survival in hostile world
+
+### Card #28: The Fire Keeper
+- **Name:** Fire Keeper
+- **Era:** Neanderthal (~200,000 BCE)
+- **Archetype:** Defensive/Support
+- **Lore:** Protects the tribe by tending the eternal fire that wards off darkness
 
 ---
 
@@ -243,7 +259,30 @@ This timeline shows the chronological distribution of all 25 character cards fro
 
 ---
 
+## POST-SINGULARITY ERA (~100,000 CE)
+
+### Card #26: Quantum Chorus
+- **Name:** Quantum Chorus
+- **Era:** Post-Singularity (~100,000 CE)
+- **Archetype:** Probability/Information
+- **Lore:** Millions of minds fused into one being that exists in quantum superposition
+
+---
+
+## GALACTIC DIASPORA (~500,000 CE)
+
+### Card #27: Stellar Shepherd
+- **Name:** Stellar Shepherd
+- **Era:** Galactic Diaspora (~500,000 CE)
+- **Archetype:** Patient/Endgame
+- **Lore:** Evolved beyond planets to tend dying stars and shepherd civilizations
+
+---
+
 ## ERA DISTRIBUTION SUMMARY
+
+**Neanderthal Era (2 characters):**
+- Stone Shaper, Fire Keeper
 
 **Ancient/Prehistoric (6 characters):**
 - Cave Painter, Mammoth Hunter, Grok, Farmer, Scribe, Astronomer
@@ -260,10 +299,13 @@ This timeline shows the chronological distribution of all 25 character cards fro
 **Modern to Future (6 characters):**
 - Wild West (Gunslinger), Victorian (Detective), Space Age (Colonist), Cyberpunk (Runner), Far Future (Physicist), Deep Space (Astronaut)
 
+**Post-Human Evolution (2 characters):**
+- Quantum Chorus, Stellar Shepherd
+
 ---
 
-**Total:** 25 Characters
-**Span:** ~40,000 years of human history and beyond
-**Theme:** Time Refugees from Different Eras
+**Total:** 29 Characters
+**Span:** ~800,000 years from Neanderthal to post-human galactic civilization
+**Theme:** Time Refugees from Different Eras - Now spanning pre-human ancestors to evolved descendants
 
 ✅ = Character card design fully complete (Cards #1-2)

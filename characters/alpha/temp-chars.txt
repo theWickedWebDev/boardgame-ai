@@ -679,5 +679,113 @@ art direction you think best captures this character. Make it feel like
 a professional board game character card.
 
 ================================================================================
-END OF CHARACTER PROMPTS (25 CARDS TOTAL)
+CARD #26: QUANTUM CHORUS
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: Quantum Chorus
+- Era: Post-Singularity (~100,000 CE) - Merged consciousness collective
+- Archetype: Probability/Information
+- Backstory: Millions of minds fused into one being that exists in quantum superposition
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: Roll dice twice per turn, may use either result OR average (round down)
+- WEAKNESS: Whenever rolling exact 1 or 6, must use that roll (cannot average)
+- SPECIAL: Once per game, rewind to start of your previous turn and replay it
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+Quantum Chorus perceives probability clouds and exists across multiple states.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #27: STELLAR SHEPHERD
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: Stellar Shepherd
+- Era: Galactic Diaspora (~500,000 CE) - Post-human stellar engineer
+- Archetype: Patient/Endgame
+- Backstory: Evolved beyond planets to tend dying stars and shepherd civilizations
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: At end of game, score 2 bonus points per loop completed
+- WEAKNESS: Start with only 2 wormholes and -3 credits in debt
+- SPECIAL: Earn 1 credit every time any player places a Fixed Point (including you)
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Shepherd thinks in cosmic timescales and benefits from the entire board's activity.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #28: FIRE KEEPER
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: The Fire Keeper
+- Era: Neanderthal (~200,000 BCE) - Guardian of the sacred flame
+- Archetype: Defensive/Support
+- Backstory: Protects the tribe by tending the eternal fire that wards off darkness
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: Enemy Fixed Points adjacent to yours (±1 position) cost 15 credits to place
+- WEAKNESS: Cannot move backward (even with Time Machine)
+- SPECIAL: When another player lands on your position, gain 2 credits
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Fire Keeper creates zones of control and profits from proximity to others.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+CARD #29: STONE SHAPER
+================================================================================
+
+I need you to design a character card for a board game called "Anchored in Time"
+where players are time travelers racing through different eras.
+
+CHARACTER DETAILS:
+- Name: The Stone Shaper
+- Era: Neanderthal (~300,000 BCE) - Master tool crafter and flint knapper
+- Archetype: Resource/Crafting
+- Backstory: Created the first refined tools that allowed survival in hostile world
+
+ABILITIES (display these clearly on the card):
+- STRENGTH: Creating wormholes costs 0 credits (free) instead of normal cost
+- WEAKNESS: Maximum of 3 wormholes carried at once (cannot hold more)
+- SPECIAL: Once per loop, convert 1 Time Fragment into 2 wormholes
+
+GAME CONTEXT:
+This is a racing/resource management game where players move through timelines,
+place fixed points, and manage resources like time credits and wormholes.
+The Stone Shaper creates connections and tools but works within primitive limits.
+
+Please design the card with whatever visual style, layout, colors, and
+art direction you think best captures this character. Make it feel like
+a professional board game character card.
+
+================================================================================
+END OF CHARACTER PROMPTS (29 CARDS TOTAL)
 ================================================================================
