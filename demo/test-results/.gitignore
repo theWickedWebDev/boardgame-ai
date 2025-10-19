@@ -1,0 +1,11 @@
+# Python virtual environment
+venv/
+__pycache__/
+*.pyc
+
+# Generated charts
+charts/
+
+# Python cache
+*.py[cod]
+*$py.class

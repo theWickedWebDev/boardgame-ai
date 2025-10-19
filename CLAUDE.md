@@ -9,11 +9,33 @@
 The name "Anchored in Time" emphasizes the core mechanic of placing fixed points to anchor claims across timelines. Better captures the strategic territorial control aspect than the racing theme.
 
 ## Documentation Files
+
+### Core Documentation
 - **CLAUDE.md** (this file) - Technical design decisions, preferences, mechanics, requirements
 - **story.md** - Narrative journey of development. Update regularly with breakthroughs, quotes, emotional moments, and key decisions. Purpose: preserve our collaborative story for when the game is amazing.
 - **TODO.md** ⚠️ - **PERSISTENT TASK LIST** - Update at end of each session! Contains all pending work with file references for implementation details.
-- **characters/alpha/temp-chars.txt** - ChatGPT prompts for 25 character card art generation
-- **characters/alpha/timeline.md** - Chronological timeline of all 25 character eras
+- **game-001-timelines.md** - Deep exploration of timeline racing mechanics
+- **SESSION-NOTES-2025-10-18.md** - Session notes from character implementation
+- **FIXES_2025-10-19.md** - Bug fixes and improvements (Oct 19, 2025)
+- **SUMMARY_2025-10-19.md** - Complete system summary (Oct 19, 2025)
+
+### Implementation Documentation
+- **demo/CLAUDE.md** - Demo application architecture and file structure
+- **demo/MECHANICS.md** - Complete game mechanics reference
+- **demo/test/TESTING-FRAMEWORK-PLAN.md** - Testing framework documentation
+
+### Character Documentation
+- **designs/characters/alpha/temp-chars.txt** - ChatGPT prompts for 29 character card art generation
+- **designs/characters/alpha/timeline.md** - Chronological timeline of all 29 character eras
+- **designs/characters/CLAUDE.md** - Character design notes and balance decisions
+- **demo/classes/characters.md** - Character implementation details
+
+### Tournament Analysis System (Oct 19, 2025)
+- **demo/test-results/QUICKSTART.md** - ⭐ Start here! Quick start guide for tournament visualization
+- **demo/test-results/COMPLETE_WORKFLOW.md** - Full tournament analysis workflow (setup → analysis → iteration)
+- **demo/test-results/GALLERY_GUIDE.md** - Interactive HTML gallery viewer features
+- **demo/test-results/README_VISUALIZATION.md** - Technical details on visualization system
+- **demo/test-results/WORKFLOW_DIAGRAM.txt** - ASCII diagram of complete workflow
 
 ## Development Strategy
 
@@ -672,14 +694,16 @@ BIG BANG
 - **Tournament System (NEW - Oct 19):**
   - **Full automated tournament** with all 29 characters
   - **Single-elimination bracket** (32 slots: 29 chars + 3 byes)
-  - **10 games per matchup** for statistical significance
-  - **~440 total games** per tournament run
+  - **3 games per matchup** for statistical significance (fast testing mode)
+  - **~87 total games** per tournament run
   - **Interactive bracket visualization** with live updates
   - **Winner progression:** Round 1 → Round 2 → Quarterfinals → Semifinals → Finals
   - **Visual indicators:** Active matchup highlighting, winner backgrounds, bye styling
   - **Tournament statistics:** Current round, matchup, games completed, champion
-  - **CSV export** of all tournament results
-  - **Tie-breaking system:** Win count → Avg FPs → Avg turn count
+  - **TWO CSV exports:**
+    1. `tournament_bracket_*.csv` - Bracket results (who won each matchup)
+    2. `tournament_games_*.csv` - ⭐ **TURN-BY-TURN DATA** for all games (critical for balance analysis)
+  - **Tie-breaking system:** Win count → if tied, char1 advances
   - **Board playback** shows every game during tournament
   - **Automated character balance analysis** at scale
 - Manual playtesting via HTML interface
@@ -689,16 +713,91 @@ BIG BANG
 - Time Machine state logging
 - Test scenario loaders for edge cases
 
+### Tournament Data Visualization System (Oct 19, 2025) 🆕
+**Location:** `/demo/test-results/`
+
+**Complete workflow for analyzing tournament results with interactive visualizations.**
+
+#### Core Components:
+- **setup_and_run.sh** - ⭐ Main entry point (one command does everything)
+- **visualize_tournament.py** - Generates 6-graph analysis charts per game
+- **generate_gallery.py** - Creates interactive HTML gallery viewer
+- **view_charts.html** - Browser-based gallery (auto-opens after visualization)
+- **venv/** - Python virtual environment (auto-created on first run)
+- **charts/** - Generated PNG files (one per game)
+
+#### Quick Start:
+```bash
+cd /home/stephen/Documents/boardgame/demo/test-results
+./setup_and_run.sh tournament_games_2025-10-19T13-55-28.csv --all
+```
+
+#### What Gets Generated:
+**Per-Game Charts (6 graphs each):**
+1. **Credit Accumulation** - Income over time (detect hoarding/starvation)
+2. **Wormhole Resources** - Usage patterns (detect waste/shortage)
+3. **Fixed Points** - Inventory vs Placed on assigned timeline (win progress tracking)
+4. **Time Fragments** - Collection patterns
+5. **Credit Efficiency** - Average credits per turn (running average)
+6. **Win Progress %** - Path to 10 FPs (detect stalls/delays)
+7. **Summary Stats** - Final resources, winner, turn count, efficiency metrics
+
+#### Interactive Gallery Features:
+- 🖼️ Grid or single-column view toggle
+- 🔍 Click to enlarge (full-screen modal)
+- ⌨️ Keyboard navigation (← → arrows, ESC to close)
+- 🔎 Filter games by number (type "2,5,12")
+- 📊 Auto-regenerates every visualization run
+- 🎨 Beautiful dark theme matching game aesthetic
+
+#### Balance Analysis Capabilities:
+**Identifies:**
+- Credit hoarding (100+ credits unused)
+- Credit starvation (stuck at 0-5)
+- Wormhole waste (10+ unused at game end)
+- Slow pacing (100+ turns)
+- Fast pacing (<30 turns)
+- FP progress stalls (stuck at 7/10 for 20+ turns)
+- Character-specific resource patterns
+- Win condition efficiency differences
+
+#### Documentation:
+- **QUICKSTART.md** - Start here! Quick reference
+- **COMPLETE_WORKFLOW.md** - Full process (tournament → visualization → analysis → iteration)
+- **GALLERY_GUIDE.md** - Gallery viewer features
+- **README_VISUALIZATION.md** - Technical implementation details
+- **WORKFLOW_DIAGRAM.txt** - ASCII workflow diagram
+
+#### Dependencies:
+- Python 3.12+ with venv
+- matplotlib (auto-installed on first run)
+- Modern web browser for gallery
+
+### Recent Fixes (October 19, 2025)
+**1. Fixed Point Ownership Display Bug (CRITICAL):**
+- **Problem:** Board showed generic "F" for all FPs regardless of owner, making timelines appear "full" when they had mixed ownership
+- **Solution:** Color-coded FP markers by player (F1=red, F2=blue, F3=teal, F4=yellow)
+- **Files Modified:** `/demo/test/test-harness.html` (lines 577-615 rendering, lines 245-265 CSS)
+- **Impact:** Visually explains why games continue after timeline looks "full" - FP removal warfare is now visible!
+
+**2. Tournament Game Data Export (CRITICAL):**
+- **Problem:** Tournament only exported bracket summary, not turn-by-turn data needed for balance analysis
+- **Solution:** Added second download button "Download Game Data (All Turns)"
+- **Files Modified:** `/demo/test/test-harness.html`
+- **Impact:** Can now analyze resource patterns, character balance, game pacing with full metrics!
+
 ### Known Issues
-- **None** (All known bugs fixed as of October 17)
+- **None** (All known bugs fixed as of October 19)
 
 ### Next Development Steps
-1. **Continue Balance Testing:** Test additional character matchups (Centurion vs Neon Flash, etc.)
-2. **AI Strategy Tuning:** Improve assigned timeline prioritization
-3. **Timeline Convergence:** Implement endgame collapse mechanic
-4. **Time Credit Economy:** Add costs for wormhole creation
-5. **More Cards:** Expand deck to 30-50 cards
-6. **Polish:** Animations, sound effects, better visual feedback
+1. **Headless Tournament Runner** - Non-visual batch testing for CI/CD
+2. **Continue Balance Testing:** Full 29-character tournament with visualization analysis
+3. **AI Strategy Tuning:** Improve assigned timeline prioritization
+4. **Character Balance Iteration:** Adjust based on tournament visualization insights
+5. **Timeline Convergence:** Implement endgame collapse mechanic
+6. **Time Credit Economy:** Add costs for wormhole creation
+7. **More Cards:** Expand deck to 30-50 cards
+8. **Polish:** Animations, sound effects, better visual feedback
 
 ---
 

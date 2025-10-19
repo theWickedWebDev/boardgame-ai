@@ -1,0 +1,139 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                    TOURNAMENT ANALYSIS WORKFLOW                                ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STEP 1: Run Tournament                                                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  Open: demo/test/test-harness.html                                          │
+│  1. Select tournament size (12 or 29 characters)                            │
+│  2. Click "Run Tournament"                                                   │
+│  3. Wait for completion (33-132 games)                                       │
+│  4. Download TWO CSV files:                                                  │
+│     ├─ tournament_bracket_*.csv     (bracket summary)                       │
+│     └─ tournament_games_*.csv       (TURN-BY-TURN DATA) ⭐                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STEP 2: Generate Visualizations                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  cd /home/stephen/Documents/boardgame/demo/test-results                     │
+│  ./setup_and_run.sh tournament_games_2025-10-19T13-55-28.csv --all         │
+│                                                                              │
+│  This automatically:                                                         │
+│  ├─ Creates Python venv (first time only)                                   │
+│  ├─ Installs matplotlib (first time only)                                   │
+│  ├─ Generates PNG charts for each game                                      │
+│  ├─ Creates HTML gallery viewer                                             │
+│  └─ Opens view_charts.html in browser                                       │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STEP 3: View Interactive Gallery                                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  Browser opens: view_charts.html                                            │
+│                                                                              │
+│  Features:                                                                   │
+│  ├─ 🖼️  Grid or single-column view                                         │
+│  ├─ 🔍 Click charts to enlarge (full-screen modal)                         │
+│  ├─ ⌨️  Arrow keys to navigate (← →)                                        │
+│  ├─ 🔎 Filter games (type "2,5,12")                                         │
+│  └─ 📊 Summary stats for each game                                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STEP 4: Analyze Each Game Chart                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  Each PNG shows 6 graphs:                                                   │
+│  ┌─────────────────────────┬─────────────────────────┐                     │
+│  │ 1. Credit Accumulation  │ 2. Wormhole Resources   │                     │
+│  ├─────────────────────────┼─────────────────────────┤                     │
+│  │ 3. Fixed Points         │ 4. Time Fragments       │                     │
+│  │    (Inventory vs Placed)│                         │                     │
+│  ├─────────────────────────┼─────────────────────────┤                     │
+│  │ 5. Credit Efficiency    │ 6. Win Progress (%)     │                     │
+│  └─────────────────────────┴─────────────────────────┘                     │
+│                                                                              │
+│  Plus: Summary stats with winner, turn count, final resources              │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STEP 5: Identify Balance Issues                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  Look for:                                                                   │
+│  ❌ Credit hoarding (100+ unused)                                           │
+│  ❌ Credit starvation (stuck at 0-5)                                         │
+│  ❌ Wormhole waste (10+ unused)                                             │
+│  ❌ Slow pacing (100+ turns)                                                │
+│  ❌ Fast pacing (<30 turns)                                                 │
+│  ❌ FP progress stalls (stuck at 7/10 for 20+ turns)                        │
+│                                                                              │
+│  Good signs:                                                                 │
+│  ✅ Resources cycle up and down                                             │
+│  ✅ Wormholes 4 → 1-2 (used efficiently)                                    │
+│  ✅ FPs climb steadily                                                       │
+│  ✅ Games 40-80 turns                                                        │
+│  ✅ Close finishes (both reach 7-9 FPs)                                     │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STEP 6: Adjust Characters & Iterate                                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  Edit: demo/classes/character.js                                            │
+│                                                                              │
+│  Example:                                                                    │
+│  // Merchant of Time was hoarding 100+ credits                              │
+│  {                                                                           │
+│    strength: { type: "startingCredits", value: 7 },  // was 10             │
+│    weakness: { type: "startingWormholes", value: 1 }  // was 0             │
+│  }                                                                           │
+│                                                                              │
+│  Then: Run new tournament → Generate visualizations → Compare!              │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                           DIRECTORY STRUCTURE                                  ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+test-results/
+├── setup_and_run.sh           ⭐ USE THIS! One command does everything
+├── visualize_tournament.py      Chart generator (Python)
+├── generate_gallery.py          HTML gallery builder (Python)
+├── requirements.txt             Python dependencies (matplotlib)
+├── venv/                        Python virtual environment (auto-created)
+├── charts/                      Generated PNG files
+│   ├── game_1_analysis.png
+│   ├── game_2_analysis.png
+│   └── ... (33 charts)
+├── view_charts.html           ⭐ OPEN THIS! Interactive gallery
+│
+└── Documentation/
+    ├── QUICKSTART.md             Start here!
+    ├── COMPLETE_WORKFLOW.md      Full process guide
+    ├── GALLERY_GUIDE.md          Gallery viewer features
+    └── README_VISUALIZATION.md   Technical details
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                            QUICK COMMANDS                                      ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+# Generate all charts + gallery
+./setup_and_run.sh tournament_games_*.csv --all
+
+# Specific games only
+./setup_and_run.sh tournament_games_*.csv --games 2,5,12
+
+# Quick check (first 5)
+./setup_and_run.sh tournament_games_*.csv
+
+# View gallery manually
+xdg-open view_charts.html
+
+# Re-generate gallery only
+python3 generate_gallery.py
+
