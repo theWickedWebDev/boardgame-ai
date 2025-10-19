@@ -1,9 +1,19 @@
 # Board Game Design - Working Notes
 
+## Game Name
+
+**Current Name:** "Anchored in Time" (temporary/working title)
+**Previous:** "Timeline Racing"
+**Selected:** October 18, 2025
+
+The name "Anchored in Time" emphasizes the core mechanic of placing fixed points to anchor claims across timelines. Better captures the strategic territorial control aspect than the racing theme.
+
 ## Documentation Files
 - **CLAUDE.md** (this file) - Technical design decisions, preferences, mechanics, requirements
 - **story.md** - Narrative journey of development. Update regularly with breakthroughs, quotes, emotional moments, and key decisions. Purpose: preserve our collaborative story for when the game is amazing.
 - **TODO.md** ⚠️ - **PERSISTENT TASK LIST** - Update at end of each session! Contains all pending work with file references for implementation details.
+- **characters/alpha/temp-chars.txt** - ChatGPT prompts for 25 character card art generation
+- **characters/alpha/timeline.md** - Chronological timeline of all 25 character eras
 
 ## Development Strategy
 
@@ -197,7 +207,7 @@ These capture: the WHY (Reveal), the HOW (Networks), the SKILL (Adaptation), and
 **Asymmetric Player Characters (HIGH PRIORITY)**
 - Players choose from pre-made character cards at game start
 - NOT just colored tokens with identical properties
-- 10-20+ unique character cards (expansion sets possible later)
+- **Target:** 25 unique character cards (expanded from 10-20 goal)
 - Characters should feel meaningfully different in playstyle
 - Ties to asymmetric roles preference (+1 enthusiasm from discovery)
 
@@ -207,6 +217,21 @@ These capture: the WHY (Reveal), the HOW (Networks), the SKILL (Adaptation), and
 - 1 Neutral Modifier (flavor/variety, no numerical advantage)
 - **Balance Rule:** Strength + Weakness = 10-12 (±1 flexibility for tuning)
 - Examples: 10+1, 9+2, 8+3, 7+4, 7+5, 6+5 all valid
+
+**Current Progress (October 18, 2025):**
+- ✅ 25 ChatGPT art generation prompts created
+- ✅ Theme: "Time Refugees from Different Eras"
+- ✅ Era span: Ice Age (~40,000 BCE) → Deep Space Future (~3000+ CE)
+- ✅ Temporary abilities assigned (pending mechanics library approval)
+- ⏸️ Mechanics finalization paused until approved library is built
+- 📁 Location: `/characters/alpha/temp-chars.txt`
+
+**Character Distribution:**
+- Ancient/Prehistoric (6 chars): Cave Painter, Mammoth Hunter, Grok, Farmer, Scribe, Astronomer
+- Classical (3 chars): Egypt, Greece, Rome
+- Medieval (6 chars): Dark Ages, Monastery, Viking, Aztec, Medieval, Plague
+- Renaissance-Revolution (4 chars): Renaissance, Japan, Revolution, Industrial
+- Modern-Future (6 chars): Wild West, Victorian, Space Age, Cyberpunk, Far Future, Deep Space
 
 ## LEADING THEME CANDIDATES (from setting exploration)
 

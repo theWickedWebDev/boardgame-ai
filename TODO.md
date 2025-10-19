@@ -95,20 +95,26 @@
 - 🟡 **Player Character Cards** - Asymmetric abilities (IN PROGRESS)
   - **Design Spec:** `/CLAUDE.md` lines 196-208 (character card structure + balance)
   - **Design File:** `/demo/classes/characters.md` (card designs and progress tracker)
+  - **ChatGPT Prompts:** `/characters/alpha/temp-chars.txt` (25 cards for art generation)
+  - **Timeline Reference:** `/characters/alpha/timeline.md` (chronological era distribution)
   - **Code Location:** New file `/demo/classes/character.js` (to implement)
   - **UI Location:** `/demo/test/index.html` - add character selection panel
   - [x] Establish design framework (Time Refugees theme, 15-20 cards, interactive Q&A)
   - [x] Increase starting wormholes to 4 (enables "0 wormholes" weakness)
   - [x] Design Card #1: Grok the Swift (Aggressive Racer, Prehistoric)
   - [x] Design Card #2: Merchant of Time (Economic Engine, Medieval)
+  - [x] **Create ChatGPT art generation prompts** (25 cards spanning Ice Age → Deep Space)
+    - [x] Cards #1-20: Original character set with era diversity
+    - [x] Cards #21-25: Ancient era additions (Cave Painter, Mammoth Hunter, Farmer, Scribe, Astronomer)
+    - [x] Temporary abilities assigned (pending mechanics library approval)
+    - [x] Saved to /characters/alpha/temp-chars.txt
   - [ ] **NEXT: Build approved mechanics library** (see Process Improvement Note in characters.md)
     - [ ] Generate comprehensive list of all possible Strengths
     - [ ] Generate comprehensive list of all possible Weaknesses
     - [ ] Generate comprehensive list of all possible Neutrals
     - [ ] Review and validate each mechanic for viability
     - [ ] Create master approved list with ratings
-  - [ ] Resume Card #3: [TBD] (Territorial Controller, Ancient Rome) - using approved mechanics
-  - [ ] Design Cards #4-20 (remaining archetypes and eras) - using approved mechanics
+  - [ ] Finalize Card #3-25 mechanics using approved library
   - [ ] Create character selection at game start
   - [ ] Implement character modifiers in game logic (Character class)
   - [ ] Add character display to UI

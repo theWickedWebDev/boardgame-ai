@@ -1,24 +1,49 @@
 # Character Cards - Design Progress
 
-**Target:** 15-20 character cards total
-**Theme:** Time Refugees from Different Eras
+**Target:** 25 character cards total
+**Theme:** Time Refugees from Different Eras (Ice Age → Deep Space Future)
 **Balance Formula:** Strength (6-10) + Weakness (1-6) = 10-12 total
+**Game Name:** Anchored in Time
+
+---
+
+## 🎨 CHATGPT ART GENERATION PROMPTS
+
+**Status:** 25 complete prompts created for card art generation
+**Location:** `/characters/alpha/temp-chars.txt`
+**Timeline Reference:** `/characters/alpha/timeline.md`
+
+All 25 character cards have ChatGPT prompts ready for art generation. Each includes:
+- Character name and era
+- Backstory/lore
+- Abilities (STRENGTH, WEAKNESS, SPECIAL)
+- Game context
+
+**Era Distribution:**
+- Ancient/Prehistoric (6): Cave Painter, Mammoth Hunter, Grok, Farmer, Scribe, Astronomer
+- Classical (3): Egypt, Greece, Rome
+- Medieval (6): Dark Ages, Monastery, Viking, Aztec, Medieval, Plague
+- Renaissance-Revolution (4): Renaissance, Japan, Revolution, Industrial
+- Modern-Future (6): Wild West, Victorian, Space Age, Cyberpunk, Far Future, Deep Space
 
 ---
 
 ## ⚠️ PROCESS IMPROVEMENT NOTE
 
-**Before continuing Card #3 and beyond:**
+**Before finalizing Card #3-25 mechanics for gameplay:**
 
 1. **First:** Generate comprehensive list of ALL possible Strengths/Weaknesses/Neutrals
 2. **Validate:** Review each mechanic to ensure it's viable/balanced in general
 3. **Approve:** Create master list of approved mechanics with ratings
-4. **Then:** Resume character design using only approved mechanics
+4. **Then:** Finalize character mechanics using only approved library
 5. **New mechanics:** If suggesting something not on approved list, mark as **(NOT YET APPROVED)** in options
 
 **Why:** Ensures all mechanics are sound before committing them to cards. Prevents having to redesign cards later due to broken mechanics.
 
-**Current Status:** Need to pause Card #3 and build the approved mechanics library first.
+**Current Status:**
+- ✅ 25 ChatGPT prompts ready for art generation (temporary abilities assigned)
+- ⏸️ Card #3-25 mechanics finalization paused
+- 📋 Next step: Build approved mechanics library
 
 ---
 
