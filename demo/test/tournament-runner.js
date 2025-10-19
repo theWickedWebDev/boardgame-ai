@@ -79,6 +79,10 @@ class TournamentRunner {
 
     for (let i = 0; i < NUM_GAMES; i++) {
       if (onUpdate) {
+        // Get current round size for round name
+        const currentRound = this.bracket[this.currentRound];
+        const roundName = currentRound ? this.getRoundName(currentRound.length) : 'Round 1';
+
         onUpdate({
           type: 'game_start',
           round: this.currentRound,
@@ -86,7 +90,8 @@ class TournamentRunner {
           game: i + 1,
           totalGames: NUM_GAMES,
           char1: char1.name,
-          char2: char2.name
+          char2: char2.name,
+          roundName: roundName
         });
       }
 
