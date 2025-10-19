@@ -23,9 +23,13 @@ This automatically:
 - ✅ Creates interactive HTML gallery (`view_charts.html`)
 - ✅ Opens gallery in your browser
 
-## Interactive Gallery Viewer
+## Interactive Gallery Viewer (NEW: Dual View!)
 
 After running visualization, open `view_charts.html` in your browser to see:
+
+🎯 **Two Analysis Modes:**
+- 📊 **Game Analysis Tab** - Individual game breakdowns (turn-by-turn)
+- 👤 **Character Analysis Tab** - Aggregate stats per character (NEW!)
 
 ✨ **Features:**
 - 🖼️ **Grid or single-column view** - Toggle between layouts
@@ -33,6 +37,7 @@ After running visualization, open `view_charts.html` in your browser to see:
 - ⌨️ **Keyboard navigation** - Arrow keys to browse, ESC to close
 - 🔎 **Filter games** - Type "2,5,12" to show only those games
 - 📊 **Auto-generated** - Updates every time you run visualization
+- 🔄 **Tab switching** - Seamlessly switch between game and character views
 
 ## What Each Chart Shows
 
@@ -51,6 +56,25 @@ Each game generates a comprehensive analysis with:
 - Final resource counts
 - Winner indicator (🏆)
 - Average efficiency metrics
+
+### 👤 Character Analysis (NEW!):
+
+Each character that played in the tournament gets an aggregate analysis showing:
+
+1. **Win Rate & Games Played** - Quick visual of character dominance
+2. **Average Credit Curve** - Aggregate across all games (detects hoarding/starvation)
+3. **Average Wormhole Usage** - Resource waste/shortage patterns
+4. **Average FP Progression** - Win condition progress rate
+5. **Resource Efficiency** - Credits/turn and FPs/turn comparisons
+6. **Summary Statistics** - Win rate %, avg game length, efficiency metrics
+
+**Perfect for:**
+- Identifying overpowered characters (high win rate, short games)
+- Spotting resource imbalances (hoarding/shortage patterns)
+- Comparing character strategies (rusher vs builder)
+- Quick balance checks (scan win rate bars for outliers)
+
+📖 **Full details:** See `README_CHARACTER_ANALYSIS.md`
 
 ## Common Usage Patterns
 
@@ -85,12 +109,18 @@ Each game generates a comprehensive analysis with:
 test-results/
 ├── tournament_games_*.csv          ← Input: Turn-by-turn data
 ├── tournament_bracket_*.csv        ← Input: Bracket summary
-├── charts/                         ← Output: Generated PNG files
+├── charts/                         ← Output: Game analysis PNGs
 │   ├── game_1_analysis.png
 │   ├── game_2_analysis.png
 │   └── ...
+├── charts_characters/              ← Output: Character analysis PNGs (NEW!)
+│   ├── Grok_the_Swift_analysis.png
+│   ├── Merchant_of_Time_analysis.png
+│   └── ...
 ├── venv/                           ← Python environment (auto-created)
-├── visualize_tournament.py         ← The visualization script
+├── visualize_tournament.py         ← Game visualization script
+├── visualize_characters.py         ← Character visualization script (NEW!)
+├── generate_gallery_dual.py        ← Dual-view gallery generator (NEW!)
 ├── setup_and_run.sh               ← One-command runner (USE THIS!)
 └── requirements.txt                ← Python dependencies
 ```

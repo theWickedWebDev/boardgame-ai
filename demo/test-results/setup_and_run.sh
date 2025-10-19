@@ -37,15 +37,19 @@ if [ $# -eq 0 ]; then
     exit 1
 fi
 
-echo -e "${GREEN}Running visualization...${NC}"
+echo -e "${GREEN}Running game visualization...${NC}"
 python visualize_tournament.py "$@"
+echo -e "${GREEN}✓ Game charts saved in charts/ directory${NC}"
 
-echo -e "${GREEN}✓ Complete! Charts saved in charts/ directory${NC}"
+echo -e "${GREEN}Running character visualization...${NC}"
+python visualize_characters.py "$1" --all
+echo -e "${GREEN}✓ Character charts saved in charts_characters/ directory${NC}"
 
-# Generate HTML gallery
-echo -e "${YELLOW}Generating gallery viewer...${NC}"
-python generate_gallery.py
+# Generate HTML gallery (dual view)
+echo -e "${YELLOW}Generating dual-view gallery...${NC}"
+python generate_gallery_dual.py
 echo -e "${GREEN}✓ Gallery ready at: view_charts.html${NC}"
+echo -e "${GREEN}  → Game-by-game analysis + Character aggregate analysis${NC}"
 
 deactivate
 
