@@ -229,6 +229,7 @@ class TournamentRunner {
         onUpdate({
           type: 'round_complete',
           round: this.currentRound + 1,
+          roundName: this.getRoundName(round.length),
           winners: round.map(m => m.winner.name)
         });
       }
