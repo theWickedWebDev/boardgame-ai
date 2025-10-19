@@ -557,14 +557,35 @@ BIG BANG
 
 ---
 
-## CURRENT IMPLEMENTATION STATUS (October 18, 2025)
+## CURRENT IMPLEMENTATION STATUS (October 19, 2025)
 
 ### Fully Working Demo
 **Location:** `/demo/test/` directory
 **Files:** `index.html` (UI) + `index.js` (logic) + `/classes/` (domain)
-**Status:** ✅ Complete playable game with "Claim Your Timeline" win condition
+**Status:** ✅ Complete playable game with "Claim Your Timeline" win condition and 29 unique characters
 
 ### Implemented Features
+
+**Character System:** [NEW - Oct 19]
+- **29 unique characters** spanning Neanderthal → Post-Singularity
+- **Asymmetric abilities** with Strength + Weakness + Special
+- **Balanced design** using 10-12 point system (Strength + Weakness = 10-12)
+- **Ability types implemented:**
+  - Card draw mechanics (draw 2/choose 1, no card draw)
+  - Dice modifiers (simple, conditional based on timeline/placement/rank)
+  - Starting resource modifications (credits, wormholes, FPs)
+  - Turn income bonuses (+2 credits/turn)
+  - Loop completion bonuses (2 FPs/loop, 1 FP/2 loops)
+  - Special dice rolling (roll 2 pick higher, roll 2 average)
+  - Fragment interactions (+5 credits on pickup, cannot pickup)
+  - Wormhole traversal rules (all wormholes optional)
+  - FP removal cost modifiers (5 credits, 12 credits)
+  - Landing bonuses (+5 credits, +3 credits, tolls)
+  - Spot bonus enhancements (+3 extra, +1 extra)
+  - Advanced placement (remote placement, adjacent placement)
+  - Resource conversion (5 credits ↔ 1 wormhole)
+- **Character selection UI** in test harness
+- **All abilities integrated with AI** for automated balance testing
 
 **Board & Movement:**
 - **10 parallel timelines (A-J), 10 positions each (0-9)** [Updated Oct 15]
@@ -639,23 +660,86 @@ BIG BANG
 - **State-driven rendering:** Single updateUI() re-renders everything
 - **Modular code:** Each file has single responsibility
 
-### Testing & Debugging
+### Testing & Debugging [Enhanced Oct 19]
+- **Automated Character Balance Testing:**
+  - Character selection dropdowns (Alice and Bob)
+  - Configurable game count (1, 3, 5, or 10 games)
+  - Visual playback with real-time board updates
+  - Game counter labels (Game 1/3, 2/3, 3/3)
+  - Single CSV export with all games
+  - Win rate summaries and aggregate statistics
+  - Turn-by-turn data with character names
 - Manual playtesting via HTML interface
-- AI players for automated testing
+- AI players for automated testing (strategic, goal-oriented)
 - Debug log system for state tracking
 - Forced card/dice selection for scenarios
 - Time Machine state logging
+- Test scenario loaders for edge cases
 
 ### Known Issues
 - **None** (All known bugs fixed as of October 17)
 
 ### Next Development Steps
-1. **Playtest & Balance:** Adjust scoring values, starting resources
-2. **Character Cards:** Design 10+ asymmetric abilities
+1. **Continue Balance Testing:** Test additional character matchups (Centurion vs Neon Flash, etc.)
+2. **AI Strategy Tuning:** Improve assigned timeline prioritization
 3. **Timeline Convergence:** Implement endgame collapse mechanic
 4. **Time Credit Economy:** Add costs for wormhole creation
 5. **More Cards:** Expand deck to 30-50 cards
 6. **Polish:** Animations, sound effects, better visual feedback
+
+---
+
+## CHARACTER BALANCE TESTING RESULTS (October 19, 2025)
+
+### Testing Infrastructure
+- **Character Selection UI:** Dropdown menus for Alice and Bob to select specific characters
+- **Configurable Game Count:** 1, 3, 5, or 10 games per test session
+- **Visual Playback:** Watch all games play out with board updates
+- **CSV Export:** Single file contains all games with character names and turn-by-turn data
+- **Metrics Tracked:** Win rates, turn counts, resource accumulation, FP placement progress
+
+### Initial Matchup: Grok the Swift vs Merchant of Time
+
+**Total Games:** 6 (two 3-game batches)
+
+**Overall Results:**
+- **Grok (Alice): 6 wins / 6 games (100% win rate)**
+- **Merchant (Bob): 0 wins / 6 games (0% win rate)**
+
+**Game Quality Analysis:**
+- **Photo Finishes:** 5 out of 6 games decided by 1-2 turns
+- **Merchant Final Progress:** 8-9/10 FPs in 5 games, 5/10 FPs in 1 game
+- **Average Game Length:** 39-137 turns (high variance due to timeline assignments)
+
+**Character Abilities Verified:**
+- ✅ Grok's +1 dice modifier working (visible movement advantage)
+- ✅ Merchant's +10 starting credits working (resource economy advantage)
+- ✅ Merchant's 0 starting wormholes working (early game handicap)
+
+**Resource Economy Findings:**
+| Game | Alice Avg Credits | Bob Avg Credits | Winner |
+|------|------------------|-----------------|--------|
+| 1    | 265              | 177             | Alice  |
+| 2    | 71               | 57              | Alice  |
+| 3    | 72               | 76              | Alice  |
+| 4    | 92               | 94              | Alice  |
+
+**Key Insight:** Merchant accumulated MORE credits in 2 out of 4 analyzed games, but credits alone don't win - speed matters more.
+
+**Balance Assessment:**
+- **Grok appears slightly overpowered** (+1 dice every turn compounds over time)
+- **Games are competitive** (not blowouts - Bob finishes 80-90% complete)
+- **Merchant's weakness may be too harsh** (0 starting wormholes severely limits early movement)
+- **AI improvement confirmed** (Bob now reaches 8-9 FPs vs 0-7 in early tests)
+
+**Suggested Character Adjustments:**
+- Option A: Reduce Grok's dice bonus or make it conditional
+- Option B: Give Merchant 1-2 starting wormholes instead of 0
+- Option C: Test more matchups to see if other characters counter Grok
+
+**Next Recommended Tests:**
+1. **Centurion vs Neon Flash** - Efficiency vs Speed (2 FPs/loop with -1 dice vs roll 2 pick higher)
+2. **The Astronomer vs Imhotep's Heir** - Strategic placement vs early advantage (remote placement vs 3 starting FPs)
 
 ---
 
