@@ -335,38 +335,118 @@ function runTournament(config) {
 
   console.log('  Starting tournament...\n');
 
-  const progress = new ProgressReporter(totalGames);
+  // Single-elimination bracket
+  let bracket = [];
+  let currentRound = [];
+
+  // Generate initial bracket with byes
+  const numMatchups = Math.floor((selectedCharacters.length - byeCount) / 2);
+  for (let i = 0; i < numMatchups * 2; i += 2) {
+    currentRound.push({
+      char1: selectedCharacters[i],
+      char2: selectedCharacters[i + 1],
+      winner: null
+    });
+  }
+
+  // Add byes (auto-advance remaining characters)
+  for (let i = numMatchups * 2; i < selectedCharacters.length; i++) {
+    currentRound.push({
+      char1: selectedCharacters[i],
+      char2: null, // BYE
+      winner: selectedCharacters[i] // Auto-advance
+    });
+  }
+
+  bracket.push(currentRound);
+
+  // Calculate total games for progress bar
+  const actualGames = (selectedCharacters.length - byeCount) * config.games / 2; // Round 1 games
+  let totalRoundGames = actualGames;
+  let tempRound = currentRound.filter(m => m.char2 !== null).length; // Actual matchups
+  while (tempRound > 1) {
+    tempRound = Math.floor(tempRound / 2);
+    totalRoundGames += tempRound * config.games;
+  }
+
+  const progress = new ProgressReporter(Math.ceil(totalRoundGames));
   const allMetrics = [];
   const bracketResults = [];
-
-  // For now, run a simple round-robin test
-  // TODO: Implement full bracket logic
-
   let gameId = 1;
-  for (let i = 0; i < Math.min(2, selectedCharacters.length - 1); i++) {
-    for (let j = i + 1; j < Math.min(i + 2, selectedCharacters.length); j++) {
-      const char1 = selectedCharacters[i];
-      const char2 = selectedCharacters[j];
+
+  // Run tournament rounds
+  let roundNumber = 1;
+  while (currentRound.length > 0) {
+    console.log(`\n  Round ${roundNumber} (${currentRound.filter(m => m.char2).length} matchups + ${currentRound.filter(m => !m.char2).length} byes):`);
+
+    const winners = [];
+
+    // Run all matchups in this round
+    for (const matchup of currentRound) {
+      // Handle byes
+      if (!matchup.char2) {
+        winners.push(matchup.winner);
+        continue;
+      }
 
       let char1Wins = 0;
       let char2Wins = 0;
 
+      // Run N games for this matchup
       for (let g = 0; g < config.games; g++) {
-        const result = runHeadlessGame(char1, char2, gameId++, progress);
+        const result = runHeadlessGame(matchup.char1, matchup.char2, gameId++, progress);
         allMetrics.push(...result.metrics);
 
         if (result.winner === 'Alice') char1Wins++;
         else if (result.winner === 'Bob') char2Wins++;
       }
 
+      // Determine winner
+      const winner = char1Wins > char2Wins ? matchup.char1 : matchup.char2;
+      matchup.winner = winner;
+      winners.push(winner);
+
+      // Record bracket result
       bracketResults.push({
-        char1: char1.name,
-        char2: char2.name,
+        round: roundNumber,
+        char1: matchup.char1.name,
+        char2: matchup.char2.name,
         char1Wins,
         char2Wins,
-        winner: char1Wins > char2Wins ? char1.name : char2.name
+        winner: winner.name
       });
+
+      console.log(`    ${matchup.char1.name} vs ${matchup.char2.name}: ${char1Wins}-${char2Wins} → ${winner.name}`);
     }
+
+    // Check if tournament is complete
+    if (winners.length === 1) {
+      console.log(`\n  🏆 Champion: ${winners[0].name}`);
+      break;
+    }
+
+    // Generate next round
+    const nextRound = [];
+    for (let i = 0; i < winners.length; i += 2) {
+      if (i + 1 >= winners.length) {
+        // Odd number of winners - give bye
+        nextRound.push({
+          char1: winners[i],
+          char2: null,
+          winner: winners[i]
+        });
+      } else {
+        nextRound.push({
+          char1: winners[i],
+          char2: winners[i + 1],
+          winner: null
+        });
+      }
+    }
+
+    bracket.push(nextRound);
+    currentRound = nextRound;
+    roundNumber++;
   }
 
   progress.complete();
@@ -384,9 +464,9 @@ function runTournament(config) {
 // Export results to CSV files
 function exportResults(prefix, bracketResults, allMetrics) {
   // Bracket CSV
-  let bracketCSV = 'Character1,Character2,Char1Wins,Char2Wins,Winner\n';
+  let bracketCSV = 'Round,Character1,Character2,Char1Wins,Char2Wins,Winner\n';
   bracketResults.forEach(result => {
-    bracketCSV += `${result.char1},${result.char2},${result.char1Wins},${result.char2Wins},${result.winner}\n`;
+    bracketCSV += `${result.round},${result.char1},${result.char2},${result.char1Wins},${result.char2Wins},${result.winner}\n`;
   });
 
   fs.writeFileSync(`${prefix}_bracket.csv`, bracketCSV);
@@ -403,10 +483,22 @@ function exportResults(prefix, bracketResults, allMetrics) {
   let summary = 'Tournament Summary\n';
   summary += '==================\n\n';
   summary += `Total matchups: ${bracketResults.length}\n`;
-  summary += `Total games: ${allMetrics.length}\n\n`;
-  summary += 'Results:\n';
-  bracketResults.forEach((result, i) => {
-    summary += `  ${i+1}. ${result.char1} vs ${result.char2}: ${result.char1Wins}-${result.char2Wins} → ${result.winner}\n`;
+  summary += `Total games: ${allMetrics.filter((v, i, a) => a.findIndex(t => t.gameId === v.gameId) === i).length} games\n`;
+  summary += `Total turns: ${allMetrics.length}\n\n`;
+
+  // Group by round
+  const rounds = {};
+  bracketResults.forEach(result => {
+    if (!rounds[result.round]) rounds[result.round] = [];
+    rounds[result.round].push(result);
+  });
+
+  Object.keys(rounds).sort((a, b) => parseInt(a) - parseInt(b)).forEach(roundNum => {
+    summary += `Round ${roundNum}:\n`;
+    rounds[roundNum].forEach(result => {
+      summary += `  ${result.char1} vs ${result.char2}: ${result.char1Wins}-${result.char2Wins} → ${result.winner}\n`;
+    });
+    summary += '\n';
   });
 
   fs.writeFileSync(`${prefix}_summary.txt`, summary);
