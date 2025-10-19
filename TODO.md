@@ -73,6 +73,84 @@
 
 ---
 
+## COMPLETED SESSION (October 19, 2025 - Late Evening) - Character-Centric Analysis
+
+### 🟢 Character Aggregate Visualization - COMPLETE
+- **Code Location:** `/demo/test-results/visualize_characters.py` (NEW FILE)
+- **Purpose:** Show character performance across ALL tournament games (complement to game-by-game view)
+- [x] Created character visualization script with aggregate analysis
+  - Parses tournament CSV and groups by character
+  - Calculates average resource curves across all games
+  - Tracks wins/losses per character
+  - Generates 6-graph analysis per character:
+    1. Win Rate & Games Played (bar chart)
+    2. Average Credit Accumulation (line graph with aggregate curve)
+    3. Average Wormhole Usage (resource pattern detection)
+    4. Average FP Progression (win condition progress)
+    5. Resource Efficiency (credits/turn, FPs/turn)
+    6. Summary Statistics (text box with all metrics)
+- [x] Command-line interface: `--all`, `--characters "Name1,Name2"`, default (first 5)
+- [x] Output directory: `charts_characters/` (separate from game charts)
+
+### 🟢 Dual-View Gallery System - COMPLETE
+- **Code Location:** `/demo/test-results/generate_gallery_dual.py` (NEW FILE)
+- **Purpose:** Unified gallery with tabs for both game and character views
+- [x] Created dual-view gallery generator
+  - Two tabs: "📊 Game Analysis" and "👤 Character Analysis"
+  - Tab switching preserves all features (grid/single, filter, modal, keyboard nav)
+  - Detects both `charts/` and `charts_characters/` directories
+  - Embedded JavaScript data for both view types
+  - Modal navigation works independently per tab
+- [x] Maintains all existing features:
+  - Grid vs single-column view toggle
+  - Click-to-enlarge with full-screen modal
+  - Keyboard navigation (← → arrows, ESC)
+  - Filtering (games only, character sorting placeholder)
+- [x] Responsive design with same styling as original
+
+### 🟢 Workflow Integration - COMPLETE
+- **Code Location:** `/demo/test-results/setup_and_run.sh`
+- [x] Updated setup script to generate both views automatically
+  - Step 1: Run `visualize_tournament.py` (game charts)
+  - Step 2: Run `visualize_characters.py --all` (character charts)
+  - Step 3: Run `generate_gallery_dual.py` (combined gallery)
+- [x] Single command now produces complete analysis:
+  ```bash
+  ./setup_and_run.sh tournament_games_*.csv --all
+  # Generates: charts/, charts_characters/, view_charts.html (with tabs)
+  ```
+
+### 🟢 Documentation - COMPLETE
+- **Code Location:** `/demo/test-results/README_CHARACTER_ANALYSIS.md` (NEW FILE)
+- [x] Created comprehensive character analysis guide (400+ lines)
+  - Feature overview and use cases
+  - Graph descriptions and interpretations
+  - Balance analysis examples (overpowered, resource imbalance)
+  - Side-by-side comparison guide
+  - Integration with game view
+  - Complete workflow examples
+  - Command reference
+  - Troubleshooting
+- [x] Updated `QUICKSTART.md` with character analysis section
+  - Dual-view gallery explanation
+  - Character chart descriptions
+  - Quick reference to detailed docs
+- [x] Updated `CLAUDE.md` with new documentation reference
+
+**Key Benefits:**
+- **Identify overpowered characters:** High win rate across all games
+- **Spot resource imbalances:** Aggregate patterns reveal hoarding/shortage
+- **Compare strategies:** Rusher vs builder, economic vs aggressive
+- **Quick balance checks:** Scan win rate bars for obvious outliers
+- **Statistical confidence:** Multiple games averaged = reliable patterns
+
+**Tested With:**
+- 3-character tournament (Grok, Merchant, Centurion)
+- 2 games analyzed per character
+- Complete workflow: visualize → gallery → browser
+
+---
+
 ## COMPLETED SESSION (October 19, 2025 - Evening) - Headless Tournament Runner
 
 ### 🟢 Headless Tournament Runner - COMPLETE
