@@ -92,29 +92,30 @@
   - [x] Update UI to show wormhole owner (CSS classes: wormhole-p1 through wormhole-p4)
   - [x] Test interaction with Rewrite History (works - clears all wormholes regardless of owner)
 
-- 🟡 **Player Character Cards** - Asymmetric abilities (IN PROGRESS)
+- 🟡 **Player Character Cards** - Asymmetric abilities (IN PROGRESS - 8/29 complete)
   - **Design Spec:** `/CLAUDE.md` lines 196-208 (character card structure + balance)
   - **Design File:** `/demo/classes/characters.md` (card designs and progress tracker)
-  - **ChatGPT Prompts:** `/characters/alpha/temp-chars.txt` (25 cards for art generation)
+  - **ChatGPT Prompts:** `/characters/alpha/alpha-chars.txt` (29 cards for art generation)
   - **Timeline Reference:** `/characters/alpha/timeline.md` (chronological era distribution)
   - **Code Location:** New file `/demo/classes/character.js` (to implement)
   - **UI Location:** `/demo/test/index.html` - add character selection panel
-  - [x] Establish design framework (Time Refugees theme, 15-20 cards, interactive Q&A)
+  - [x] Establish design framework (Time Refugees theme, rapid-fire Q&A)
   - [x] Increase starting wormholes to 4 (enables "0 wormholes" weakness)
   - [x] Design Card #1: Grok the Swift (Aggressive Racer, Prehistoric)
   - [x] Design Card #2: Merchant of Time (Economic Engine, Medieval)
-  - [x] **Create ChatGPT art generation prompts** (25 cards spanning Ice Age → Deep Space)
+  - [x] Design Card #3: Centurion Maximus (Territorial Controller, Rome)
+  - [x] Design Card #4: Paradox Weaver (Chaos Agent, Far Future)
+  - [x] Design Card #5: Steam Baroness (Hybrid Economic+Aggressive, Industrial)
+  - [x] Design Card #6: Erik the Timewalker (Aggressive+Chaos, Viking)
+  - [x] Design Card #7: Leonardo's Apprentice (Hybrid Economic+Territorial, Renaissance)
+  - [x] Design Card #8: Imhotep's Heir (Territorial Controller, Ancient Egypt)
+  - [x] **Create ChatGPT art generation prompts** (29 cards spanning Neanderthal → Post-Human)
     - [x] Cards #1-20: Original character set with era diversity
-    - [x] Cards #21-25: Ancient era additions (Cave Painter, Mammoth Hunter, Farmer, Scribe, Astronomer)
+    - [x] Cards #21-29: Expanded timeline (ancient ancestors + post-human evolution)
     - [x] Temporary abilities assigned (pending mechanics library approval)
-    - [x] Saved to /characters/alpha/temp-chars.txt
-  - [ ] **NEXT: Build approved mechanics library** (see Process Improvement Note in characters.md)
-    - [ ] Generate comprehensive list of all possible Strengths
-    - [ ] Generate comprehensive list of all possible Weaknesses
-    - [ ] Generate comprehensive list of all possible Neutrals
-    - [ ] Review and validate each mechanic for viability
-    - [ ] Create master approved list with ratings
-  - [ ] Finalize Card #3-25 mechanics using approved library
+    - [x] Saved to /characters/alpha/alpha-chars.txt
+  - [ ] **Continue rapid-fire design sessions** (21 cards remaining: #9-29)
+    - Using streamlined process: Name/Era → Strength (1/2/3) → Weakness (1/2/3) → Neutral (1/2/3)
   - [ ] Create character selection at game start
   - [ ] Implement character modifiers in game logic (Character class)
   - [ ] Add character display to UI
@@ -205,6 +206,16 @@
 ## Backlog (Future Sessions)
 
 ### Game Mechanics
+- 🔴 **Two Card Types System** - Instant vs Holdable cards
+  - **Current:** All cards resolve immediately when drawn (Time Boost, Time Drag, etc.)
+  - **Proposed:** Add second card type that can be held in hand and played later
+  - **Design Questions:**
+    - How many cards can you hold? (hand size limit)
+    - When can holdable cards be played? (your turn only? instant speed?)
+    - What types of effects should be holdable vs instant?
+    - Do instant cards still exist or convert all to holdable?
+  - **Strategic Value:** Adds planning/timing decisions, creates card combos
+  - **Accessibility Concern:** Might add complexity - test with target audience
 - 🔴 Timeline convergence (6 timelines collapse to 1 endgame)
 - 🔴 Time credit economy (costs for wormhole creation, actions)
 - 🔴 Expanded card deck (16 → 30-50 cards)

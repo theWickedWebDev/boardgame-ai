@@ -47,7 +47,7 @@ All 25 character cards have ChatGPT prompts ready for art generation. Each inclu
 
 ---
 
-## COMPLETED CARDS (2/15-20)
+## COMPLETED CARDS (8/29)
 
 ### Card #1: Grok the Swift
 **Era:** Prehistoric cave dweller
@@ -56,8 +56,8 @@ All 25 character cards have ChatGPT prompts ready for art generation. Each inclu
 
 **Strength (7):** +1 to all dice rolls
 **Weakness (2):** Rolling a 1 = lose entire turn (trip and fall!)
-**Neutral (1):** Immune to Time Drag cards (too fast to slow down)
-**Balance:** 7+2+1 = 10 ✓
+**Neutral:** Immune to Time Drag cards (too fast to slow down)
+**Balance:** 7 + 2 = 9 ✓
 
 ---
 
@@ -69,24 +69,87 @@ All 25 character cards have ChatGPT prompts ready for art generation. Each inclu
 **Strength (6):** Start with 10 credits (early economic advantage)
 **Weakness (5):** Start with 0 wormholes (must rely on cards to gain them)
 **Neutral:** Immune to "Time Tax" card (never loses credits from that card)
-**Balance:** 6+5 = 11 ✓
+**Balance:** 6 + 5 = 11 ✓
+
+---
+
+### Card #3: Centurion Maximus
+**Era:** Ancient Rome (military strategist)
+**Archetype:** Territorial Controller
+**Lore:** Conquered territory through strategic fortifications, now anchors timelines like provinces
+
+**Strength (7):** Start with 3 Fixed Points (instead of 0)
+**Weakness (5):** Start with 0 wormholes (instead of 4)
+**Neutral:** Immune to "Wormhole Collapse" cards
+**Balance:** 7 + 5 = 12 ✓
+
+---
+
+### Card #4: Paradox Weaver
+**Era:** Far Future (quantum physicist)
+**Archetype:** Chaos Agent
+**Lore:** Mastered the art of creating and collapsing temporal anomalies, bends probability itself
+
+**Strength (7):** Reroll any dice once per turn
+**Weakness (4):** Rolling a 1 (even after reroll) = lose 2 time credits
+**Neutral:** Immune to "Time Storm" cards
+**Balance:** 7 + 4 = 11 ✓
+
+---
+
+### Card #5: Steam Baroness
+**Era:** Industrial Revolution (inventor/tycoon)
+**Archetype:** Hybrid (Economic + Aggressive)
+**Lore:** Built railroads and factories that changed the world, now builds temporal highways
+
+**Strength (8):** +2 to dice rolls when moving forward
+**Weakness (2):** Lose 1 credit when passing through enemy wormholes
+**Neutral:** Immune to "Time Drag" cards
+**Balance:** 8 + 2 = 10 ✓
+
+---
+
+### Card #6: Erik the Timewalker
+**Era:** Viking Age (warrior/explorer)
+**Archetype:** Aggressive + Chaos
+**Lore:** Raids timelines seeking glory and treasure, leaves chaos in his wake
+
+**Strength (7):** Steal 2 credits from player you land on
+**Weakness (3):** Landing on enemy FP costs 2 credits
+**Neutral:** Immune to credit theft from other players
+**Balance:** 7 + 3 = 10 ✓
+
+---
+
+### Card #7: Leonardo's Apprentice
+**Era:** Renaissance (artist/inventor/polymath)
+**Archetype:** Hybrid (Economic + Territorial)
+**Lore:** Studied under the masters, now masters time itself through art and invention
+
+**Strength (6):** Start with 1 FP and 5 credits
+**Weakness (4):** Cannot use "Time Boost" cards
+**Neutral:** +1 credit when landing on spot bonus positions
+**Balance:** 6 + 4 = 10 ✓
+
+---
+
+### Card #8: Imhotep's Heir
+**Era:** Ancient Egypt (pyramid builder)
+**Archetype:** Territorial Controller
+**Lore:** Built monuments that would last through the ages, anchors time like stone
+
+**Strength (6):** +3 credits when placing FP on your assigned timeline
+**Weakness (6):** -1 to all dice rolls
+**Neutral:** Immune to "Time Storm" cards
+**Balance:** 6 + 6 = 12 ✓
 
 ---
 
 ## IN PROGRESS
 
-### Card #3: [Name TBD]
-**Era:** Ancient Rome
-**Archetype:** Territorial Controller
-**Lore:** Military strategist who controlled territory through fortifications
-
-**Next Question:** How should their STRENGTH work?
-1. Start with 2 extra Fixed Points (3 FP total) - Rating 7
-2. Earn 2 FP per loop instead of 1 (double rate) - Rating 9
-3. Can place FP on adjacent positions (±1 flexibility) - Rating 8
-4. FP removal costs 15 credits for enemies (harder to remove) - Rating 7
-
-**Status:** Awaiting user answer to Question 3a
+### Card #9: Neon Flash (Next session)
+**Era:** Cyberpunk Future
+**Archetype:** Aggressive Racer
 
 ---
 
