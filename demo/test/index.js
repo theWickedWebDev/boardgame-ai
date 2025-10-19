@@ -267,46 +267,17 @@ function initializeGame(playerNames = ['Alice', 'Bob', 'Carol', 'Diana']) {
   const shuffledTimelines = availableTimelines.sort(() => Math.random() - 0.5);
   const assignedTimelines = shuffledTimelines.slice(0, playerNames.length); // Take first N timelines
 
-  // Create players - all start at position 0 of their assigned timeline
-  // Player 1 (Alice) - MANUAL CONTROL
-  const player1 = new Player(1, playerNames[0], assignedTimelines[0]);
-  player1.position = 0; // Start at beginning
-  player1.assignedTimeline = assignedTimelines[0]; // Must claim this timeline to win
-  player1.timeCredits = 0; // Start with no credits (earn through play)
-  player1.wormholes = 4; // Start with 4 wormholes
-  player1.fixedPoints = 0; // Start with no fixed points (earn through loops)
-  player1.isAI = false; // Manual control - you play as Alice
-  game.addPlayer(player1);
-
-  // Player 2 (Bob) - AI
-  const player2 = new Player(2, playerNames[1], assignedTimelines[1]);
-  player2.position = 0;
-  player2.assignedTimeline = assignedTimelines[1];
-  player2.timeCredits = 0;
-  player2.wormholes = 4;
-  player2.fixedPoints = 0;
-  player2.isAI = true;
-  game.addPlayer(player2);
-
-  // Player 3 (Carol) - AI
-  const player3 = new Player(3, playerNames[2], assignedTimelines[2]);
-  player3.position = 0;
-  player3.assignedTimeline = assignedTimelines[2];
-  player3.timeCredits = 0;
-  player3.wormholes = 4;
-  player3.fixedPoints = 0;
-  player3.isAI = true;
-  game.addPlayer(player3);
-
-  // Player 4 (Diana) - AI
-  const player4 = new Player(4, playerNames[3], assignedTimelines[3]);
-  player4.position = 0;
-  player4.assignedTimeline = assignedTimelines[3];
-  player4.timeCredits = 0;
-  player4.wormholes = 4;
-  player4.fixedPoints = 0;
-  player4.isAI = true;
-  game.addPlayer(player4);
+  // Create players dynamically based on playerNames array
+  playerNames.forEach((name, index) => {
+    const player = new Player(index + 1, name, assignedTimelines[index]);
+    player.position = 0; // Start at beginning
+    player.assignedTimeline = assignedTimelines[index]; // Must claim this timeline to win
+    player.timeCredits = 0; // Start with no credits (earn through play)
+    player.wormholes = 4; // Start with 4 wormholes
+    player.fixedPoints = 0; // Start with no fixed points (earn through loops)
+    player.isAI = (index > 0); // First player is manual, rest are AI
+    game.addPlayer(player);
+  });
 
   // Log the assigned timelines
   game.addLog(`Timeline assignments: ${playerNames.map((name, i) => `${name}=${assignedTimelines[i]}`).join(', ')}`, true);
@@ -1073,7 +1044,10 @@ async function executeAITurn(onUpdate) {
 
   while (game.movesRemaining > 0) {
     await new Promise(resolve => setTimeout(resolve, 25)); // FASTER MODE: 25ms (was 50ms)
-    const direction = getAIMove();
+
+    // STRATEGIC AI: Use goal-oriented movement decisions
+    const availableMoves = getAvailableMoves();
+    const direction = getStrategicMove(player, game, availableMoves);
     const result = movePlayer(direction);
     moveCount++;
 
@@ -1094,6 +1068,13 @@ async function executeAITurn(onUpdate) {
       if (typeof onUpdate === 'function') onUpdate();
       turnEndedInLoop = true;
       return; // Exit the entire AI turn function
+    }
+
+    // STRATEGIC AI: Check if should remove enemy FP after landing
+    if (player.fragmentRemovalOpportunity && shouldRemoveEnemyFP(player, game)) {
+      await new Promise(resolve => setTimeout(resolve, 25));
+      const removeResult = removeEnemyFixedPoint('fragment'); // Use fragment (strategic AI doesn't spend credits)
+      if (typeof onUpdate === 'function') onUpdate();
     }
 
     if (typeof onUpdate === 'function') onUpdate();
@@ -1118,9 +1099,8 @@ async function executeAITurn(onUpdate) {
     logDebug(`  ${player.name} → ${player.timeline}-${COLUMNS[player.position]} | Moves: ${moveLog.join('')} | FP: ${player.fixedPoints}`);
   }
 
-  // PLACE FIXED POINT after movement complete (if AI decides to)
-  // NOTE: This will be replaced with strategic AI decision function
-  if (!turnEndedInLoop && player.canPlaceFixedPoint() && Math.random() < 0.5) {
+  // STRATEGIC AI: Decide whether to place Fixed Point after movement
+  if (!turnEndedInLoop && shouldPlaceFixedPoint(player, game)) {
     await new Promise(resolve => setTimeout(resolve, 25));
     const fpResult = placeFixedPoint();
     if (typeof onUpdate === 'function') onUpdate();
