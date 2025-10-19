@@ -14,6 +14,7 @@ NC='\033[0m'
 CHARACTERS=29
 GAMES=3
 OUTPUT=""
+SEED=""
 VISUALIZE=true
 HELP=false
 
@@ -30,6 +31,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     -o|--output)
       OUTPUT="$2"
+      shift 2
+      ;;
+    -s|--seed)
+      SEED="$2"
       shift 2
       ;;
     --no-viz)
@@ -57,15 +62,19 @@ if [ "$HELP" = true ]; then
   echo "  -c, --characters <num>   Number of characters (2-29, default: 29)"
   echo "  -g, --games <num>        Games per matchup (default: 3)"
   echo "  -o, --output <prefix>    Output filename prefix (default: auto-generated)"
+  echo "  -s, --seed <num>         Random seed for reproducible matchups"
   echo "  --no-viz                 Skip visualization generation"
   echo "  -h, --help               Show this help"
   echo ""
   echo "Examples:"
-  echo "  # Full tournament with visualization"
+  echo "  # Full tournament with random matchups"
   echo "  ./run-headless.sh"
   echo ""
   echo "  # Quick 12-character test, 5 games each"
   echo "  ./run-headless.sh --characters 12 --games 5"
+  echo ""
+  echo "  # Reproducible tournament for before/after comparison"
+  echo "  ./run-headless.sh --seed 42 --games 10"
   echo ""
   echo "  # High-confidence test, skip visualization"
   echo "  ./run-headless.sh --games 10 --no-viz"
@@ -95,7 +104,14 @@ echo -e "${YELLOW}Step 1/2: Running headless tournament...${NC}"
 echo ""
 
 cd "$(dirname "$0")"
-node headless-tournament.js --characters "$CHARACTERS" --games "$GAMES" --output "$OUTPUT"
+
+# Build command with optional seed
+CMD="node headless-tournament.js --characters $CHARACTERS --games $GAMES --output $OUTPUT"
+if [ -n "$SEED" ]; then
+  CMD="$CMD --seed $SEED"
+fi
+
+eval $CMD
 
 if [ $? -ne 0 ]; then
   echo -e "${RED}✗ Tournament failed${NC}"
