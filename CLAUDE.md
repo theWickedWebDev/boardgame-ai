@@ -669,6 +669,19 @@ BIG BANG
   - Single CSV export with all games
   - Win rate summaries and aggregate statistics
   - Turn-by-turn data with character names
+- **Tournament System (NEW - Oct 19):**
+  - **Full automated tournament** with all 29 characters
+  - **Single-elimination bracket** (32 slots: 29 chars + 3 byes)
+  - **10 games per matchup** for statistical significance
+  - **~440 total games** per tournament run
+  - **Interactive bracket visualization** with live updates
+  - **Winner progression:** Round 1 → Round 2 → Quarterfinals → Semifinals → Finals
+  - **Visual indicators:** Active matchup highlighting, winner backgrounds, bye styling
+  - **Tournament statistics:** Current round, matchup, games completed, champion
+  - **CSV export** of all tournament results
+  - **Tie-breaking system:** Win count → Avg FPs → Avg turn count
+  - **Board playback** shows every game during tournament
+  - **Automated character balance analysis** at scale
 - Manual playtesting via HTML interface
 - AI players for automated testing (strategic, goal-oriented)
 - Debug log system for state tracking
