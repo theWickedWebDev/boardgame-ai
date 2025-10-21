@@ -239,6 +239,13 @@ function executeHeadlessAITurn(game) {
     if (!alreadyPlaced) {
       game.board.placeFixedPoint(player.timeline, player.position, player.id);
       player.fixedPoints--;
+
+      // Check for bonus spot credit award
+      const bonusSpot = game.board.getBonusSpot(player.timeline, player.position);
+      if (bonusSpot) {
+        const bonusCredits = player.getBonusSpotValue(bonusSpot.credits);
+        player.modifyTimeCredits(bonusCredits);
+      }
     }
   }
 

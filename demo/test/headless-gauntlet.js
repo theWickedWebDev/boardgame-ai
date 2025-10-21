@@ -629,6 +629,14 @@ function executeAIMove(game, player) {
       board.placeFixedPoint(player.timeline, player.position, player.id);
       player.fixedPoints--;
       player.remainingMoves--;
+
+      // Check for bonus spot credit award
+      const bonusSpot = board.getBonusSpot(player.timeline, player.position);
+      if (bonusSpot) {
+        const bonusCredits = player.getBonusSpotValue(bonusSpot.credits);
+        player.modifyTimeCredits(bonusCredits);
+      }
+
       return { moved: true, action: 'placement' };
     } else if (player.doesFPCostWormhole() && player.wormholes <= 0) {
       // Can't place FP - not enough wormholes, skip placement
@@ -637,6 +645,14 @@ function executeAIMove(game, player) {
       board.placeFixedPoint(player.timeline, player.position, player.id);
       player.fixedPoints--;
       player.remainingMoves--;
+
+      // Check for bonus spot credit award
+      const bonusSpot = board.getBonusSpot(player.timeline, player.position);
+      if (bonusSpot) {
+        const bonusCredits = player.getBonusSpotValue(bonusSpot.credits);
+        player.modifyTimeCredits(bonusCredits);
+      }
+
       return { moved: true, action: 'placement' };
     }
   }
