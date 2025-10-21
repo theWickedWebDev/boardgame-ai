@@ -195,10 +195,11 @@ def visualize_game(game_id, player_data, output_dir='charts'):
 
 def main():
     if len(sys.argv) < 2:
-        print("Usage: python3 visualize_tournament.py <csv_file> [--games 1,2,3] [--all]")
+        print("Usage: python3 visualize_tournament.py <csv_file> [--games 1,2,3] [--all] [--output-dir <dir>]")
         print("Example: python3 visualize_tournament.py tournament_games_2025-10-19T13-55-28.csv")
         print("Example: python3 visualize_tournament.py tournament_games_2025-10-19T13-55-28.csv --games 1,2,5")
         print("Example: python3 visualize_tournament.py tournament_games_2025-10-19T13-55-28.csv --all")
+        print("Example: python3 visualize_tournament.py tournament_games_2025-10-19T13-55-28.csv --all --output-dir my_analysis/charts")
         sys.exit(1)
 
     csv_file = sys.argv[1]
@@ -215,6 +216,13 @@ def main():
             specific_games = [int(g) for g in sys.argv[games_idx + 1].split(',')]
 
     generate_all = '--all' in sys.argv
+
+    # Parse output directory
+    output_dir = 'charts'
+    if '--output-dir' in sys.argv:
+        output_idx = sys.argv.index('--output-dir')
+        if output_idx + 1 < len(sys.argv):
+            output_dir = sys.argv[output_idx + 1]
 
     print(f"Reading tournament data from: {csv_file}")
     games = read_tournament_data(csv_file)
@@ -240,9 +248,9 @@ def main():
             continue
 
         print(f"Processing Game {game_id}...")
-        visualize_game(game_id, games[game_id])
+        visualize_game(game_id, games[game_id], output_dir=output_dir)
 
-    print(f"\n✅ Complete! Charts saved in 'charts/' directory")
+    print(f"\n✅ Complete! Charts saved in '{output_dir}' directory")
     print(f"   Generated {len(games_to_process)} chart(s)")
 
 if __name__ == '__main__':

@@ -269,7 +269,7 @@ Most Common Timeline: {max(set(data['assigned_timelines']), key=data['assigned_t
 
 def main():
     if len(sys.argv) < 2:
-        print("Usage: python visualize_characters.py <tournament_games.csv> [--all | --characters char1,char2,...]")
+        print("Usage: python visualize_characters.py <tournament_games.csv> [--all | --characters char1,char2,...] [--output-dir <dir>]")
         sys.exit(1)
 
     csv_file = sys.argv[1]
@@ -277,6 +277,13 @@ def main():
     if not os.path.exists(csv_file):
         print(f"Error: File not found: {csv_file}")
         sys.exit(1)
+
+    # Parse output directory
+    output_dir = 'charts_characters'
+    if '--output-dir' in sys.argv:
+        output_idx = sys.argv.index('--output-dir')
+        if output_idx + 1 < len(sys.argv):
+            output_dir = sys.argv[output_idx + 1]
 
     print(f"\n📊 Character Analysis - {csv_file}")
     print("=" * 60)
@@ -286,15 +293,15 @@ def main():
     character_data = parse_tournament_data(csv_file)
 
     # Filter characters if specified
-    if len(sys.argv) > 2:
-        if sys.argv[2] == '--all':
-            selected_characters = sorted(character_data.keys())
-        elif sys.argv[2] == '--characters' and len(sys.argv) > 3:
-            selected_characters = [c.strip() for c in sys.argv[3].split(',')]
+    if '--all' in sys.argv:
+        selected_characters = sorted(character_data.keys())
+    elif '--characters' in sys.argv:
+        char_idx = sys.argv.index('--characters')
+        if char_idx + 1 < len(sys.argv):
+            selected_characters = [c.strip() for c in sys.argv[char_idx + 1].split(',')]
             # Validate
             selected_characters = [c for c in selected_characters if c in character_data]
         else:
-            # Default: first 5 characters
             selected_characters = sorted(character_data.keys())[:5]
     else:
         # Default: first 5 characters
@@ -305,10 +312,10 @@ def main():
 
     # Generate charts
     for character in selected_characters:
-        visualize_character(character, character_data[character])
+        visualize_character(character, character_data[character], output_dir=output_dir)
 
     print(f"\n✓ Character analysis complete!")
-    print(f"  Charts saved to: charts_characters/")
+    print(f"  Charts saved to: {output_dir}/")
     print(f"  Total charts: {len(selected_characters)}")
 
 if __name__ == "__main__":

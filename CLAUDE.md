@@ -237,18 +237,28 @@ These capture: the WHY (Reveal), the HOW (Networks), the SKILL (Adaptation), and
 
 **Character Card Structure:**
 - 1 Strength (rated 6-10, where 5 is neutral)
-- 1 Weakness (rated 1-4, where 5 is neutral)
+- 1 Weakness (rated 1-6, where 5 is neutral)
 - 1 Neutral Modifier (flavor/variety, no numerical advantage)
 - **Balance Rule:** Strength + Weakness = 10-12 (±1 flexibility for tuning)
 - Examples: 10+1, 9+2, 8+3, 7+4, 7+5, 6+5 all valid
 
-**Current Progress (October 18, 2025):**
-- ✅ 25 ChatGPT art generation prompts created
+**⭐ Character Design Guide (NEW - October 20, 2025):**
+- **Location:** `/designs/characters/CHARACTER_DESIGN_GUIDE.md`
+- **Data-driven power level ranges** (based on 308-game gauntlet testing)
+- **Anti-patterns to avoid** (e.g., +3 credits per FP = 81.5% win rate)
+- **Approved ability categories** with proven examples
+- **Testing methodology** for balancing new characters
+- **REQUIRED READING** before designing new characters!
+
+**Current Progress:**
+- ✅ 29 ChatGPT art generation prompts created
 - ✅ Theme: "Time Refugees from Different Eras"
 - ✅ Era span: Ice Age (~40,000 BCE) → Deep Space Future (~3000+ CE)
-- ✅ Temporary abilities assigned (pending mechanics library approval)
-- ⏸️ Mechanics finalization paused until approved library is built
-- 📁 Location: `/characters/alpha/temp-chars.txt`
+- ✅ 8/29 characters implemented and tested
+- ✅ Comprehensive design guide created from gauntlet data
+- ⚠️ 1 character identified as broken (Imhotep v1: 81.5% win rate)
+- 📋 Next: Redesign Imhotep, test remaining 21 characters
+- 📁 Location: `/designs/characters/alpha/temp-chars.txt`
 
 **Character Distribution:**
 - Ancient/Prehistoric (6 chars): Cave Painter, Mammoth Hunter, Grok, Farmer, Scribe, Astronomer

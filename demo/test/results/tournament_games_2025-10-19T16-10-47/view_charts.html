@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tournament Analysis - Anchored in Time</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #eee;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px 20px;
+            background: rgba(22, 33, 62, 0.8);
+            border-radius: 12px;
+            border: 2px solid #4ecca3;
+        }
+
+        h1 {
+            color: #4ecca3;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(78, 204, 163, 0.3);
+        }
+
+        .subtitle {
+            color: #aaa;
+            font-size: 1.1em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: rgba(78, 204, 163, 0.1);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid #4ecca3;
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        .stat-value {
+            color: #4ecca3;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        /* Tab Navigation */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .tab-button {
+            background: rgba(22, 33, 62, 0.8);
+            color: #aaa;
+            border: 2px solid #4ecca3;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .tab-button:hover {
+            background: rgba(78, 204, 163, 0.2);
+            color: #4ecca3;
+        }
+
+        .tab-button.active {
+            background: #4ecca3;
+            color: #16213e;
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(78, 204, 163, 0.5);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Controls */
+        .controls {
+            background: rgba(22, 33, 62, 0.8);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #4ecca3;
+            margin-bottom: 30px;
+        }
+
+        .control-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        label {
+            color: #4ecca3;
+            font-weight: bold;
+        }
+
+        input, select {
+            background: rgba(26, 26, 46, 0.8);
+            color: #eee;
+            border: 1px solid #4ecca3;
+            padding: 8px 15px;
+            font-family: 'Courier New', monospace;
+            border-radius: 4px;
+        }
+
+        button {
+            background: #4ecca3;
+            color: #16213e;
+            border: none;
+            padding: 10px 20px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #3dbc92;
+            box-shadow: 0 0 10px rgba(78, 204, 163, 0.5);
+        }
+
+        /* Gallery Grid */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+            gap: 30px;
+            padding: 20px 0;
+        }
+
+        .gallery.single-column {
+            grid-template-columns: 1fr;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .chart-card {
+            background: rgba(22, 33, 62, 0.8);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #4ecca3;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(78, 204, 163, 0.3);
+            border-color: #3dbc92;
+        }
+
+        .chart-header {
+            background: #4ecca3;
+            color: #16213e;
+            padding: 15px;
+            font-weight: bold;
+            font-size: 1.2em;
+            text-align: center;
+        }
+
+        .chart-image {
+            width: 100%;
+            display: block;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            max-width: 95%;
+            max-height: 95%;
+            position: relative;
+        }
+
+        .modal-image {
+            max-width: 100%;
+            max-height: 95vh;
+            border: 3px solid #4ecca3;
+            border-radius: 8px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1.2em;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .modal-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(78, 204, 163, 0.8);
+            color: #16213e;
+            border: none;
+            padding: 20px;
+            font-size: 2em;
+            cursor: pointer;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .modal-prev {
+            left: -60px;
+        }
+
+        .modal-next {
+            right: -60px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #888;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚔️ Tournament Analysis ⚔️</h1>
+            <p class="subtitle">Anchored in Time - Character Balance Testing</p>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">Games Analyzed</div>
+                    <div class="stat-value">1</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Characters Analyzed</div>
+                    <div class="stat-value">29</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Generated</div>
+                    <div class="stat-value">20:39</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('games')">
+                📊 Game Analysis
+            </button>
+            <button class="tab-button" onclick="switchTab('characters')">
+                👤 Character Analysis
+            </button>
+        </div>
+
+        <!-- Games Tab -->
+        <div id="games-tab" class="tab-content active">
+            <div class="controls">
+                <div class="control-group">
+                    <label>View:</label>
+                    <select id="view-mode-games" onchange="toggleViewMode('games')">
+                        <option value="grid">Grid View</option>
+                        <option value="single">Single Column</option>
+                    </select>
+
+                    <label>Filter Games:</label>
+                    <input type="text" id="game-filter" placeholder="e.g., 1,2,5,10" />
+                    <button onclick="filterGames()">Apply Filter</button>
+                    <button onclick="clearFilter('games')">Show All</button>
+                </div>
+            </div>
+
+            <div id="games-gallery" class="gallery">
+
+                <div class="chart-card" data-game="1" onclick="openModal('games', 1)">
+                    <div class="chart-header">Game 1</div>
+                    <img class="chart-image" src="charts/game_1_analysis.png" alt="Game 1 Analysis" />
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Characters Tab -->
+        <div id="characters-tab" class="tab-content">
+            <div class="controls">
+                <div class="control-group">
+                    <label>View:</label>
+                    <select id="view-mode-characters" onchange="toggleViewMode('characters')">
+                        <option value="grid">Grid View</option>
+                        <option value="single">Single Column</option>
+                    </select>
+
+                    <label>Sort By:</label>
+                    <select id="char-sort" onchange="sortCharacters()">
+                        <option value="name">Name</option>
+                        <option value="wins">Win Rate (coming soon)</option>
+                    </select>
+
+                    <button onclick="clearFilter('characters')">Show All</button>
+                </div>
+            </div>
+
+            <div id="characters-gallery" class="gallery">
+
+                <div class="chart-card" data-character="Centurion Maximus" onclick="openModal('characters', 'Centurion Maximus')">
+                    <div class="chart-header">Centurion Maximus</div>
+                    <img class="chart-image" src="charts_characters/Centurion_Maximus_analysis.png" alt="Centurion Maximus Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Erik the Timewalker" onclick="openModal('characters', 'Erik the Timewalker')">
+                    <div class="chart-header">Erik the Timewalker</div>
+                    <img class="chart-image" src="charts_characters/Erik_the_Timewalker_analysis.png" alt="Erik the Timewalker Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="First Harvester" onclick="openModal('characters', 'First Harvester')">
+                    <div class="chart-header">First Harvester</div>
+                    <img class="chart-image" src="charts_characters/First_Harvester_analysis.png" alt="First Harvester Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Grok the Swift" onclick="openModal('characters', 'Grok the Swift')">
+                    <div class="chart-header">Grok the Swift</div>
+                    <img class="chart-image" src="charts_characters/Grok_the_Swift_analysis.png" alt="Grok the Swift Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Ice Stalker" onclick="openModal('characters', 'Ice Stalker')">
+                    <div class="chart-header">Ice Stalker</div>
+                    <img class="chart-image" src="charts_characters/Ice_Stalker_analysis.png" alt="Ice Stalker Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Imhoteps Heir" onclick="openModal('characters', 'Imhoteps Heir')">
+                    <div class="chart-header">Imhoteps Heir</div>
+                    <img class="chart-image" src="charts_characters/Imhoteps_Heir_analysis.png" alt="Imhoteps Heir Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Inspector Paradox" onclick="openModal('characters', 'Inspector Paradox')">
+                    <div class="chart-header">Inspector Paradox</div>
+                    <img class="chart-image" src="charts_characters/Inspector_Paradox_analysis.png" alt="Inspector Paradox Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Keeper of Records" onclick="openModal('characters', 'Keeper of Records')">
+                    <div class="chart-header">Keeper of Records</div>
+                    <img class="chart-image" src="charts_characters/Keeper_of_Records_analysis.png" alt="Keeper of Records Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Leonardos Apprentice" onclick="openModal('characters', 'Leonardos Apprentice')">
+                    <div class="chart-header">Leonardos Apprentice</div>
+                    <img class="chart-image" src="charts_characters/Leonardos_Apprentice_analysis.png" alt="Leonardos Apprentice Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Liberator" onclick="openModal('characters', 'Liberator')">
+                    <div class="chart-header">Liberator</div>
+                    <img class="chart-image" src="charts_characters/Liberator_analysis.png" alt="Liberator Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Merchant of Time" onclick="openModal('characters', 'Merchant of Time')">
+                    <div class="chart-header">Merchant of Time</div>
+                    <img class="chart-image" src="charts_characters/Merchant_of_Time_analysis.png" alt="Merchant of Time Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Neon Flash" onclick="openModal('characters', 'Neon Flash')">
+                    <div class="chart-header">Neon Flash</div>
+                    <img class="chart-image" src="charts_characters/Neon_Flash_analysis.png" alt="Neon Flash Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Nova Pioneer" onclick="openModal('characters', 'Nova Pioneer')">
+                    <div class="chart-header">Nova Pioneer</div>
+                    <img class="chart-image" src="charts_characters/Nova_Pioneer_analysis.png" alt="Nova Pioneer Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Paradox Weaver" onclick="openModal('characters', 'Paradox Weaver')">
+                    <div class="chart-header">Paradox Weaver</div>
+                    <img class="chart-image" src="charts_characters/Paradox_Weaver_analysis.png" alt="Paradox Weaver Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Pythia the Seer" onclick="openModal('characters', 'Pythia the Seer')">
+                    <div class="chart-header">Pythia the Seer</div>
+                    <img class="chart-image" src="charts_characters/Pythia_the_Seer_analysis.png" alt="Pythia the Seer Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Quantum Chorus" onclick="openModal('characters', 'Quantum Chorus')">
+                    <div class="chart-header">Quantum Chorus</div>
+                    <img class="chart-image" src="charts_characters/Quantum_Chorus_analysis.png" alt="Quantum Chorus Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Quick Draw Quinn" onclick="openModal('characters', 'Quick Draw Quinn')">
+                    <div class="chart-header">Quick Draw Quinn</div>
+                    <img class="chart-image" src="charts_characters/Quick_Draw_Quinn_analysis.png" alt="Quick Draw Quinn Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Steam Baroness" onclick="openModal('characters', 'Steam Baroness')">
+                    <div class="chart-header">Steam Baroness</div>
+                    <img class="chart-image" src="charts_characters/Steam_Baroness_analysis.png" alt="Steam Baroness Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Stellar Shepherd" onclick="openModal('characters', 'Stellar Shepherd')">
+                    <div class="chart-header">Stellar Shepherd</div>
+                    <img class="chart-image" src="charts_characters/Stellar_Shepherd_analysis.png" alt="Stellar Shepherd Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Stranded Voyager" onclick="openModal('characters', 'Stranded Voyager')">
+                    <div class="chart-header">Stranded Voyager</div>
+                    <img class="chart-image" src="charts_characters/Stranded_Voyager_analysis.png" alt="Stranded Voyager Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Sun Caller" onclick="openModal('characters', 'Sun Caller')">
+                    <div class="chart-header">Sun Caller</div>
+                    <img class="chart-image" src="charts_characters/Sun_Caller_analysis.png" alt="Sun Caller Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="The Ascetic" onclick="openModal('characters', 'The Ascetic')">
+                    <div class="chart-header">The Ascetic</div>
+                    <img class="chart-image" src="charts_characters/The_Ascetic_analysis.png" alt="The Ascetic Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="The Astronomer" onclick="openModal('characters', 'The Astronomer')">
+                    <div class="chart-header">The Astronomer</div>
+                    <img class="chart-image" src="charts_characters/The_Astronomer_analysis.png" alt="The Astronomer Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="The Fire Keeper" onclick="openModal('characters', 'The Fire Keeper')">
+                    <div class="chart-header">The Fire Keeper</div>
+                    <img class="chart-image" src="charts_characters/The_Fire_Keeper_analysis.png" alt="The Fire Keeper Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="The First Artist" onclick="openModal('characters', 'The First Artist')">
+                    <div class="chart-header">The First Artist</div>
+                    <img class="chart-image" src="charts_characters/The_First_Artist_analysis.png" alt="The First Artist Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="The Physician" onclick="openModal('characters', 'The Physician')">
+                    <div class="chart-header">The Physician</div>
+                    <img class="chart-image" src="charts_characters/The_Physician_analysis.png" alt="The Physician Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="The Stone Shaper" onclick="openModal('characters', 'The Stone Shaper')">
+                    <div class="chart-header">The Stone Shaper</div>
+                    <img class="chart-image" src="charts_characters/The_Stone_Shaper_analysis.png" alt="The Stone Shaper Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="The Transmuter" onclick="openModal('characters', 'The Transmuter')">
+                    <div class="chart-header">The Transmuter</div>
+                    <img class="chart-image" src="charts_characters/The_Transmuter_analysis.png" alt="The Transmuter Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Wandering Blade" onclick="openModal('characters', 'Wandering Blade')">
+                    <div class="chart-header">Wandering Blade</div>
+                    <img class="chart-image" src="charts_characters/Wandering_Blade_analysis.png" alt="Wandering Blade Analysis" />
+                </div>
+
+            </div>
+        </div>
+
+        <footer>
+            <p>Generated: 2025-10-20 20:39:56</p>
+            <p>Use arrow keys (← →) to navigate in full-screen view | Press ESC to close</p>
+        </footer>
+    </div>
+
+    <!-- Modal for full-screen view -->
+    <div id="modal" class="modal" onclick="closeModal(event)">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal(event)">✕ Close</button>
+            <button class="modal-nav modal-prev" onclick="navigateModal(-1); event.stopPropagation();">‹</button>
+            <img id="modal-image" class="modal-image" src="" alt="Full-size chart" />
+            <button class="modal-nav modal-next" onclick="navigateModal(1); event.stopPropagation();">›</button>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'games';
+        let currentIndex = 0;
+        let visibleItems = [];
+
+        const gameData = [{"num": 1, "path": "charts/game_1_analysis.png"}];
+        const charData = [{"name": "Centurion Maximus", "path": "charts_characters/Centurion_Maximus_analysis.png"}, {"name": "Erik the Timewalker", "path": "charts_characters/Erik_the_Timewalker_analysis.png"}, {"name": "First Harvester", "path": "charts_characters/First_Harvester_analysis.png"}, {"name": "Grok the Swift", "path": "charts_characters/Grok_the_Swift_analysis.png"}, {"name": "Ice Stalker", "path": "charts_characters/Ice_Stalker_analysis.png"}, {"name": "Imhoteps Heir", "path": "charts_characters/Imhoteps_Heir_analysis.png"}, {"name": "Inspector Paradox", "path": "charts_characters/Inspector_Paradox_analysis.png"}, {"name": "Keeper of Records", "path": "charts_characters/Keeper_of_Records_analysis.png"}, {"name": "Leonardos Apprentice", "path": "charts_characters/Leonardos_Apprentice_analysis.png"}, {"name": "Liberator", "path": "charts_characters/Liberator_analysis.png"}, {"name": "Merchant of Time", "path": "charts_characters/Merchant_of_Time_analysis.png"}, {"name": "Neon Flash", "path": "charts_characters/Neon_Flash_analysis.png"}, {"name": "Nova Pioneer", "path": "charts_characters/Nova_Pioneer_analysis.png"}, {"name": "Paradox Weaver", "path": "charts_characters/Paradox_Weaver_analysis.png"}, {"name": "Pythia the Seer", "path": "charts_characters/Pythia_the_Seer_analysis.png"}, {"name": "Quantum Chorus", "path": "charts_characters/Quantum_Chorus_analysis.png"}, {"name": "Quick Draw Quinn", "path": "charts_characters/Quick_Draw_Quinn_analysis.png"}, {"name": "Steam Baroness", "path": "charts_characters/Steam_Baroness_analysis.png"}, {"name": "Stellar Shepherd", "path": "charts_characters/Stellar_Shepherd_analysis.png"}, {"name": "Stranded Voyager", "path": "charts_characters/Stranded_Voyager_analysis.png"}, {"name": "Sun Caller", "path": "charts_characters/Sun_Caller_analysis.png"}, {"name": "The Ascetic", "path": "charts_characters/The_Ascetic_analysis.png"}, {"name": "The Astronomer", "path": "charts_characters/The_Astronomer_analysis.png"}, {"name": "The Fire Keeper", "path": "charts_characters/The_Fire_Keeper_analysis.png"}, {"name": "The First Artist", "path": "charts_characters/The_First_Artist_analysis.png"}, {"name": "The Physician", "path": "charts_characters/The_Physician_analysis.png"}, {"name": "The Stone Shaper", "path": "charts_characters/The_Stone_Shaper_analysis.png"}, {"name": "The Transmuter", "path": "charts_characters/The_Transmuter_analysis.png"}, {"name": "Wandering Blade", "path": "charts_characters/Wandering_Blade_analysis.png"}];
+
+        function switchTab(tab) {
+            currentTab = tab;
+
+            // Update tab buttons
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tab + '-tab').classList.add('active');
+
+            // Update visible items
+            updateVisibleItems();
+        }
+
+        function updateVisibleItems() {
+            if (currentTab === 'games') {
+                visibleItems = Array.from(document.querySelectorAll('#games-gallery .chart-card:not([style*="display: none"])'));
+            } else {
+                visibleItems = Array.from(document.querySelectorAll('#characters-gallery .chart-card:not([style*="display: none"])'));
+            }
+        }
+
+        function toggleViewMode(tab) {
+            const select = document.getElementById('view-mode-' + tab);
+            const gallery = document.getElementById(tab + '-gallery');
+
+            if (select.value === 'single') {
+                gallery.classList.add('single-column');
+            } else {
+                gallery.classList.remove('single-column');
+            }
+        }
+
+        function filterGames() {
+            const filterInput = document.getElementById('game-filter').value;
+            const gameNumbers = filterInput.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+
+            const cards = document.querySelectorAll('#games-gallery .chart-card');
+            cards.forEach(card => {
+                const gameNum = parseInt(card.dataset.game);
+                if (gameNumbers.length === 0 || gameNumbers.includes(gameNum)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            updateVisibleItems();
+        }
+
+        function clearFilter(tab) {
+            if (tab === 'games') {
+                document.getElementById('game-filter').value = '';
+                const cards = document.querySelectorAll('#games-gallery .chart-card');
+                cards.forEach(card => card.style.display = 'block');
+            } else {
+                const cards = document.querySelectorAll('#characters-gallery .chart-card');
+                cards.forEach(card => card.style.display = 'block');
+            }
+            updateVisibleItems();
+        }
+
+        function sortCharacters() {
+            // Placeholder for future sorting functionality
+            const sortBy = document.getElementById('char-sort').value;
+            console.log('Sorting by:', sortBy);
+        }
+
+        function openModal(tab, identifier) {
+            const modal = document.getElementById('modal');
+            const modalImage = document.getElementById('modal-image');
+
+            updateVisibleItems();
+
+            if (tab === 'games') {
+                const game = gameData.find(g => g.num === identifier);
+                if (game) {
+                    modalImage.src = game.path;
+                    currentIndex = visibleItems.findIndex(item => parseInt(item.dataset.game) === identifier);
+                }
+            } else {
+                const char = charData.find(c => c.name === identifier);
+                if (char) {
+                    modalImage.src = char.path;
+                    currentIndex = visibleItems.findIndex(item => item.dataset.character === identifier);
+                }
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeModal(event) {
+            if (event.target.id === 'modal' || event.target.classList.contains('modal-close')) {
+                document.getElementById('modal').classList.remove('active');
+            }
+        }
+
+        function navigateModal(direction) {
+            if (visibleItems.length === 0) return;
+
+            currentIndex = (currentIndex + direction + visibleItems.length) % visibleItems.length;
+            const item = visibleItems[currentIndex];
+
+            const modalImage = document.getElementById('modal-image');
+
+            if (currentTab === 'games') {
+                const gameNum = parseInt(item.dataset.game);
+                const game = gameData.find(g => g.num === gameNum);
+                if (game) modalImage.src = game.path;
+            } else {
+                const charName = item.dataset.character;
+                const char = charData.find(c => c.name === charName);
+                if (char) modalImage.src = char.path;
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('modal');
+            if (modal.classList.contains('active')) {
+                if (e.key === 'Escape') {
+                    modal.classList.remove('active');
+                } else if (e.key === 'ArrowLeft') {
+                    navigateModal(-1);
+                } else if (e.key === 'ArrowRight') {
+                    navigateModal(1);
+                }
+            }
+        });
+
+        // Initialize
+        updateVisibleItems();
+    </script>
+</body>
+</html>

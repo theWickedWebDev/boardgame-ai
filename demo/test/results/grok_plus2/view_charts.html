@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tournament Analysis - Anchored in Time</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #eee;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px 20px;
+            background: rgba(22, 33, 62, 0.8);
+            border-radius: 12px;
+            border: 2px solid #4ecca3;
+        }
+
+        h1 {
+            color: #4ecca3;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(78, 204, 163, 0.3);
+        }
+
+        .subtitle {
+            color: #aaa;
+            font-size: 1.1em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: rgba(78, 204, 163, 0.1);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid #4ecca3;
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        .stat-value {
+            color: #4ecca3;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        /* Tab Navigation */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .tab-button {
+            background: rgba(22, 33, 62, 0.8);
+            color: #aaa;
+            border: 2px solid #4ecca3;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .tab-button:hover {
+            background: rgba(78, 204, 163, 0.2);
+            color: #4ecca3;
+        }
+
+        .tab-button.active {
+            background: #4ecca3;
+            color: #16213e;
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(78, 204, 163, 0.5);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Controls */
+        .controls {
+            background: rgba(22, 33, 62, 0.8);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #4ecca3;
+            margin-bottom: 30px;
+        }
+
+        .control-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        label {
+            color: #4ecca3;
+            font-weight: bold;
+        }
+
+        input, select {
+            background: rgba(26, 26, 46, 0.8);
+            color: #eee;
+            border: 1px solid #4ecca3;
+            padding: 8px 15px;
+            font-family: 'Courier New', monospace;
+            border-radius: 4px;
+        }
+
+        button {
+            background: #4ecca3;
+            color: #16213e;
+            border: none;
+            padding: 10px 20px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #3dbc92;
+            box-shadow: 0 0 10px rgba(78, 204, 163, 0.5);
+        }
+
+        /* Gallery Grid */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+            gap: 30px;
+            padding: 20px 0;
+        }
+
+        .gallery.single-column {
+            grid-template-columns: 1fr;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .chart-card {
+            background: rgba(22, 33, 62, 0.8);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #4ecca3;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(78, 204, 163, 0.3);
+            border-color: #3dbc92;
+        }
+
+        .chart-header {
+            background: #4ecca3;
+            color: #16213e;
+            padding: 15px;
+            font-weight: bold;
+            font-size: 1.2em;
+            text-align: center;
+        }
+
+        .chart-image {
+            width: 100%;
+            display: block;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            max-width: 95%;
+            max-height: 95%;
+            position: relative;
+        }
+
+        .modal-image {
+            max-width: 100%;
+            max-height: 95vh;
+            border: 3px solid #4ecca3;
+            border-radius: 8px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1.2em;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .modal-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(78, 204, 163, 0.8);
+            color: #16213e;
+            border: none;
+            padding: 20px;
+            font-size: 2em;
+            cursor: pointer;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .modal-prev {
+            left: -60px;
+        }
+
+        .modal-next {
+            right: -60px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #888;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚔️ Tournament Analysis ⚔️</h1>
+            <p class="subtitle">Anchored in Time - Character Balance Testing</p>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">Games Analyzed</div>
+                    <div class="stat-value">308</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Characters Analyzed</div>
+                    <div class="stat-value">29</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Generated</div>
+                    <div class="stat-value">20:32</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('games')">
+                📊 Game Analysis
+            </button>
+            <button class="tab-button" onclick="switchTab('characters')">
+                👤 Character Analysis
+            </button>
+        </div>
+
+        <!-- Games Tab -->
+        <div id="games-tab" class="tab-content active">
+            <div class="controls">
+                <div class="control-group">
+                    <label>View:</label>
+                    <select id="view-mode-games" onchange="toggleViewMode('games')">
+                        <option value="grid">Grid View</option>
+                        <option value="single">Single Column</option>
+                    </select>
+
+                    <label>Filter Games:</label>
+                    <input type="text" id="game-filter" placeholder="e.g., 1,2,5,10" />
+                    <button onclick="filterGames()">Apply Filter</button>
+                    <button onclick="clearFilter('games')">Show All</button>
+                </div>
+            </div>
+
+            <div id="games-gallery" class="gallery">
+
+                <div class="chart-card" data-game="1" onclick="openModal('games', 1)">
+                    <div class="chart-header">Game 1</div>
+                    <img class="chart-image" src="charts/game_1_analysis.png" alt="Game 1 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="2" onclick="openModal('games', 2)">
+                    <div class="chart-header">Game 2</div>
+                    <img class="chart-image" src="charts/game_2_analysis.png" alt="Game 2 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="3" onclick="openModal('games', 3)">
+                    <div class="chart-header">Game 3</div>
+                    <img class="chart-image" src="charts/game_3_analysis.png" alt="Game 3 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="4" onclick="openModal('games', 4)">
+                    <div class="chart-header">Game 4</div>
+                    <img class="chart-image" src="charts/game_4_analysis.png" alt="Game 4 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="5" onclick="openModal('games', 5)">
+                    <div class="chart-header">Game 5</div>
+                    <img class="chart-image" src="charts/game_5_analysis.png" alt="Game 5 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="6" onclick="openModal('games', 6)">
+                    <div class="chart-header">Game 6</div>
+                    <img class="chart-image" src="charts/game_6_analysis.png" alt="Game 6 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="7" onclick="openModal('games', 7)">
+                    <div class="chart-header">Game 7</div>
+                    <img class="chart-image" src="charts/game_7_analysis.png" alt="Game 7 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="8" onclick="openModal('games', 8)">
+                    <div class="chart-header">Game 8</div>
+                    <img class="chart-image" src="charts/game_8_analysis.png" alt="Game 8 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="9" onclick="openModal('games', 9)">
+                    <div class="chart-header">Game 9</div>
+                    <img class="chart-image" src="charts/game_9_analysis.png" alt="Game 9 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="10" onclick="openModal('games', 10)">
+                    <div class="chart-header">Game 10</div>
+                    <img class="chart-image" src="charts/game_10_analysis.png" alt="Game 10 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="11" onclick="openModal('games', 11)">
+                    <div class="chart-header">Game 11</div>
+                    <img class="chart-image" src="charts/game_11_analysis.png" alt="Game 11 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="12" onclick="openModal('games', 12)">
+                    <div class="chart-header">Game 12</div>
+                    <img class="chart-image" src="charts/game_12_analysis.png" alt="Game 12 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="13" onclick="openModal('games', 13)">
+                    <div class="chart-header">Game 13</div>
+                    <img class="chart-image" src="charts/game_13_analysis.png" alt="Game 13 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="14" onclick="openModal('games', 14)">
+                    <div class="chart-header">Game 14</div>
+                    <img class="chart-image" src="charts/game_14_analysis.png" alt="Game 14 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="15" onclick="openModal('games', 15)">
+                    <div class="chart-header">Game 15</div>
+                    <img class="chart-image" src="charts/game_15_analysis.png" alt="Game 15 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="16" onclick="openModal('games', 16)">
+                    <div class="chart-header">Game 16</div>
+                    <img class="chart-image" src="charts/game_16_analysis.png" alt="Game 16 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="17" onclick="openModal('games', 17)">
+                    <div class="chart-header">Game 17</div>
+                    <img class="chart-image" src="charts/game_17_analysis.png" alt="Game 17 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="18" onclick="openModal('games', 18)">
+                    <div class="chart-header">Game 18</div>
+                    <img class="chart-image" src="charts/game_18_analysis.png" alt="Game 18 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="19" onclick="openModal('games', 19)">
+                    <div class="chart-header">Game 19</div>
+                    <img class="chart-image" src="charts/game_19_analysis.png" alt="Game 19 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="20" onclick="openModal('games', 20)">
+                    <div class="chart-header">Game 20</div>
+                    <img class="chart-image" src="charts/game_20_analysis.png" alt="Game 20 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="21" onclick="openModal('games', 21)">
+                    <div class="chart-header">Game 21</div>
+                    <img class="chart-image" src="charts/game_21_analysis.png" alt="Game 21 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="22" onclick="openModal('games', 22)">
+                    <div class="chart-header">Game 22</div>
+                    <img class="chart-image" src="charts/game_22_analysis.png" alt="Game 22 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="23" onclick="openModal('games', 23)">
+                    <div class="chart-header">Game 23</div>
+                    <img class="chart-image" src="charts/game_23_analysis.png" alt="Game 23 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="24" onclick="openModal('games', 24)">
+                    <div class="chart-header">Game 24</div>
+                    <img class="chart-image" src="charts/game_24_analysis.png" alt="Game 24 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="25" onclick="openModal('games', 25)">
+                    <div class="chart-header">Game 25</div>
+                    <img class="chart-image" src="charts/game_25_analysis.png" alt="Game 25 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="26" onclick="openModal('games', 26)">
+                    <div class="chart-header">Game 26</div>
+                    <img class="chart-image" src="charts/game_26_analysis.png" alt="Game 26 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="27" onclick="openModal('games', 27)">
+                    <div class="chart-header">Game 27</div>
+                    <img class="chart-image" src="charts/game_27_analysis.png" alt="Game 27 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="28" onclick="openModal('games', 28)">
+                    <div class="chart-header">Game 28</div>
+                    <img class="chart-image" src="charts/game_28_analysis.png" alt="Game 28 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="29" onclick="openModal('games', 29)">
+                    <div class="chart-header">Game 29</div>
+                    <img class="chart-image" src="charts/game_29_analysis.png" alt="Game 29 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="30" onclick="openModal('games', 30)">
+                    <div class="chart-header">Game 30</div>
+                    <img class="chart-image" src="charts/game_30_analysis.png" alt="Game 30 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="31" onclick="openModal('games', 31)">
+                    <div class="chart-header">Game 31</div>
+                    <img class="chart-image" src="charts/game_31_analysis.png" alt="Game 31 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="32" onclick="openModal('games', 32)">
+                    <div class="chart-header">Game 32</div>
+                    <img class="chart-image" src="charts/game_32_analysis.png" alt="Game 32 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="33" onclick="openModal('games', 33)">
+                    <div class="chart-header">Game 33</div>
+                    <img class="chart-image" src="charts/game_33_analysis.png" alt="Game 33 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="34" onclick="openModal('games', 34)">
+                    <div class="chart-header">Game 34</div>
+                    <img class="chart-image" src="charts/game_34_analysis.png" alt="Game 34 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="35" onclick="openModal('games', 35)">
+                    <div class="chart-header">Game 35</div>
+                    <img class="chart-image" src="charts/game_35_analysis.png" alt="Game 35 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="36" onclick="openModal('games', 36)">
+                    <div class="chart-header">Game 36</div>
+                    <img class="chart-image" src="charts/game_36_analysis.png" alt="Game 36 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="37" onclick="openModal('games', 37)">
+                    <div class="chart-header">Game 37</div>
+                    <img class="chart-image" src="charts/game_37_analysis.png" alt="Game 37 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="38" onclick="openModal('games', 38)">
+                    <div class="chart-header">Game 38</div>
+                    <img class="chart-image" src="charts/game_38_analysis.png" alt="Game 38 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="39" onclick="openModal('games', 39)">
+                    <div class="chart-header">Game 39</div>
+                    <img class="chart-image" src="charts/game_39_analysis.png" alt="Game 39 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="40" onclick="openModal('games', 40)">
+                    <div class="chart-header">Game 40</div>
+                    <img class="chart-image" src="charts/game_40_analysis.png" alt="Game 40 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="41" onclick="openModal('games', 41)">
+                    <div class="chart-header">Game 41</div>
+                    <img class="chart-image" src="charts/game_41_analysis.png" alt="Game 41 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="42" onclick="openModal('games', 42)">
+                    <div class="chart-header">Game 42</div>
+                    <img class="chart-image" src="charts/game_42_analysis.png" alt="Game 42 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="43" onclick="openModal('games', 43)">
+                    <div class="chart-header">Game 43</div>
+                    <img class="chart-image" src="charts/game_43_analysis.png" alt="Game 43 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="44" onclick="openModal('games', 44)">
+                    <div class="chart-header">Game 44</div>
+                    <img class="chart-image" src="charts/game_44_analysis.png" alt="Game 44 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="45" onclick="openModal('games', 45)">
+                    <div class="chart-header">Game 45</div>
+                    <img class="chart-image" src="charts/game_45_analysis.png" alt="Game 45 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="46" onclick="openModal('games', 46)">
+                    <div class="chart-header">Game 46</div>
+                    <img class="chart-image" src="charts/game_46_analysis.png" alt="Game 46 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="47" onclick="openModal('games', 47)">
+                    <div class="chart-header">Game 47</div>
+                    <img class="chart-image" src="charts/game_47_analysis.png" alt="Game 47 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="48" onclick="openModal('games', 48)">
+                    <div class="chart-header">Game 48</div>
+                    <img class="chart-image" src="charts/game_48_analysis.png" alt="Game 48 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="49" onclick="openModal('games', 49)">
+                    <div class="chart-header">Game 49</div>
+                    <img class="chart-image" src="charts/game_49_analysis.png" alt="Game 49 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="50" onclick="openModal('games', 50)">
+                    <div class="chart-header">Game 50</div>
+                    <img class="chart-image" src="charts/game_50_analysis.png" alt="Game 50 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="51" onclick="openModal('games', 51)">
+                    <div class="chart-header">Game 51</div>
+                    <img class="chart-image" src="charts/game_51_analysis.png" alt="Game 51 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="52" onclick="openModal('games', 52)">
+                    <div class="chart-header">Game 52</div>
+                    <img class="chart-image" src="charts/game_52_analysis.png" alt="Game 52 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="53" onclick="openModal('games', 53)">
+                    <div class="chart-header">Game 53</div>
+                    <img class="chart-image" src="charts/game_53_analysis.png" alt="Game 53 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="54" onclick="openModal('games', 54)">
+                    <div class="chart-header">Game 54</div>
+                    <img class="chart-image" src="charts/game_54_analysis.png" alt="Game 54 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="55" onclick="openModal('games', 55)">
+                    <div class="chart-header">Game 55</div>
+                    <img class="chart-image" src="charts/game_55_analysis.png" alt="Game 55 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="56" onclick="openModal('games', 56)">
+                    <div class="chart-header">Game 56</div>
+                    <img class="chart-image" src="charts/game_56_analysis.png" alt="Game 56 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="57" onclick="openModal('games', 57)">
+                    <div class="chart-header">Game 57</div>
+                    <img class="chart-image" src="charts/game_57_analysis.png" alt="Game 57 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="58" onclick="openModal('games', 58)">
+                    <div class="chart-header">Game 58</div>
+                    <img class="chart-image" src="charts/game_58_analysis.png" alt="Game 58 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="59" onclick="openModal('games', 59)">
+                    <div class="chart-header">Game 59</div>
+                    <img class="chart-image" src="charts/game_59_analysis.png" alt="Game 59 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="60" onclick="openModal('games', 60)">
+                    <div class="chart-header">Game 60</div>
+                    <img class="chart-image" src="charts/game_60_analysis.png" alt="Game 60 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="61" onclick="openModal('games', 61)">
+                    <div class="chart-header">Game 61</div>
+                    <img class="chart-image" src="charts/game_61_analysis.png" alt="Game 61 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="62" onclick="openModal('games', 62)">
+                    <div class="chart-header">Game 62</div>
+                    <img class="chart-image" src="charts/game_62_analysis.png" alt="Game 62 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="63" onclick="openModal('games', 63)">
+                    <div class="chart-header">Game 63</div>
+                    <img class="chart-image" src="charts/game_63_analysis.png" alt="Game 63 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="64" onclick="openModal('games', 64)">
+                    <div class="chart-header">Game 64</div>
+                    <img class="chart-image" src="charts/game_64_analysis.png" alt="Game 64 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="65" onclick="openModal('games', 65)">
+                    <div class="chart-header">Game 65</div>
+                    <img class="chart-image" src="charts/game_65_analysis.png" alt="Game 65 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="66" onclick="openModal('games', 66)">
+                    <div class="chart-header">Game 66</div>
+                    <img class="chart-image" src="charts/game_66_analysis.png" alt="Game 66 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="67" onclick="openModal('games', 67)">
+                    <div class="chart-header">Game 67</div>
+                    <img class="chart-image" src="charts/game_67_analysis.png" alt="Game 67 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="68" onclick="openModal('games', 68)">
+                    <div class="chart-header">Game 68</div>
+                    <img class="chart-image" src="charts/game_68_analysis.png" alt="Game 68 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="69" onclick="openModal('games', 69)">
+                    <div class="chart-header">Game 69</div>
+                    <img class="chart-image" src="charts/game_69_analysis.png" alt="Game 69 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="70" onclick="openModal('games', 70)">
+                    <div class="chart-header">Game 70</div>
+                    <img class="chart-image" src="charts/game_70_analysis.png" alt="Game 70 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="71" onclick="openModal('games', 71)">
+                    <div class="chart-header">Game 71</div>
+                    <img class="chart-image" src="charts/game_71_analysis.png" alt="Game 71 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="72" onclick="openModal('games', 72)">
+                    <div class="chart-header">Game 72</div>
+                    <img class="chart-image" src="charts/game_72_analysis.png" alt="Game 72 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="73" onclick="openModal('games', 73)">
+                    <div class="chart-header">Game 73</div>
+                    <img class="chart-image" src="charts/game_73_analysis.png" alt="Game 73 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="74" onclick="openModal('games', 74)">
+                    <div class="chart-header">Game 74</div>
+                    <img class="chart-image" src="charts/game_74_analysis.png" alt="Game 74 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="75" onclick="openModal('games', 75)">
+                    <div class="chart-header">Game 75</div>
+                    <img class="chart-image" src="charts/game_75_analysis.png" alt="Game 75 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="76" onclick="openModal('games', 76)">
+                    <div class="chart-header">Game 76</div>
+                    <img class="chart-image" src="charts/game_76_analysis.png" alt="Game 76 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="77" onclick="openModal('games', 77)">
+                    <div class="chart-header">Game 77</div>
+                    <img class="chart-image" src="charts/game_77_analysis.png" alt="Game 77 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="78" onclick="openModal('games', 78)">
+                    <div class="chart-header">Game 78</div>
+                    <img class="chart-image" src="charts/game_78_analysis.png" alt="Game 78 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="79" onclick="openModal('games', 79)">
+                    <div class="chart-header">Game 79</div>
+                    <img class="chart-image" src="charts/game_79_analysis.png" alt="Game 79 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="80" onclick="openModal('games', 80)">
+                    <div class="chart-header">Game 80</div>
+                    <img class="chart-image" src="charts/game_80_analysis.png" alt="Game 80 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="81" onclick="openModal('games', 81)">
+                    <div class="chart-header">Game 81</div>
+                    <img class="chart-image" src="charts/game_81_analysis.png" alt="Game 81 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="82" onclick="openModal('games', 82)">
+                    <div class="chart-header">Game 82</div>
+                    <img class="chart-image" src="charts/game_82_analysis.png" alt="Game 82 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="83" onclick="openModal('games', 83)">
+                    <div class="chart-header">Game 83</div>
+                    <img class="chart-image" src="charts/game_83_analysis.png" alt="Game 83 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="84" onclick="openModal('games', 84)">
+                    <div class="chart-header">Game 84</div>
+                    <img class="chart-image" src="charts/game_84_analysis.png" alt="Game 84 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="85" onclick="openModal('games', 85)">
+                    <div class="chart-header">Game 85</div>
+                    <img class="chart-image" src="charts/game_85_analysis.png" alt="Game 85 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="86" onclick="openModal('games', 86)">
+                    <div class="chart-header">Game 86</div>
+                    <img class="chart-image" src="charts/game_86_analysis.png" alt="Game 86 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="87" onclick="openModal('games', 87)">
+                    <div class="chart-header">Game 87</div>
+                    <img class="chart-image" src="charts/game_87_analysis.png" alt="Game 87 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="88" onclick="openModal('games', 88)">
+                    <div class="chart-header">Game 88</div>
+                    <img class="chart-image" src="charts/game_88_analysis.png" alt="Game 88 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="89" onclick="openModal('games', 89)">
+                    <div class="chart-header">Game 89</div>
+                    <img class="chart-image" src="charts/game_89_analysis.png" alt="Game 89 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="90" onclick="openModal('games', 90)">
+                    <div class="chart-header">Game 90</div>
+                    <img class="chart-image" src="charts/game_90_analysis.png" alt="Game 90 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="91" onclick="openModal('games', 91)">
+                    <div class="chart-header">Game 91</div>
+                    <img class="chart-image" src="charts/game_91_analysis.png" alt="Game 91 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="92" onclick="openModal('games', 92)">
+                    <div class="chart-header">Game 92</div>
+                    <img class="chart-image" src="charts/game_92_analysis.png" alt="Game 92 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="93" onclick="openModal('games', 93)">
+                    <div class="chart-header">Game 93</div>
+                    <img class="chart-image" src="charts/game_93_analysis.png" alt="Game 93 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="94" onclick="openModal('games', 94)">
+                    <div class="chart-header">Game 94</div>
+                    <img class="chart-image" src="charts/game_94_analysis.png" alt="Game 94 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="95" onclick="openModal('games', 95)">
+                    <div class="chart-header">Game 95</div>
+                    <img class="chart-image" src="charts/game_95_analysis.png" alt="Game 95 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="96" onclick="openModal('games', 96)">
+                    <div class="chart-header">Game 96</div>
+                    <img class="chart-image" src="charts/game_96_analysis.png" alt="Game 96 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="97" onclick="openModal('games', 97)">
+                    <div class="chart-header">Game 97</div>
+                    <img class="chart-image" src="charts/game_97_analysis.png" alt="Game 97 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="98" onclick="openModal('games', 98)">
+                    <div class="chart-header">Game 98</div>
+                    <img class="chart-image" src="charts/game_98_analysis.png" alt="Game 98 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="99" onclick="openModal('games', 99)">
+                    <div class="chart-header">Game 99</div>
+                    <img class="chart-image" src="charts/game_99_analysis.png" alt="Game 99 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="100" onclick="openModal('games', 100)">
+                    <div class="chart-header">Game 100</div>
+                    <img class="chart-image" src="charts/game_100_analysis.png" alt="Game 100 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="101" onclick="openModal('games', 101)">
+                    <div class="chart-header">Game 101</div>
+                    <img class="chart-image" src="charts/game_101_analysis.png" alt="Game 101 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="102" onclick="openModal('games', 102)">
+                    <div class="chart-header">Game 102</div>
+                    <img class="chart-image" src="charts/game_102_analysis.png" alt="Game 102 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="103" onclick="openModal('games', 103)">
+                    <div class="chart-header">Game 103</div>
+                    <img class="chart-image" src="charts/game_103_analysis.png" alt="Game 103 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="104" onclick="openModal('games', 104)">
+                    <div class="chart-header">Game 104</div>
+                    <img class="chart-image" src="charts/game_104_analysis.png" alt="Game 104 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="105" onclick="openModal('games', 105)">
+                    <div class="chart-header">Game 105</div>
+                    <img class="chart-image" src="charts/game_105_analysis.png" alt="Game 105 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="106" onclick="openModal('games', 106)">
+                    <div class="chart-header">Game 106</div>
+                    <img class="chart-image" src="charts/game_106_analysis.png" alt="Game 106 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="107" onclick="openModal('games', 107)">
+                    <div class="chart-header">Game 107</div>
+                    <img class="chart-image" src="charts/game_107_analysis.png" alt="Game 107 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="108" onclick="openModal('games', 108)">
+                    <div class="chart-header">Game 108</div>
+                    <img class="chart-image" src="charts/game_108_analysis.png" alt="Game 108 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="109" onclick="openModal('games', 109)">
+                    <div class="chart-header">Game 109</div>
+                    <img class="chart-image" src="charts/game_109_analysis.png" alt="Game 109 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="110" onclick="openModal('games', 110)">
+                    <div class="chart-header">Game 110</div>
+                    <img class="chart-image" src="charts/game_110_analysis.png" alt="Game 110 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="111" onclick="openModal('games', 111)">
+                    <div class="chart-header">Game 111</div>
+                    <img class="chart-image" src="charts/game_111_analysis.png" alt="Game 111 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="112" onclick="openModal('games', 112)">
+                    <div class="chart-header">Game 112</div>
+                    <img class="chart-image" src="charts/game_112_analysis.png" alt="Game 112 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="113" onclick="openModal('games', 113)">
+                    <div class="chart-header">Game 113</div>
+                    <img class="chart-image" src="charts/game_113_analysis.png" alt="Game 113 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="114" onclick="openModal('games', 114)">
+                    <div class="chart-header">Game 114</div>
+                    <img class="chart-image" src="charts/game_114_analysis.png" alt="Game 114 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="115" onclick="openModal('games', 115)">
+                    <div class="chart-header">Game 115</div>
+                    <img class="chart-image" src="charts/game_115_analysis.png" alt="Game 115 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="116" onclick="openModal('games', 116)">
+                    <div class="chart-header">Game 116</div>
+                    <img class="chart-image" src="charts/game_116_analysis.png" alt="Game 116 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="117" onclick="openModal('games', 117)">
+                    <div class="chart-header">Game 117</div>
+                    <img class="chart-image" src="charts/game_117_analysis.png" alt="Game 117 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="118" onclick="openModal('games', 118)">
+                    <div class="chart-header">Game 118</div>
+                    <img class="chart-image" src="charts/game_118_analysis.png" alt="Game 118 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="119" onclick="openModal('games', 119)">
+                    <div class="chart-header">Game 119</div>
+                    <img class="chart-image" src="charts/game_119_analysis.png" alt="Game 119 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="120" onclick="openModal('games', 120)">
+                    <div class="chart-header">Game 120</div>
+                    <img class="chart-image" src="charts/game_120_analysis.png" alt="Game 120 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="121" onclick="openModal('games', 121)">
+                    <div class="chart-header">Game 121</div>
+                    <img class="chart-image" src="charts/game_121_analysis.png" alt="Game 121 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="122" onclick="openModal('games', 122)">
+                    <div class="chart-header">Game 122</div>
+                    <img class="chart-image" src="charts/game_122_analysis.png" alt="Game 122 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="123" onclick="openModal('games', 123)">
+                    <div class="chart-header">Game 123</div>
+                    <img class="chart-image" src="charts/game_123_analysis.png" alt="Game 123 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="124" onclick="openModal('games', 124)">
+                    <div class="chart-header">Game 124</div>
+                    <img class="chart-image" src="charts/game_124_analysis.png" alt="Game 124 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="125" onclick="openModal('games', 125)">
+                    <div class="chart-header">Game 125</div>
+                    <img class="chart-image" src="charts/game_125_analysis.png" alt="Game 125 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="126" onclick="openModal('games', 126)">
+                    <div class="chart-header">Game 126</div>
+                    <img class="chart-image" src="charts/game_126_analysis.png" alt="Game 126 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="127" onclick="openModal('games', 127)">
+                    <div class="chart-header">Game 127</div>
+                    <img class="chart-image" src="charts/game_127_analysis.png" alt="Game 127 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="128" onclick="openModal('games', 128)">
+                    <div class="chart-header">Game 128</div>
+                    <img class="chart-image" src="charts/game_128_analysis.png" alt="Game 128 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="129" onclick="openModal('games', 129)">
+                    <div class="chart-header">Game 129</div>
+                    <img class="chart-image" src="charts/game_129_analysis.png" alt="Game 129 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="130" onclick="openModal('games', 130)">
+                    <div class="chart-header">Game 130</div>
+                    <img class="chart-image" src="charts/game_130_analysis.png" alt="Game 130 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="131" onclick="openModal('games', 131)">
+                    <div class="chart-header">Game 131</div>
+                    <img class="chart-image" src="charts/game_131_analysis.png" alt="Game 131 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="132" onclick="openModal('games', 132)">
+                    <div class="chart-header">Game 132</div>
+                    <img class="chart-image" src="charts/game_132_analysis.png" alt="Game 132 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="133" onclick="openModal('games', 133)">
+                    <div class="chart-header">Game 133</div>
+                    <img class="chart-image" src="charts/game_133_analysis.png" alt="Game 133 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="134" onclick="openModal('games', 134)">
+                    <div class="chart-header">Game 134</div>
+                    <img class="chart-image" src="charts/game_134_analysis.png" alt="Game 134 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="135" onclick="openModal('games', 135)">
+                    <div class="chart-header">Game 135</div>
+                    <img class="chart-image" src="charts/game_135_analysis.png" alt="Game 135 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="136" onclick="openModal('games', 136)">
+                    <div class="chart-header">Game 136</div>
+                    <img class="chart-image" src="charts/game_136_analysis.png" alt="Game 136 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="137" onclick="openModal('games', 137)">
+                    <div class="chart-header">Game 137</div>
+                    <img class="chart-image" src="charts/game_137_analysis.png" alt="Game 137 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="138" onclick="openModal('games', 138)">
+                    <div class="chart-header">Game 138</div>
+                    <img class="chart-image" src="charts/game_138_analysis.png" alt="Game 138 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="139" onclick="openModal('games', 139)">
+                    <div class="chart-header">Game 139</div>
+                    <img class="chart-image" src="charts/game_139_analysis.png" alt="Game 139 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="140" onclick="openModal('games', 140)">
+                    <div class="chart-header">Game 140</div>
+                    <img class="chart-image" src="charts/game_140_analysis.png" alt="Game 140 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="141" onclick="openModal('games', 141)">
+                    <div class="chart-header">Game 141</div>
+                    <img class="chart-image" src="charts/game_141_analysis.png" alt="Game 141 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="142" onclick="openModal('games', 142)">
+                    <div class="chart-header">Game 142</div>
+                    <img class="chart-image" src="charts/game_142_analysis.png" alt="Game 142 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="143" onclick="openModal('games', 143)">
+                    <div class="chart-header">Game 143</div>
+                    <img class="chart-image" src="charts/game_143_analysis.png" alt="Game 143 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="144" onclick="openModal('games', 144)">
+                    <div class="chart-header">Game 144</div>
+                    <img class="chart-image" src="charts/game_144_analysis.png" alt="Game 144 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="145" onclick="openModal('games', 145)">
+                    <div class="chart-header">Game 145</div>
+                    <img class="chart-image" src="charts/game_145_analysis.png" alt="Game 145 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="146" onclick="openModal('games', 146)">
+                    <div class="chart-header">Game 146</div>
+                    <img class="chart-image" src="charts/game_146_analysis.png" alt="Game 146 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="147" onclick="openModal('games', 147)">
+                    <div class="chart-header">Game 147</div>
+                    <img class="chart-image" src="charts/game_147_analysis.png" alt="Game 147 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="148" onclick="openModal('games', 148)">
+                    <div class="chart-header">Game 148</div>
+                    <img class="chart-image" src="charts/game_148_analysis.png" alt="Game 148 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="149" onclick="openModal('games', 149)">
+                    <div class="chart-header">Game 149</div>
+                    <img class="chart-image" src="charts/game_149_analysis.png" alt="Game 149 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="150" onclick="openModal('games', 150)">
+                    <div class="chart-header">Game 150</div>
+                    <img class="chart-image" src="charts/game_150_analysis.png" alt="Game 150 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="151" onclick="openModal('games', 151)">
+                    <div class="chart-header">Game 151</div>
+                    <img class="chart-image" src="charts/game_151_analysis.png" alt="Game 151 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="152" onclick="openModal('games', 152)">
+                    <div class="chart-header">Game 152</div>
+                    <img class="chart-image" src="charts/game_152_analysis.png" alt="Game 152 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="153" onclick="openModal('games', 153)">
+                    <div class="chart-header">Game 153</div>
+                    <img class="chart-image" src="charts/game_153_analysis.png" alt="Game 153 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="154" onclick="openModal('games', 154)">
+                    <div class="chart-header">Game 154</div>
+                    <img class="chart-image" src="charts/game_154_analysis.png" alt="Game 154 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="155" onclick="openModal('games', 155)">
+                    <div class="chart-header">Game 155</div>
+                    <img class="chart-image" src="charts/game_155_analysis.png" alt="Game 155 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="156" onclick="openModal('games', 156)">
+                    <div class="chart-header">Game 156</div>
+                    <img class="chart-image" src="charts/game_156_analysis.png" alt="Game 156 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="157" onclick="openModal('games', 157)">
+                    <div class="chart-header">Game 157</div>
+                    <img class="chart-image" src="charts/game_157_analysis.png" alt="Game 157 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="158" onclick="openModal('games', 158)">
+                    <div class="chart-header">Game 158</div>
+                    <img class="chart-image" src="charts/game_158_analysis.png" alt="Game 158 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="159" onclick="openModal('games', 159)">
+                    <div class="chart-header">Game 159</div>
+                    <img class="chart-image" src="charts/game_159_analysis.png" alt="Game 159 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="160" onclick="openModal('games', 160)">
+                    <div class="chart-header">Game 160</div>
+                    <img class="chart-image" src="charts/game_160_analysis.png" alt="Game 160 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="161" onclick="openModal('games', 161)">
+                    <div class="chart-header">Game 161</div>
+                    <img class="chart-image" src="charts/game_161_analysis.png" alt="Game 161 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="162" onclick="openModal('games', 162)">
+                    <div class="chart-header">Game 162</div>
+                    <img class="chart-image" src="charts/game_162_analysis.png" alt="Game 162 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="163" onclick="openModal('games', 163)">
+                    <div class="chart-header">Game 163</div>
+                    <img class="chart-image" src="charts/game_163_analysis.png" alt="Game 163 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="164" onclick="openModal('games', 164)">
+                    <div class="chart-header">Game 164</div>
+                    <img class="chart-image" src="charts/game_164_analysis.png" alt="Game 164 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="165" onclick="openModal('games', 165)">
+                    <div class="chart-header">Game 165</div>
+                    <img class="chart-image" src="charts/game_165_analysis.png" alt="Game 165 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="166" onclick="openModal('games', 166)">
+                    <div class="chart-header">Game 166</div>
+                    <img class="chart-image" src="charts/game_166_analysis.png" alt="Game 166 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="167" onclick="openModal('games', 167)">
+                    <div class="chart-header">Game 167</div>
+                    <img class="chart-image" src="charts/game_167_analysis.png" alt="Game 167 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="168" onclick="openModal('games', 168)">
+                    <div class="chart-header">Game 168</div>
+                    <img class="chart-image" src="charts/game_168_analysis.png" alt="Game 168 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="169" onclick="openModal('games', 169)">
+                    <div class="chart-header">Game 169</div>
+                    <img class="chart-image" src="charts/game_169_analysis.png" alt="Game 169 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="170" onclick="openModal('games', 170)">
+                    <div class="chart-header">Game 170</div>
+                    <img class="chart-image" src="charts/game_170_analysis.png" alt="Game 170 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="171" onclick="openModal('games', 171)">
+                    <div class="chart-header">Game 171</div>
+                    <img class="chart-image" src="charts/game_171_analysis.png" alt="Game 171 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="172" onclick="openModal('games', 172)">
+                    <div class="chart-header">Game 172</div>
+                    <img class="chart-image" src="charts/game_172_analysis.png" alt="Game 172 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="173" onclick="openModal('games', 173)">
+                    <div class="chart-header">Game 173</div>
+                    <img class="chart-image" src="charts/game_173_analysis.png" alt="Game 173 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="174" onclick="openModal('games', 174)">
+                    <div class="chart-header">Game 174</div>
+                    <img class="chart-image" src="charts/game_174_analysis.png" alt="Game 174 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="175" onclick="openModal('games', 175)">
+                    <div class="chart-header">Game 175</div>
+                    <img class="chart-image" src="charts/game_175_analysis.png" alt="Game 175 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="176" onclick="openModal('games', 176)">
+                    <div class="chart-header">Game 176</div>
+                    <img class="chart-image" src="charts/game_176_analysis.png" alt="Game 176 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="177" onclick="openModal('games', 177)">
+                    <div class="chart-header">Game 177</div>
+                    <img class="chart-image" src="charts/game_177_analysis.png" alt="Game 177 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="178" onclick="openModal('games', 178)">
+                    <div class="chart-header">Game 178</div>
+                    <img class="chart-image" src="charts/game_178_analysis.png" alt="Game 178 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="179" onclick="openModal('games', 179)">
+                    <div class="chart-header">Game 179</div>
+                    <img class="chart-image" src="charts/game_179_analysis.png" alt="Game 179 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="180" onclick="openModal('games', 180)">
+                    <div class="chart-header">Game 180</div>
+                    <img class="chart-image" src="charts/game_180_analysis.png" alt="Game 180 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="181" onclick="openModal('games', 181)">
+                    <div class="chart-header">Game 181</div>
+                    <img class="chart-image" src="charts/game_181_analysis.png" alt="Game 181 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="182" onclick="openModal('games', 182)">
+                    <div class="chart-header">Game 182</div>
+                    <img class="chart-image" src="charts/game_182_analysis.png" alt="Game 182 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="183" onclick="openModal('games', 183)">
+                    <div class="chart-header">Game 183</div>
+                    <img class="chart-image" src="charts/game_183_analysis.png" alt="Game 183 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="184" onclick="openModal('games', 184)">
+                    <div class="chart-header">Game 184</div>
+                    <img class="chart-image" src="charts/game_184_analysis.png" alt="Game 184 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="185" onclick="openModal('games', 185)">
+                    <div class="chart-header">Game 185</div>
+                    <img class="chart-image" src="charts/game_185_analysis.png" alt="Game 185 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="186" onclick="openModal('games', 186)">
+                    <div class="chart-header">Game 186</div>
+                    <img class="chart-image" src="charts/game_186_analysis.png" alt="Game 186 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="187" onclick="openModal('games', 187)">
+                    <div class="chart-header">Game 187</div>
+                    <img class="chart-image" src="charts/game_187_analysis.png" alt="Game 187 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="188" onclick="openModal('games', 188)">
+                    <div class="chart-header">Game 188</div>
+                    <img class="chart-image" src="charts/game_188_analysis.png" alt="Game 188 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="189" onclick="openModal('games', 189)">
+                    <div class="chart-header">Game 189</div>
+                    <img class="chart-image" src="charts/game_189_analysis.png" alt="Game 189 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="190" onclick="openModal('games', 190)">
+                    <div class="chart-header">Game 190</div>
+                    <img class="chart-image" src="charts/game_190_analysis.png" alt="Game 190 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="191" onclick="openModal('games', 191)">
+                    <div class="chart-header">Game 191</div>
+                    <img class="chart-image" src="charts/game_191_analysis.png" alt="Game 191 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="192" onclick="openModal('games', 192)">
+                    <div class="chart-header">Game 192</div>
+                    <img class="chart-image" src="charts/game_192_analysis.png" alt="Game 192 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="193" onclick="openModal('games', 193)">
+                    <div class="chart-header">Game 193</div>
+                    <img class="chart-image" src="charts/game_193_analysis.png" alt="Game 193 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="194" onclick="openModal('games', 194)">
+                    <div class="chart-header">Game 194</div>
+                    <img class="chart-image" src="charts/game_194_analysis.png" alt="Game 194 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="195" onclick="openModal('games', 195)">
+                    <div class="chart-header">Game 195</div>
+                    <img class="chart-image" src="charts/game_195_analysis.png" alt="Game 195 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="196" onclick="openModal('games', 196)">
+                    <div class="chart-header">Game 196</div>
+                    <img class="chart-image" src="charts/game_196_analysis.png" alt="Game 196 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="197" onclick="openModal('games', 197)">
+                    <div class="chart-header">Game 197</div>
+                    <img class="chart-image" src="charts/game_197_analysis.png" alt="Game 197 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="198" onclick="openModal('games', 198)">
+                    <div class="chart-header">Game 198</div>
+                    <img class="chart-image" src="charts/game_198_analysis.png" alt="Game 198 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="199" onclick="openModal('games', 199)">
+                    <div class="chart-header">Game 199</div>
+                    <img class="chart-image" src="charts/game_199_analysis.png" alt="Game 199 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="200" onclick="openModal('games', 200)">
+                    <div class="chart-header">Game 200</div>
+                    <img class="chart-image" src="charts/game_200_analysis.png" alt="Game 200 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="201" onclick="openModal('games', 201)">
+                    <div class="chart-header">Game 201</div>
+                    <img class="chart-image" src="charts/game_201_analysis.png" alt="Game 201 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="202" onclick="openModal('games', 202)">
+                    <div class="chart-header">Game 202</div>
+                    <img class="chart-image" src="charts/game_202_analysis.png" alt="Game 202 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="203" onclick="openModal('games', 203)">
+                    <div class="chart-header">Game 203</div>
+                    <img class="chart-image" src="charts/game_203_analysis.png" alt="Game 203 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="204" onclick="openModal('games', 204)">
+                    <div class="chart-header">Game 204</div>
+                    <img class="chart-image" src="charts/game_204_analysis.png" alt="Game 204 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="205" onclick="openModal('games', 205)">
+                    <div class="chart-header">Game 205</div>
+                    <img class="chart-image" src="charts/game_205_analysis.png" alt="Game 205 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="206" onclick="openModal('games', 206)">
+                    <div class="chart-header">Game 206</div>
+                    <img class="chart-image" src="charts/game_206_analysis.png" alt="Game 206 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="207" onclick="openModal('games', 207)">
+                    <div class="chart-header">Game 207</div>
+                    <img class="chart-image" src="charts/game_207_analysis.png" alt="Game 207 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="208" onclick="openModal('games', 208)">
+                    <div class="chart-header">Game 208</div>
+                    <img class="chart-image" src="charts/game_208_analysis.png" alt="Game 208 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="209" onclick="openModal('games', 209)">
+                    <div class="chart-header">Game 209</div>
+                    <img class="chart-image" src="charts/game_209_analysis.png" alt="Game 209 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="210" onclick="openModal('games', 210)">
+                    <div class="chart-header">Game 210</div>
+                    <img class="chart-image" src="charts/game_210_analysis.png" alt="Game 210 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="211" onclick="openModal('games', 211)">
+                    <div class="chart-header">Game 211</div>
+                    <img class="chart-image" src="charts/game_211_analysis.png" alt="Game 211 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="212" onclick="openModal('games', 212)">
+                    <div class="chart-header">Game 212</div>
+                    <img class="chart-image" src="charts/game_212_analysis.png" alt="Game 212 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="213" onclick="openModal('games', 213)">
+                    <div class="chart-header">Game 213</div>
+                    <img class="chart-image" src="charts/game_213_analysis.png" alt="Game 213 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="214" onclick="openModal('games', 214)">
+                    <div class="chart-header">Game 214</div>
+                    <img class="chart-image" src="charts/game_214_analysis.png" alt="Game 214 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="215" onclick="openModal('games', 215)">
+                    <div class="chart-header">Game 215</div>
+                    <img class="chart-image" src="charts/game_215_analysis.png" alt="Game 215 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="216" onclick="openModal('games', 216)">
+                    <div class="chart-header">Game 216</div>
+                    <img class="chart-image" src="charts/game_216_analysis.png" alt="Game 216 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="217" onclick="openModal('games', 217)">
+                    <div class="chart-header">Game 217</div>
+                    <img class="chart-image" src="charts/game_217_analysis.png" alt="Game 217 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="218" onclick="openModal('games', 218)">
+                    <div class="chart-header">Game 218</div>
+                    <img class="chart-image" src="charts/game_218_analysis.png" alt="Game 218 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="219" onclick="openModal('games', 219)">
+                    <div class="chart-header">Game 219</div>
+                    <img class="chart-image" src="charts/game_219_analysis.png" alt="Game 219 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="220" onclick="openModal('games', 220)">
+                    <div class="chart-header">Game 220</div>
+                    <img class="chart-image" src="charts/game_220_analysis.png" alt="Game 220 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="221" onclick="openModal('games', 221)">
+                    <div class="chart-header">Game 221</div>
+                    <img class="chart-image" src="charts/game_221_analysis.png" alt="Game 221 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="222" onclick="openModal('games', 222)">
+                    <div class="chart-header">Game 222</div>
+                    <img class="chart-image" src="charts/game_222_analysis.png" alt="Game 222 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="223" onclick="openModal('games', 223)">
+                    <div class="chart-header">Game 223</div>
+                    <img class="chart-image" src="charts/game_223_analysis.png" alt="Game 223 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="224" onclick="openModal('games', 224)">
+                    <div class="chart-header">Game 224</div>
+                    <img class="chart-image" src="charts/game_224_analysis.png" alt="Game 224 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="225" onclick="openModal('games', 225)">
+                    <div class="chart-header">Game 225</div>
+                    <img class="chart-image" src="charts/game_225_analysis.png" alt="Game 225 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="226" onclick="openModal('games', 226)">
+                    <div class="chart-header">Game 226</div>
+                    <img class="chart-image" src="charts/game_226_analysis.png" alt="Game 226 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="227" onclick="openModal('games', 227)">
+                    <div class="chart-header">Game 227</div>
+                    <img class="chart-image" src="charts/game_227_analysis.png" alt="Game 227 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="228" onclick="openModal('games', 228)">
+                    <div class="chart-header">Game 228</div>
+                    <img class="chart-image" src="charts/game_228_analysis.png" alt="Game 228 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="229" onclick="openModal('games', 229)">
+                    <div class="chart-header">Game 229</div>
+                    <img class="chart-image" src="charts/game_229_analysis.png" alt="Game 229 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="230" onclick="openModal('games', 230)">
+                    <div class="chart-header">Game 230</div>
+                    <img class="chart-image" src="charts/game_230_analysis.png" alt="Game 230 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="231" onclick="openModal('games', 231)">
+                    <div class="chart-header">Game 231</div>
+                    <img class="chart-image" src="charts/game_231_analysis.png" alt="Game 231 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="232" onclick="openModal('games', 232)">
+                    <div class="chart-header">Game 232</div>
+                    <img class="chart-image" src="charts/game_232_analysis.png" alt="Game 232 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="233" onclick="openModal('games', 233)">
+                    <div class="chart-header">Game 233</div>
+                    <img class="chart-image" src="charts/game_233_analysis.png" alt="Game 233 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="234" onclick="openModal('games', 234)">
+                    <div class="chart-header">Game 234</div>
+                    <img class="chart-image" src="charts/game_234_analysis.png" alt="Game 234 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="235" onclick="openModal('games', 235)">
+                    <div class="chart-header">Game 235</div>
+                    <img class="chart-image" src="charts/game_235_analysis.png" alt="Game 235 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="236" onclick="openModal('games', 236)">
+                    <div class="chart-header">Game 236</div>
+                    <img class="chart-image" src="charts/game_236_analysis.png" alt="Game 236 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="237" onclick="openModal('games', 237)">
+                    <div class="chart-header">Game 237</div>
+                    <img class="chart-image" src="charts/game_237_analysis.png" alt="Game 237 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="238" onclick="openModal('games', 238)">
+                    <div class="chart-header">Game 238</div>
+                    <img class="chart-image" src="charts/game_238_analysis.png" alt="Game 238 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="239" onclick="openModal('games', 239)">
+                    <div class="chart-header">Game 239</div>
+                    <img class="chart-image" src="charts/game_239_analysis.png" alt="Game 239 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="240" onclick="openModal('games', 240)">
+                    <div class="chart-header">Game 240</div>
+                    <img class="chart-image" src="charts/game_240_analysis.png" alt="Game 240 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="241" onclick="openModal('games', 241)">
+                    <div class="chart-header">Game 241</div>
+                    <img class="chart-image" src="charts/game_241_analysis.png" alt="Game 241 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="242" onclick="openModal('games', 242)">
+                    <div class="chart-header">Game 242</div>
+                    <img class="chart-image" src="charts/game_242_analysis.png" alt="Game 242 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="243" onclick="openModal('games', 243)">
+                    <div class="chart-header">Game 243</div>
+                    <img class="chart-image" src="charts/game_243_analysis.png" alt="Game 243 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="244" onclick="openModal('games', 244)">
+                    <div class="chart-header">Game 244</div>
+                    <img class="chart-image" src="charts/game_244_analysis.png" alt="Game 244 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="245" onclick="openModal('games', 245)">
+                    <div class="chart-header">Game 245</div>
+                    <img class="chart-image" src="charts/game_245_analysis.png" alt="Game 245 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="246" onclick="openModal('games', 246)">
+                    <div class="chart-header">Game 246</div>
+                    <img class="chart-image" src="charts/game_246_analysis.png" alt="Game 246 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="247" onclick="openModal('games', 247)">
+                    <div class="chart-header">Game 247</div>
+                    <img class="chart-image" src="charts/game_247_analysis.png" alt="Game 247 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="248" onclick="openModal('games', 248)">
+                    <div class="chart-header">Game 248</div>
+                    <img class="chart-image" src="charts/game_248_analysis.png" alt="Game 248 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="249" onclick="openModal('games', 249)">
+                    <div class="chart-header">Game 249</div>
+                    <img class="chart-image" src="charts/game_249_analysis.png" alt="Game 249 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="250" onclick="openModal('games', 250)">
+                    <div class="chart-header">Game 250</div>
+                    <img class="chart-image" src="charts/game_250_analysis.png" alt="Game 250 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="251" onclick="openModal('games', 251)">
+                    <div class="chart-header">Game 251</div>
+                    <img class="chart-image" src="charts/game_251_analysis.png" alt="Game 251 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="252" onclick="openModal('games', 252)">
+                    <div class="chart-header">Game 252</div>
+                    <img class="chart-image" src="charts/game_252_analysis.png" alt="Game 252 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="253" onclick="openModal('games', 253)">
+                    <div class="chart-header">Game 253</div>
+                    <img class="chart-image" src="charts/game_253_analysis.png" alt="Game 253 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="254" onclick="openModal('games', 254)">
+                    <div class="chart-header">Game 254</div>
+                    <img class="chart-image" src="charts/game_254_analysis.png" alt="Game 254 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="255" onclick="openModal('games', 255)">
+                    <div class="chart-header">Game 255</div>
+                    <img class="chart-image" src="charts/game_255_analysis.png" alt="Game 255 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="256" onclick="openModal('games', 256)">
+                    <div class="chart-header">Game 256</div>
+                    <img class="chart-image" src="charts/game_256_analysis.png" alt="Game 256 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="257" onclick="openModal('games', 257)">
+                    <div class="chart-header">Game 257</div>
+                    <img class="chart-image" src="charts/game_257_analysis.png" alt="Game 257 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="258" onclick="openModal('games', 258)">
+                    <div class="chart-header">Game 258</div>
+                    <img class="chart-image" src="charts/game_258_analysis.png" alt="Game 258 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="259" onclick="openModal('games', 259)">
+                    <div class="chart-header">Game 259</div>
+                    <img class="chart-image" src="charts/game_259_analysis.png" alt="Game 259 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="260" onclick="openModal('games', 260)">
+                    <div class="chart-header">Game 260</div>
+                    <img class="chart-image" src="charts/game_260_analysis.png" alt="Game 260 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="261" onclick="openModal('games', 261)">
+                    <div class="chart-header">Game 261</div>
+                    <img class="chart-image" src="charts/game_261_analysis.png" alt="Game 261 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="262" onclick="openModal('games', 262)">
+                    <div class="chart-header">Game 262</div>
+                    <img class="chart-image" src="charts/game_262_analysis.png" alt="Game 262 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="263" onclick="openModal('games', 263)">
+                    <div class="chart-header">Game 263</div>
+                    <img class="chart-image" src="charts/game_263_analysis.png" alt="Game 263 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="264" onclick="openModal('games', 264)">
+                    <div class="chart-header">Game 264</div>
+                    <img class="chart-image" src="charts/game_264_analysis.png" alt="Game 264 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="265" onclick="openModal('games', 265)">
+                    <div class="chart-header">Game 265</div>
+                    <img class="chart-image" src="charts/game_265_analysis.png" alt="Game 265 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="266" onclick="openModal('games', 266)">
+                    <div class="chart-header">Game 266</div>
+                    <img class="chart-image" src="charts/game_266_analysis.png" alt="Game 266 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="267" onclick="openModal('games', 267)">
+                    <div class="chart-header">Game 267</div>
+                    <img class="chart-image" src="charts/game_267_analysis.png" alt="Game 267 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="268" onclick="openModal('games', 268)">
+                    <div class="chart-header">Game 268</div>
+                    <img class="chart-image" src="charts/game_268_analysis.png" alt="Game 268 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="269" onclick="openModal('games', 269)">
+                    <div class="chart-header">Game 269</div>
+                    <img class="chart-image" src="charts/game_269_analysis.png" alt="Game 269 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="270" onclick="openModal('games', 270)">
+                    <div class="chart-header">Game 270</div>
+                    <img class="chart-image" src="charts/game_270_analysis.png" alt="Game 270 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="271" onclick="openModal('games', 271)">
+                    <div class="chart-header">Game 271</div>
+                    <img class="chart-image" src="charts/game_271_analysis.png" alt="Game 271 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="272" onclick="openModal('games', 272)">
+                    <div class="chart-header">Game 272</div>
+                    <img class="chart-image" src="charts/game_272_analysis.png" alt="Game 272 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="273" onclick="openModal('games', 273)">
+                    <div class="chart-header">Game 273</div>
+                    <img class="chart-image" src="charts/game_273_analysis.png" alt="Game 273 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="274" onclick="openModal('games', 274)">
+                    <div class="chart-header">Game 274</div>
+                    <img class="chart-image" src="charts/game_274_analysis.png" alt="Game 274 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="275" onclick="openModal('games', 275)">
+                    <div class="chart-header">Game 275</div>
+                    <img class="chart-image" src="charts/game_275_analysis.png" alt="Game 275 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="276" onclick="openModal('games', 276)">
+                    <div class="chart-header">Game 276</div>
+                    <img class="chart-image" src="charts/game_276_analysis.png" alt="Game 276 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="277" onclick="openModal('games', 277)">
+                    <div class="chart-header">Game 277</div>
+                    <img class="chart-image" src="charts/game_277_analysis.png" alt="Game 277 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="278" onclick="openModal('games', 278)">
+                    <div class="chart-header">Game 278</div>
+                    <img class="chart-image" src="charts/game_278_analysis.png" alt="Game 278 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="279" onclick="openModal('games', 279)">
+                    <div class="chart-header">Game 279</div>
+                    <img class="chart-image" src="charts/game_279_analysis.png" alt="Game 279 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="280" onclick="openModal('games', 280)">
+                    <div class="chart-header">Game 280</div>
+                    <img class="chart-image" src="charts/game_280_analysis.png" alt="Game 280 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="281" onclick="openModal('games', 281)">
+                    <div class="chart-header">Game 281</div>
+                    <img class="chart-image" src="charts/game_281_analysis.png" alt="Game 281 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="282" onclick="openModal('games', 282)">
+                    <div class="chart-header">Game 282</div>
+                    <img class="chart-image" src="charts/game_282_analysis.png" alt="Game 282 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="283" onclick="openModal('games', 283)">
+                    <div class="chart-header">Game 283</div>
+                    <img class="chart-image" src="charts/game_283_analysis.png" alt="Game 283 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="284" onclick="openModal('games', 284)">
+                    <div class="chart-header">Game 284</div>
+                    <img class="chart-image" src="charts/game_284_analysis.png" alt="Game 284 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="285" onclick="openModal('games', 285)">
+                    <div class="chart-header">Game 285</div>
+                    <img class="chart-image" src="charts/game_285_analysis.png" alt="Game 285 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="286" onclick="openModal('games', 286)">
+                    <div class="chart-header">Game 286</div>
+                    <img class="chart-image" src="charts/game_286_analysis.png" alt="Game 286 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="287" onclick="openModal('games', 287)">
+                    <div class="chart-header">Game 287</div>
+                    <img class="chart-image" src="charts/game_287_analysis.png" alt="Game 287 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="288" onclick="openModal('games', 288)">
+                    <div class="chart-header">Game 288</div>
+                    <img class="chart-image" src="charts/game_288_analysis.png" alt="Game 288 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="289" onclick="openModal('games', 289)">
+                    <div class="chart-header">Game 289</div>
+                    <img class="chart-image" src="charts/game_289_analysis.png" alt="Game 289 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="290" onclick="openModal('games', 290)">
+                    <div class="chart-header">Game 290</div>
+                    <img class="chart-image" src="charts/game_290_analysis.png" alt="Game 290 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="291" onclick="openModal('games', 291)">
+                    <div class="chart-header">Game 291</div>
+                    <img class="chart-image" src="charts/game_291_analysis.png" alt="Game 291 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="292" onclick="openModal('games', 292)">
+                    <div class="chart-header">Game 292</div>
+                    <img class="chart-image" src="charts/game_292_analysis.png" alt="Game 292 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="293" onclick="openModal('games', 293)">
+                    <div class="chart-header">Game 293</div>
+                    <img class="chart-image" src="charts/game_293_analysis.png" alt="Game 293 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="294" onclick="openModal('games', 294)">
+                    <div class="chart-header">Game 294</div>
+                    <img class="chart-image" src="charts/game_294_analysis.png" alt="Game 294 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="295" onclick="openModal('games', 295)">
+                    <div class="chart-header">Game 295</div>
+                    <img class="chart-image" src="charts/game_295_analysis.png" alt="Game 295 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="296" onclick="openModal('games', 296)">
+                    <div class="chart-header">Game 296</div>
+                    <img class="chart-image" src="charts/game_296_analysis.png" alt="Game 296 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="297" onclick="openModal('games', 297)">
+                    <div class="chart-header">Game 297</div>
+                    <img class="chart-image" src="charts/game_297_analysis.png" alt="Game 297 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="298" onclick="openModal('games', 298)">
+                    <div class="chart-header">Game 298</div>
+                    <img class="chart-image" src="charts/game_298_analysis.png" alt="Game 298 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="299" onclick="openModal('games', 299)">
+                    <div class="chart-header">Game 299</div>
+                    <img class="chart-image" src="charts/game_299_analysis.png" alt="Game 299 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="300" onclick="openModal('games', 300)">
+                    <div class="chart-header">Game 300</div>
+                    <img class="chart-image" src="charts/game_300_analysis.png" alt="Game 300 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="301" onclick="openModal('games', 301)">
+                    <div class="chart-header">Game 301</div>
+                    <img class="chart-image" src="charts/game_301_analysis.png" alt="Game 301 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="302" onclick="openModal('games', 302)">
+                    <div class="chart-header">Game 302</div>
+                    <img class="chart-image" src="charts/game_302_analysis.png" alt="Game 302 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="303" onclick="openModal('games', 303)">
+                    <div class="chart-header">Game 303</div>
+                    <img class="chart-image" src="charts/game_303_analysis.png" alt="Game 303 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="304" onclick="openModal('games', 304)">
+                    <div class="chart-header">Game 304</div>
+                    <img class="chart-image" src="charts/game_304_analysis.png" alt="Game 304 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="305" onclick="openModal('games', 305)">
+                    <div class="chart-header">Game 305</div>
+                    <img class="chart-image" src="charts/game_305_analysis.png" alt="Game 305 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="306" onclick="openModal('games', 306)">
+                    <div class="chart-header">Game 306</div>
+                    <img class="chart-image" src="charts/game_306_analysis.png" alt="Game 306 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="307" onclick="openModal('games', 307)">
+                    <div class="chart-header">Game 307</div>
+                    <img class="chart-image" src="charts/game_307_analysis.png" alt="Game 307 Analysis" />
+                </div>
+
+                <div class="chart-card" data-game="308" onclick="openModal('games', 308)">
+                    <div class="chart-header">Game 308</div>
+                    <img class="chart-image" src="charts/game_308_analysis.png" alt="Game 308 Analysis" />
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Characters Tab -->
+        <div id="characters-tab" class="tab-content">
+            <div class="controls">
+                <div class="control-group">
+                    <label>View:</label>
+                    <select id="view-mode-characters" onchange="toggleViewMode('characters')">
+                        <option value="grid">Grid View</option>
+                        <option value="single">Single Column</option>
+                    </select>
+
+                    <label>Sort By:</label>
+                    <select id="char-sort" onchange="sortCharacters()">
+                        <option value="name">Name</option>
+                        <option value="wins">Win Rate (coming soon)</option>
+                    </select>
+
+                    <button onclick="clearFilter('characters')">Show All</button>
+                </div>
+            </div>
+
+            <div id="characters-gallery" class="gallery">
+
+                <div class="chart-card" data-character="Centurion Maximus" onclick="openModal('characters', 'Centurion Maximus')">
+                    <div class="chart-header">Centurion Maximus</div>
+                    <img class="chart-image" src="charts_characters/Centurion_Maximus_analysis.png" alt="Centurion Maximus Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Erik the Timewalker" onclick="openModal('characters', 'Erik the Timewalker')">
+                    <div class="chart-header">Erik the Timewalker</div>
+                    <img class="chart-image" src="charts_characters/Erik_the_Timewalker_analysis.png" alt="Erik the Timewalker Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="First Harvester" onclick="openModal('characters', 'First Harvester')">
+                    <div class="chart-header">First Harvester</div>
+                    <img class="chart-image" src="charts_characters/First_Harvester_analysis.png" alt="First Harvester Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Grok the Swift" onclick="openModal('characters', 'Grok the Swift')">
+                    <div class="chart-header">Grok the Swift</div>
+                    <img class="chart-image" src="charts_characters/Grok_the_Swift_analysis.png" alt="Grok the Swift Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Ice Stalker" onclick="openModal('characters', 'Ice Stalker')">
+                    <div class="chart-header">Ice Stalker</div>
+                    <img class="chart-image" src="charts_characters/Ice_Stalker_analysis.png" alt="Ice Stalker Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Imhoteps Heir" onclick="openModal('characters', 'Imhoteps Heir')">
+                    <div class="chart-header">Imhoteps Heir</div>
+                    <img class="chart-image" src="charts_characters/Imhoteps_Heir_analysis.png" alt="Imhoteps Heir Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Inspector Paradox" onclick="openModal('characters', 'Inspector Paradox')">
+                    <div class="chart-header">Inspector Paradox</div>
+                    <img class="chart-image" src="charts_characters/Inspector_Paradox_analysis.png" alt="Inspector Paradox Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Keeper of Records" onclick="openModal('characters', 'Keeper of Records')">
+                    <div class="chart-header">Keeper of Records</div>
+                    <img class="chart-image" src="charts_characters/Keeper_of_Records_analysis.png" alt="Keeper of Records Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Leonardos Apprentice" onclick="openModal('characters', 'Leonardos Apprentice')">
+                    <div class="chart-header">Leonardos Apprentice</div>
+                    <img class="chart-image" src="charts_characters/Leonardos_Apprentice_analysis.png" alt="Leonardos Apprentice Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Liberator" onclick="openModal('characters', 'Liberator')">
+                    <div class="chart-header">Liberator</div>
+                    <img class="chart-image" src="charts_characters/Liberator_analysis.png" alt="Liberator Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Merchant of Time" onclick="openModal('characters', 'Merchant of Time')">
+                    <div class="chart-header">Merchant of Time</div>
+                    <img class="chart-image" src="charts_characters/Merchant_of_Time_analysis.png" alt="Merchant of Time Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Neon Flash" onclick="openModal('characters', 'Neon Flash')">
+                    <div class="chart-header">Neon Flash</div>
+                    <img class="chart-image" src="charts_characters/Neon_Flash_analysis.png" alt="Neon Flash Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Nova Pioneer" onclick="openModal('characters', 'Nova Pioneer')">
+                    <div class="chart-header">Nova Pioneer</div>
+                    <img class="chart-image" src="charts_characters/Nova_Pioneer_analysis.png" alt="Nova Pioneer Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Paradox Weaver" onclick="openModal('characters', 'Paradox Weaver')">
+                    <div class="chart-header">Paradox Weaver</div>
+                    <img class="chart-image" src="charts_characters/Paradox_Weaver_analysis.png" alt="Paradox Weaver Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Pythia the Seer" onclick="openModal('characters', 'Pythia the Seer')">
+                    <div class="chart-header">Pythia the Seer</div>
+                    <img class="chart-image" src="charts_characters/Pythia_the_Seer_analysis.png" alt="Pythia the Seer Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Quantum Chorus" onclick="openModal('characters', 'Quantum Chorus')">
+                    <div class="chart-header">Quantum Chorus</div>
+                    <img class="chart-image" src="charts_characters/Quantum_Chorus_analysis.png" alt="Quantum Chorus Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Quick Draw Quinn" onclick="openModal('characters', 'Quick Draw Quinn')">
+                    <div class="chart-header">Quick Draw Quinn</div>
+                    <img class="chart-image" src="charts_characters/Quick_Draw_Quinn_analysis.png" alt="Quick Draw Quinn Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Steam Baroness" onclick="openModal('characters', 'Steam Baroness')">
+                    <div class="chart-header">Steam Baroness</div>
+                    <img class="chart-image" src="charts_characters/Steam_Baroness_analysis.png" alt="Steam Baroness Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Stellar Shepherd" onclick="openModal('characters', 'Stellar Shepherd')">
+                    <div class="chart-header">Stellar Shepherd</div>
+                    <img class="chart-image" src="charts_characters/Stellar_Shepherd_analysis.png" alt="Stellar Shepherd Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Stranded Voyager" onclick="openModal('characters', 'Stranded Voyager')">
+                    <div class="chart-header">Stranded Voyager</div>
+                    <img class="chart-image" src="charts_characters/Stranded_Voyager_analysis.png" alt="Stranded Voyager Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Sun Caller" onclick="openModal('characters', 'Sun Caller')">
+                    <div class="chart-header">Sun Caller</div>
+                    <img class="chart-image" src="charts_characters/Sun_Caller_analysis.png" alt="Sun Caller Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="The Ascetic" onclick="openModal('characters', 'The Ascetic')">
+                    <div class="chart-header">The Ascetic</div>
+                    <img class="chart-image" src="charts_characters/The_Ascetic_analysis.png" alt="The Ascetic Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="The Astronomer" onclick="openModal('characters', 'The Astronomer')">
+                    <div class="chart-header">The Astronomer</div>
+                    <img class="chart-image" src="charts_characters/The_Astronomer_analysis.png" alt="The Astronomer Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="The Fire Keeper" onclick="openModal('characters', 'The Fire Keeper')">
+                    <div class="chart-header">The Fire Keeper</div>
+                    <img class="chart-image" src="charts_characters/The_Fire_Keeper_analysis.png" alt="The Fire Keeper Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="The First Artist" onclick="openModal('characters', 'The First Artist')">
+                    <div class="chart-header">The First Artist</div>
+                    <img class="chart-image" src="charts_characters/The_First_Artist_analysis.png" alt="The First Artist Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="The Physician" onclick="openModal('characters', 'The Physician')">
+                    <div class="chart-header">The Physician</div>
+                    <img class="chart-image" src="charts_characters/The_Physician_analysis.png" alt="The Physician Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="The Stone Shaper" onclick="openModal('characters', 'The Stone Shaper')">
+                    <div class="chart-header">The Stone Shaper</div>
+                    <img class="chart-image" src="charts_characters/The_Stone_Shaper_analysis.png" alt="The Stone Shaper Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="The Transmuter" onclick="openModal('characters', 'The Transmuter')">
+                    <div class="chart-header">The Transmuter</div>
+                    <img class="chart-image" src="charts_characters/The_Transmuter_analysis.png" alt="The Transmuter Analysis" />
+                </div>
+
+                <div class="chart-card" data-character="Wandering Blade" onclick="openModal('characters', 'Wandering Blade')">
+                    <div class="chart-header">Wandering Blade</div>
+                    <img class="chart-image" src="charts_characters/Wandering_Blade_analysis.png" alt="Wandering Blade Analysis" />
+                </div>
+
+            </div>
+        </div>
+
+        <footer>
+            <p>Generated: 2025-10-20 20:32:08</p>
+            <p>Use arrow keys (← →) to navigate in full-screen view | Press ESC to close</p>
+        </footer>
+    </div>
+
+    <!-- Modal for full-screen view -->
+    <div id="modal" class="modal" onclick="closeModal(event)">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal(event)">✕ Close</button>
+            <button class="modal-nav modal-prev" onclick="navigateModal(-1); event.stopPropagation();">‹</button>
+            <img id="modal-image" class="modal-image" src="" alt="Full-size chart" />
+            <button class="modal-nav modal-next" onclick="navigateModal(1); event.stopPropagation();">›</button>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'games';
+        let currentIndex = 0;
+        let visibleItems = [];
+
+        const gameData = [{"num": 1, "path": "charts/game_1_analysis.png"}, {"num": 2, "path": "charts/game_2_analysis.png"}, {"num": 3, "path": "charts/game_3_analysis.png"}, {"num": 4, "path": "charts/game_4_analysis.png"}, {"num": 5, "path": "charts/game_5_analysis.png"}, {"num": 6, "path": "charts/game_6_analysis.png"}, {"num": 7, "path": "charts/game_7_analysis.png"}, {"num": 8, "path": "charts/game_8_analysis.png"}, {"num": 9, "path": "charts/game_9_analysis.png"}, {"num": 10, "path": "charts/game_10_analysis.png"}, {"num": 11, "path": "charts/game_11_analysis.png"}, {"num": 12, "path": "charts/game_12_analysis.png"}, {"num": 13, "path": "charts/game_13_analysis.png"}, {"num": 14, "path": "charts/game_14_analysis.png"}, {"num": 15, "path": "charts/game_15_analysis.png"}, {"num": 16, "path": "charts/game_16_analysis.png"}, {"num": 17, "path": "charts/game_17_analysis.png"}, {"num": 18, "path": "charts/game_18_analysis.png"}, {"num": 19, "path": "charts/game_19_analysis.png"}, {"num": 20, "path": "charts/game_20_analysis.png"}, {"num": 21, "path": "charts/game_21_analysis.png"}, {"num": 22, "path": "charts/game_22_analysis.png"}, {"num": 23, "path": "charts/game_23_analysis.png"}, {"num": 24, "path": "charts/game_24_analysis.png"}, {"num": 25, "path": "charts/game_25_analysis.png"}, {"num": 26, "path": "charts/game_26_analysis.png"}, {"num": 27, "path": "charts/game_27_analysis.png"}, {"num": 28, "path": "charts/game_28_analysis.png"}, {"num": 29, "path": "charts/game_29_analysis.png"}, {"num": 30, "path": "charts/game_30_analysis.png"}, {"num": 31, "path": "charts/game_31_analysis.png"}, {"num": 32, "path": "charts/game_32_analysis.png"}, {"num": 33, "path": "charts/game_33_analysis.png"}, {"num": 34, "path": "charts/game_34_analysis.png"}, {"num": 35, "path": "charts/game_35_analysis.png"}, {"num": 36, "path": "charts/game_36_analysis.png"}, {"num": 37, "path": "charts/game_37_analysis.png"}, {"num": 38, "path": "charts/game_38_analysis.png"}, {"num": 39, "path": "charts/game_39_analysis.png"}, {"num": 40, "path": "charts/game_40_analysis.png"}, {"num": 41, "path": "charts/game_41_analysis.png"}, {"num": 42, "path": "charts/game_42_analysis.png"}, {"num": 43, "path": "charts/game_43_analysis.png"}, {"num": 44, "path": "charts/game_44_analysis.png"}, {"num": 45, "path": "charts/game_45_analysis.png"}, {"num": 46, "path": "charts/game_46_analysis.png"}, {"num": 47, "path": "charts/game_47_analysis.png"}, {"num": 48, "path": "charts/game_48_analysis.png"}, {"num": 49, "path": "charts/game_49_analysis.png"}, {"num": 50, "path": "charts/game_50_analysis.png"}, {"num": 51, "path": "charts/game_51_analysis.png"}, {"num": 52, "path": "charts/game_52_analysis.png"}, {"num": 53, "path": "charts/game_53_analysis.png"}, {"num": 54, "path": "charts/game_54_analysis.png"}, {"num": 55, "path": "charts/game_55_analysis.png"}, {"num": 56, "path": "charts/game_56_analysis.png"}, {"num": 57, "path": "charts/game_57_analysis.png"}, {"num": 58, "path": "charts/game_58_analysis.png"}, {"num": 59, "path": "charts/game_59_analysis.png"}, {"num": 60, "path": "charts/game_60_analysis.png"}, {"num": 61, "path": "charts/game_61_analysis.png"}, {"num": 62, "path": "charts/game_62_analysis.png"}, {"num": 63, "path": "charts/game_63_analysis.png"}, {"num": 64, "path": "charts/game_64_analysis.png"}, {"num": 65, "path": "charts/game_65_analysis.png"}, {"num": 66, "path": "charts/game_66_analysis.png"}, {"num": 67, "path": "charts/game_67_analysis.png"}, {"num": 68, "path": "charts/game_68_analysis.png"}, {"num": 69, "path": "charts/game_69_analysis.png"}, {"num": 70, "path": "charts/game_70_analysis.png"}, {"num": 71, "path": "charts/game_71_analysis.png"}, {"num": 72, "path": "charts/game_72_analysis.png"}, {"num": 73, "path": "charts/game_73_analysis.png"}, {"num": 74, "path": "charts/game_74_analysis.png"}, {"num": 75, "path": "charts/game_75_analysis.png"}, {"num": 76, "path": "charts/game_76_analysis.png"}, {"num": 77, "path": "charts/game_77_analysis.png"}, {"num": 78, "path": "charts/game_78_analysis.png"}, {"num": 79, "path": "charts/game_79_analysis.png"}, {"num": 80, "path": "charts/game_80_analysis.png"}, {"num": 81, "path": "charts/game_81_analysis.png"}, {"num": 82, "path": "charts/game_82_analysis.png"}, {"num": 83, "path": "charts/game_83_analysis.png"}, {"num": 84, "path": "charts/game_84_analysis.png"}, {"num": 85, "path": "charts/game_85_analysis.png"}, {"num": 86, "path": "charts/game_86_analysis.png"}, {"num": 87, "path": "charts/game_87_analysis.png"}, {"num": 88, "path": "charts/game_88_analysis.png"}, {"num": 89, "path": "charts/game_89_analysis.png"}, {"num": 90, "path": "charts/game_90_analysis.png"}, {"num": 91, "path": "charts/game_91_analysis.png"}, {"num": 92, "path": "charts/game_92_analysis.png"}, {"num": 93, "path": "charts/game_93_analysis.png"}, {"num": 94, "path": "charts/game_94_analysis.png"}, {"num": 95, "path": "charts/game_95_analysis.png"}, {"num": 96, "path": "charts/game_96_analysis.png"}, {"num": 97, "path": "charts/game_97_analysis.png"}, {"num": 98, "path": "charts/game_98_analysis.png"}, {"num": 99, "path": "charts/game_99_analysis.png"}, {"num": 100, "path": "charts/game_100_analysis.png"}, {"num": 101, "path": "charts/game_101_analysis.png"}, {"num": 102, "path": "charts/game_102_analysis.png"}, {"num": 103, "path": "charts/game_103_analysis.png"}, {"num": 104, "path": "charts/game_104_analysis.png"}, {"num": 105, "path": "charts/game_105_analysis.png"}, {"num": 106, "path": "charts/game_106_analysis.png"}, {"num": 107, "path": "charts/game_107_analysis.png"}, {"num": 108, "path": "charts/game_108_analysis.png"}, {"num": 109, "path": "charts/game_109_analysis.png"}, {"num": 110, "path": "charts/game_110_analysis.png"}, {"num": 111, "path": "charts/game_111_analysis.png"}, {"num": 112, "path": "charts/game_112_analysis.png"}, {"num": 113, "path": "charts/game_113_analysis.png"}, {"num": 114, "path": "charts/game_114_analysis.png"}, {"num": 115, "path": "charts/game_115_analysis.png"}, {"num": 116, "path": "charts/game_116_analysis.png"}, {"num": 117, "path": "charts/game_117_analysis.png"}, {"num": 118, "path": "charts/game_118_analysis.png"}, {"num": 119, "path": "charts/game_119_analysis.png"}, {"num": 120, "path": "charts/game_120_analysis.png"}, {"num": 121, "path": "charts/game_121_analysis.png"}, {"num": 122, "path": "charts/game_122_analysis.png"}, {"num": 123, "path": "charts/game_123_analysis.png"}, {"num": 124, "path": "charts/game_124_analysis.png"}, {"num": 125, "path": "charts/game_125_analysis.png"}, {"num": 126, "path": "charts/game_126_analysis.png"}, {"num": 127, "path": "charts/game_127_analysis.png"}, {"num": 128, "path": "charts/game_128_analysis.png"}, {"num": 129, "path": "charts/game_129_analysis.png"}, {"num": 130, "path": "charts/game_130_analysis.png"}, {"num": 131, "path": "charts/game_131_analysis.png"}, {"num": 132, "path": "charts/game_132_analysis.png"}, {"num": 133, "path": "charts/game_133_analysis.png"}, {"num": 134, "path": "charts/game_134_analysis.png"}, {"num": 135, "path": "charts/game_135_analysis.png"}, {"num": 136, "path": "charts/game_136_analysis.png"}, {"num": 137, "path": "charts/game_137_analysis.png"}, {"num": 138, "path": "charts/game_138_analysis.png"}, {"num": 139, "path": "charts/game_139_analysis.png"}, {"num": 140, "path": "charts/game_140_analysis.png"}, {"num": 141, "path": "charts/game_141_analysis.png"}, {"num": 142, "path": "charts/game_142_analysis.png"}, {"num": 143, "path": "charts/game_143_analysis.png"}, {"num": 144, "path": "charts/game_144_analysis.png"}, {"num": 145, "path": "charts/game_145_analysis.png"}, {"num": 146, "path": "charts/game_146_analysis.png"}, {"num": 147, "path": "charts/game_147_analysis.png"}, {"num": 148, "path": "charts/game_148_analysis.png"}, {"num": 149, "path": "charts/game_149_analysis.png"}, {"num": 150, "path": "charts/game_150_analysis.png"}, {"num": 151, "path": "charts/game_151_analysis.png"}, {"num": 152, "path": "charts/game_152_analysis.png"}, {"num": 153, "path": "charts/game_153_analysis.png"}, {"num": 154, "path": "charts/game_154_analysis.png"}, {"num": 155, "path": "charts/game_155_analysis.png"}, {"num": 156, "path": "charts/game_156_analysis.png"}, {"num": 157, "path": "charts/game_157_analysis.png"}, {"num": 158, "path": "charts/game_158_analysis.png"}, {"num": 159, "path": "charts/game_159_analysis.png"}, {"num": 160, "path": "charts/game_160_analysis.png"}, {"num": 161, "path": "charts/game_161_analysis.png"}, {"num": 162, "path": "charts/game_162_analysis.png"}, {"num": 163, "path": "charts/game_163_analysis.png"}, {"num": 164, "path": "charts/game_164_analysis.png"}, {"num": 165, "path": "charts/game_165_analysis.png"}, {"num": 166, "path": "charts/game_166_analysis.png"}, {"num": 167, "path": "charts/game_167_analysis.png"}, {"num": 168, "path": "charts/game_168_analysis.png"}, {"num": 169, "path": "charts/game_169_analysis.png"}, {"num": 170, "path": "charts/game_170_analysis.png"}, {"num": 171, "path": "charts/game_171_analysis.png"}, {"num": 172, "path": "charts/game_172_analysis.png"}, {"num": 173, "path": "charts/game_173_analysis.png"}, {"num": 174, "path": "charts/game_174_analysis.png"}, {"num": 175, "path": "charts/game_175_analysis.png"}, {"num": 176, "path": "charts/game_176_analysis.png"}, {"num": 177, "path": "charts/game_177_analysis.png"}, {"num": 178, "path": "charts/game_178_analysis.png"}, {"num": 179, "path": "charts/game_179_analysis.png"}, {"num": 180, "path": "charts/game_180_analysis.png"}, {"num": 181, "path": "charts/game_181_analysis.png"}, {"num": 182, "path": "charts/game_182_analysis.png"}, {"num": 183, "path": "charts/game_183_analysis.png"}, {"num": 184, "path": "charts/game_184_analysis.png"}, {"num": 185, "path": "charts/game_185_analysis.png"}, {"num": 186, "path": "charts/game_186_analysis.png"}, {"num": 187, "path": "charts/game_187_analysis.png"}, {"num": 188, "path": "charts/game_188_analysis.png"}, {"num": 189, "path": "charts/game_189_analysis.png"}, {"num": 190, "path": "charts/game_190_analysis.png"}, {"num": 191, "path": "charts/game_191_analysis.png"}, {"num": 192, "path": "charts/game_192_analysis.png"}, {"num": 193, "path": "charts/game_193_analysis.png"}, {"num": 194, "path": "charts/game_194_analysis.png"}, {"num": 195, "path": "charts/game_195_analysis.png"}, {"num": 196, "path": "charts/game_196_analysis.png"}, {"num": 197, "path": "charts/game_197_analysis.png"}, {"num": 198, "path": "charts/game_198_analysis.png"}, {"num": 199, "path": "charts/game_199_analysis.png"}, {"num": 200, "path": "charts/game_200_analysis.png"}, {"num": 201, "path": "charts/game_201_analysis.png"}, {"num": 202, "path": "charts/game_202_analysis.png"}, {"num": 203, "path": "charts/game_203_analysis.png"}, {"num": 204, "path": "charts/game_204_analysis.png"}, {"num": 205, "path": "charts/game_205_analysis.png"}, {"num": 206, "path": "charts/game_206_analysis.png"}, {"num": 207, "path": "charts/game_207_analysis.png"}, {"num": 208, "path": "charts/game_208_analysis.png"}, {"num": 209, "path": "charts/game_209_analysis.png"}, {"num": 210, "path": "charts/game_210_analysis.png"}, {"num": 211, "path": "charts/game_211_analysis.png"}, {"num": 212, "path": "charts/game_212_analysis.png"}, {"num": 213, "path": "charts/game_213_analysis.png"}, {"num": 214, "path": "charts/game_214_analysis.png"}, {"num": 215, "path": "charts/game_215_analysis.png"}, {"num": 216, "path": "charts/game_216_analysis.png"}, {"num": 217, "path": "charts/game_217_analysis.png"}, {"num": 218, "path": "charts/game_218_analysis.png"}, {"num": 219, "path": "charts/game_219_analysis.png"}, {"num": 220, "path": "charts/game_220_analysis.png"}, {"num": 221, "path": "charts/game_221_analysis.png"}, {"num": 222, "path": "charts/game_222_analysis.png"}, {"num": 223, "path": "charts/game_223_analysis.png"}, {"num": 224, "path": "charts/game_224_analysis.png"}, {"num": 225, "path": "charts/game_225_analysis.png"}, {"num": 226, "path": "charts/game_226_analysis.png"}, {"num": 227, "path": "charts/game_227_analysis.png"}, {"num": 228, "path": "charts/game_228_analysis.png"}, {"num": 229, "path": "charts/game_229_analysis.png"}, {"num": 230, "path": "charts/game_230_analysis.png"}, {"num": 231, "path": "charts/game_231_analysis.png"}, {"num": 232, "path": "charts/game_232_analysis.png"}, {"num": 233, "path": "charts/game_233_analysis.png"}, {"num": 234, "path": "charts/game_234_analysis.png"}, {"num": 235, "path": "charts/game_235_analysis.png"}, {"num": 236, "path": "charts/game_236_analysis.png"}, {"num": 237, "path": "charts/game_237_analysis.png"}, {"num": 238, "path": "charts/game_238_analysis.png"}, {"num": 239, "path": "charts/game_239_analysis.png"}, {"num": 240, "path": "charts/game_240_analysis.png"}, {"num": 241, "path": "charts/game_241_analysis.png"}, {"num": 242, "path": "charts/game_242_analysis.png"}, {"num": 243, "path": "charts/game_243_analysis.png"}, {"num": 244, "path": "charts/game_244_analysis.png"}, {"num": 245, "path": "charts/game_245_analysis.png"}, {"num": 246, "path": "charts/game_246_analysis.png"}, {"num": 247, "path": "charts/game_247_analysis.png"}, {"num": 248, "path": "charts/game_248_analysis.png"}, {"num": 249, "path": "charts/game_249_analysis.png"}, {"num": 250, "path": "charts/game_250_analysis.png"}, {"num": 251, "path": "charts/game_251_analysis.png"}, {"num": 252, "path": "charts/game_252_analysis.png"}, {"num": 253, "path": "charts/game_253_analysis.png"}, {"num": 254, "path": "charts/game_254_analysis.png"}, {"num": 255, "path": "charts/game_255_analysis.png"}, {"num": 256, "path": "charts/game_256_analysis.png"}, {"num": 257, "path": "charts/game_257_analysis.png"}, {"num": 258, "path": "charts/game_258_analysis.png"}, {"num": 259, "path": "charts/game_259_analysis.png"}, {"num": 260, "path": "charts/game_260_analysis.png"}, {"num": 261, "path": "charts/game_261_analysis.png"}, {"num": 262, "path": "charts/game_262_analysis.png"}, {"num": 263, "path": "charts/game_263_analysis.png"}, {"num": 264, "path": "charts/game_264_analysis.png"}, {"num": 265, "path": "charts/game_265_analysis.png"}, {"num": 266, "path": "charts/game_266_analysis.png"}, {"num": 267, "path": "charts/game_267_analysis.png"}, {"num": 268, "path": "charts/game_268_analysis.png"}, {"num": 269, "path": "charts/game_269_analysis.png"}, {"num": 270, "path": "charts/game_270_analysis.png"}, {"num": 271, "path": "charts/game_271_analysis.png"}, {"num": 272, "path": "charts/game_272_analysis.png"}, {"num": 273, "path": "charts/game_273_analysis.png"}, {"num": 274, "path": "charts/game_274_analysis.png"}, {"num": 275, "path": "charts/game_275_analysis.png"}, {"num": 276, "path": "charts/game_276_analysis.png"}, {"num": 277, "path": "charts/game_277_analysis.png"}, {"num": 278, "path": "charts/game_278_analysis.png"}, {"num": 279, "path": "charts/game_279_analysis.png"}, {"num": 280, "path": "charts/game_280_analysis.png"}, {"num": 281, "path": "charts/game_281_analysis.png"}, {"num": 282, "path": "charts/game_282_analysis.png"}, {"num": 283, "path": "charts/game_283_analysis.png"}, {"num": 284, "path": "charts/game_284_analysis.png"}, {"num": 285, "path": "charts/game_285_analysis.png"}, {"num": 286, "path": "charts/game_286_analysis.png"}, {"num": 287, "path": "charts/game_287_analysis.png"}, {"num": 288, "path": "charts/game_288_analysis.png"}, {"num": 289, "path": "charts/game_289_analysis.png"}, {"num": 290, "path": "charts/game_290_analysis.png"}, {"num": 291, "path": "charts/game_291_analysis.png"}, {"num": 292, "path": "charts/game_292_analysis.png"}, {"num": 293, "path": "charts/game_293_analysis.png"}, {"num": 294, "path": "charts/game_294_analysis.png"}, {"num": 295, "path": "charts/game_295_analysis.png"}, {"num": 296, "path": "charts/game_296_analysis.png"}, {"num": 297, "path": "charts/game_297_analysis.png"}, {"num": 298, "path": "charts/game_298_analysis.png"}, {"num": 299, "path": "charts/game_299_analysis.png"}, {"num": 300, "path": "charts/game_300_analysis.png"}, {"num": 301, "path": "charts/game_301_analysis.png"}, {"num": 302, "path": "charts/game_302_analysis.png"}, {"num": 303, "path": "charts/game_303_analysis.png"}, {"num": 304, "path": "charts/game_304_analysis.png"}, {"num": 305, "path": "charts/game_305_analysis.png"}, {"num": 306, "path": "charts/game_306_analysis.png"}, {"num": 307, "path": "charts/game_307_analysis.png"}, {"num": 308, "path": "charts/game_308_analysis.png"}];
+        const charData = [{"name": "Centurion Maximus", "path": "charts_characters/Centurion_Maximus_analysis.png"}, {"name": "Erik the Timewalker", "path": "charts_characters/Erik_the_Timewalker_analysis.png"}, {"name": "First Harvester", "path": "charts_characters/First_Harvester_analysis.png"}, {"name": "Grok the Swift", "path": "charts_characters/Grok_the_Swift_analysis.png"}, {"name": "Ice Stalker", "path": "charts_characters/Ice_Stalker_analysis.png"}, {"name": "Imhoteps Heir", "path": "charts_characters/Imhoteps_Heir_analysis.png"}, {"name": "Inspector Paradox", "path": "charts_characters/Inspector_Paradox_analysis.png"}, {"name": "Keeper of Records", "path": "charts_characters/Keeper_of_Records_analysis.png"}, {"name": "Leonardos Apprentice", "path": "charts_characters/Leonardos_Apprentice_analysis.png"}, {"name": "Liberator", "path": "charts_characters/Liberator_analysis.png"}, {"name": "Merchant of Time", "path": "charts_characters/Merchant_of_Time_analysis.png"}, {"name": "Neon Flash", "path": "charts_characters/Neon_Flash_analysis.png"}, {"name": "Nova Pioneer", "path": "charts_characters/Nova_Pioneer_analysis.png"}, {"name": "Paradox Weaver", "path": "charts_characters/Paradox_Weaver_analysis.png"}, {"name": "Pythia the Seer", "path": "charts_characters/Pythia_the_Seer_analysis.png"}, {"name": "Quantum Chorus", "path": "charts_characters/Quantum_Chorus_analysis.png"}, {"name": "Quick Draw Quinn", "path": "charts_characters/Quick_Draw_Quinn_analysis.png"}, {"name": "Steam Baroness", "path": "charts_characters/Steam_Baroness_analysis.png"}, {"name": "Stellar Shepherd", "path": "charts_characters/Stellar_Shepherd_analysis.png"}, {"name": "Stranded Voyager", "path": "charts_characters/Stranded_Voyager_analysis.png"}, {"name": "Sun Caller", "path": "charts_characters/Sun_Caller_analysis.png"}, {"name": "The Ascetic", "path": "charts_characters/The_Ascetic_analysis.png"}, {"name": "The Astronomer", "path": "charts_characters/The_Astronomer_analysis.png"}, {"name": "The Fire Keeper", "path": "charts_characters/The_Fire_Keeper_analysis.png"}, {"name": "The First Artist", "path": "charts_characters/The_First_Artist_analysis.png"}, {"name": "The Physician", "path": "charts_characters/The_Physician_analysis.png"}, {"name": "The Stone Shaper", "path": "charts_characters/The_Stone_Shaper_analysis.png"}, {"name": "The Transmuter", "path": "charts_characters/The_Transmuter_analysis.png"}, {"name": "Wandering Blade", "path": "charts_characters/Wandering_Blade_analysis.png"}];
+
+        function switchTab(tab) {
+            currentTab = tab;
+
+            // Update tab buttons
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tab + '-tab').classList.add('active');
+
+            // Update visible items
+            updateVisibleItems();
+        }
+
+        function updateVisibleItems() {
+            if (currentTab === 'games') {
+                visibleItems = Array.from(document.querySelectorAll('#games-gallery .chart-card:not([style*="display: none"])'));
+            } else {
+                visibleItems = Array.from(document.querySelectorAll('#characters-gallery .chart-card:not([style*="display: none"])'));
+            }
+        }
+
+        function toggleViewMode(tab) {
+            const select = document.getElementById('view-mode-' + tab);
+            const gallery = document.getElementById(tab + '-gallery');
+
+            if (select.value === 'single') {
+                gallery.classList.add('single-column');
+            } else {
+                gallery.classList.remove('single-column');
+            }
+        }
+
+        function filterGames() {
+            const filterInput = document.getElementById('game-filter').value;
+            const gameNumbers = filterInput.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+
+            const cards = document.querySelectorAll('#games-gallery .chart-card');
+            cards.forEach(card => {
+                const gameNum = parseInt(card.dataset.game);
+                if (gameNumbers.length === 0 || gameNumbers.includes(gameNum)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            updateVisibleItems();
+        }
+
+        function clearFilter(tab) {
+            if (tab === 'games') {
+                document.getElementById('game-filter').value = '';
+                const cards = document.querySelectorAll('#games-gallery .chart-card');
+                cards.forEach(card => card.style.display = 'block');
+            } else {
+                const cards = document.querySelectorAll('#characters-gallery .chart-card');
+                cards.forEach(card => card.style.display = 'block');
+            }
+            updateVisibleItems();
+        }
+
+        function sortCharacters() {
+            // Placeholder for future sorting functionality
+            const sortBy = document.getElementById('char-sort').value;
+            console.log('Sorting by:', sortBy);
+        }
+
+        function openModal(tab, identifier) {
+            const modal = document.getElementById('modal');
+            const modalImage = document.getElementById('modal-image');
+
+            updateVisibleItems();
+
+            if (tab === 'games') {
+                const game = gameData.find(g => g.num === identifier);
+                if (game) {
+                    modalImage.src = game.path;
+                    currentIndex = visibleItems.findIndex(item => parseInt(item.dataset.game) === identifier);
+                }
+            } else {
+                const char = charData.find(c => c.name === identifier);
+                if (char) {
+                    modalImage.src = char.path;
+                    currentIndex = visibleItems.findIndex(item => item.dataset.character === identifier);
+                }
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeModal(event) {
+            if (event.target.id === 'modal' || event.target.classList.contains('modal-close')) {
+                document.getElementById('modal').classList.remove('active');
+            }
+        }
+
+        function navigateModal(direction) {
+            if (visibleItems.length === 0) return;
+
+            currentIndex = (currentIndex + direction + visibleItems.length) % visibleItems.length;
+            const item = visibleItems[currentIndex];
+
+            const modalImage = document.getElementById('modal-image');
+
+            if (currentTab === 'games') {
+                const gameNum = parseInt(item.dataset.game);
+                const game = gameData.find(g => g.num === gameNum);
+                if (game) modalImage.src = game.path;
+            } else {
+                const charName = item.dataset.character;
+                const char = charData.find(c => c.name === charName);
+                if (char) modalImage.src = char.path;
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('modal');
+            if (modal.classList.contains('active')) {
+                if (e.key === 'Escape') {
+                    modal.classList.remove('active');
+                } else if (e.key === 'ArrowLeft') {
+                    navigateModal(-1);
+                } else if (e.key === 'ArrowRight') {
+                    navigateModal(1);
+                }
+            }
+        });
+
+        // Initialize
+        updateVisibleItems();
+    </script>
+</body>
+</html>

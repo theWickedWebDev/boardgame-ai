@@ -13,6 +13,36 @@ const COLUMNS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 let game = null;
 
 /**
+ * Helper function to get ability parameter values
+ * Checks params first, then falls back to value field, then to provided fallback
+ *
+ * @param {Object} ability - The ability object (strength/weakness/special)
+ * @param {String} paramName - The parameter name to retrieve
+ * @param {*} fallback - Default value if param doesn't exist
+ * @returns {*} The parameter value
+ */
+function getAbilityParam(ability, paramName, fallback = 0) {
+  if (!ability) return fallback;
+
+  // Try params object first (new system)
+  if (ability.params && paramName in ability.params) {
+    return ability.params[paramName];
+  }
+
+  // Fall back to value field (legacy compatibility)
+  if ('value' in ability) {
+    return ability.value;
+  }
+
+  // Fall back to direct field access (for multi-param abilities)
+  if (paramName in ability) {
+    return ability[paramName];
+  }
+
+  return fallback;
+}
+
+/**
  * Create the card deck with all game cards
  */
 function createCardDeck() {
@@ -585,7 +615,7 @@ function movePlayer(direction) {
 
         // Nova Pioneer: Gain 5 credits when collecting fragment
         if (player.character && player.character.special.type === 'fragmentBonus') {
-          const bonus = player.character.special.value;
+          const bonus = getAbilityParam(player.character.special, 'credits', 5);
           player.modifyTimeCredits(bonus);
           game.addLog(`💰 ${player.name} gained +${bonus} credits from fragment (${player.character.name})!`, true);
         }
@@ -625,21 +655,21 @@ function movePlayer(direction) {
 
         // Ice Stalker: Earn 5 credits when landing on same position as another player
         if (player.character && player.character.strength.type === 'huntBonus') {
-          const bonus = player.character.strength.value;
+          const bonus = getAbilityParam(player.character.strength, 'credits', 5);
           player.modifyTimeCredits(bonus);
           game.addLog(`💰 ${player.name} hunted ${otherPlayer.name} and earned ${bonus} credits (${player.character.name})!`, true);
         }
 
         // The Physician: Earn 3 credits when landing on same position
         if (player.character && player.character.special.type === 'proximityBonus') {
-          const bonus = player.character.special.value;
+          const bonus = getAbilityParam(player.character.special, 'credits', 3);
           player.modifyTimeCredits(bonus);
           game.addLog(`💰 ${player.name} earned ${bonus} credits from proximity to ${otherPlayer.name} (${player.character.name})!`, true);
         }
 
         // Fire Keeper: OTHER player gains 2 credits when you land on their position (position toll)
         if (otherPlayer.character && otherPlayer.character.special.type === 'positionToll') {
-          const toll = otherPlayer.character.special.value;
+          const toll = getAbilityParam(otherPlayer.character.special, 'credits', 2);
           otherPlayer.modifyTimeCredits(toll);
           game.addLog(`💰 ${otherPlayer.name} collected ${toll} credit toll from ${player.name} (${otherPlayer.character.name})!`, true);
         }
@@ -750,7 +780,7 @@ function movePlayer(direction) {
 
           // Nova Pioneer: Gain 5 credits when collecting fragment
           if (player.character && player.character.special.type === 'fragmentBonus') {
-            const bonus = player.character.special.value;
+            const bonus = getAbilityParam(player.character.special, 'credits', 5);
             player.modifyTimeCredits(bonus);
             game.addLog(`💰 ${player.name} gained +${bonus} credits from fragment (${player.character.name})!`, true);
           }
@@ -1085,7 +1115,7 @@ function placeFixedPoint(targetTimeline = null, targetPosition = null) {
     // Character bonuses for spot bonuses
     if (player.character) {
       if (player.character.strength.type === 'bonusSpotBonus') {
-        bonusCredits += player.character.strength.value;
+        bonusCredits += getAbilityParam(player.character.strength, 'extra', 0);
       }
     }
 

@@ -5,12 +5,13 @@ Generate HTML gallery for tournament chart viewing (Dual View: Games + Character
 
 import os
 import glob
+import sys
 from datetime import datetime
 
-def find_charts():
-    """Find both game and character charts"""
-    game_pattern = os.path.join('charts', 'game_*_analysis.png')
-    char_pattern = os.path.join('charts_characters', '*_analysis.png')
+def find_charts(analysis_dir='.'):
+    """Find both game and character charts within analysis directory"""
+    game_pattern = os.path.join(analysis_dir, 'charts', 'game_*_analysis.png')
+    char_pattern = os.path.join(analysis_dir, 'charts_characters', '*_analysis.png')
 
     game_files = sorted(glob.glob(game_pattern), key=lambda x: int(x.split('game_')[1].split('_')[0]))
     char_files = sorted(glob.glob(char_pattern), key=lambda x: os.path.basename(x))
@@ -18,27 +19,31 @@ def find_charts():
     games = []
     for chart_path in game_files:
         game_num = int(os.path.basename(chart_path).split('game_')[1].split('_')[0])
+        # Use relative path from the HTML file location
+        rel_path = os.path.relpath(chart_path, analysis_dir)
         games.append({
             'num': game_num,
             'filename': os.path.basename(chart_path),
-            'path': chart_path
+            'path': rel_path
         })
 
     characters = []
     for chart_path in char_files:
         char_name = os.path.basename(chart_path).replace('_analysis.png', '').replace('_', ' ')
+        # Use relative path from the HTML file location
+        rel_path = os.path.relpath(chart_path, analysis_dir)
         characters.append({
             'name': char_name,
             'filename': os.path.basename(chart_path),
-            'path': chart_path
+            'path': rel_path
         })
 
     return games, characters
 
-def generate_gallery_html(output_file='view_charts.html'):
+def generate_gallery_html(analysis_dir='.', output_file='view_charts.html'):
     """Generate HTML gallery with game and character tabs"""
 
-    games, characters = find_charts()
+    games, characters = find_charts(analysis_dir)
 
     if not games and not characters:
         print("⚠ No charts found")
@@ -591,15 +596,24 @@ def generate_gallery_html(output_file='view_charts.html'):
 </html>
 """
 
-    # Write HTML file
-    with open(output_file, 'w') as f:
+    # Write HTML file to analysis directory
+    output_path = os.path.join(analysis_dir, output_file)
+    with open(output_path, 'w') as f:
         f.write(html)
 
-    print(f"\n✓ Gallery generated: {output_file}")
+    print(f"\n✓ Gallery generated: {output_path}")
     print(f"  Game charts: {len(games)}")
     print(f"  Character charts: {len(characters)}")
     return True
 
 if __name__ == "__main__":
     import json  # Need for JavaScript data embedding
-    generate_gallery_html()
+
+    # Parse command-line arguments
+    analysis_dir = '.'
+    if '--analysis-dir' in sys.argv:
+        dir_idx = sys.argv.index('--analysis-dir')
+        if dir_idx + 1 < len(sys.argv):
+            analysis_dir = sys.argv[dir_idx + 1]
+
+    generate_gallery_html(analysis_dir=analysis_dir)

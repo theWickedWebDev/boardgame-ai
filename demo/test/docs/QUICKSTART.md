@@ -11,17 +11,19 @@ You'll have two CSV files:
 **One command does everything:**
 
 ```bash
-cd /home/stephen/Documents/boardgame/demo/test-results
-./setup_and_run.sh tournament_games_2025-10-19T13-55-28.csv --games 2,5,12
+cd /home/stephen/Documents/boardgame/demo/test
+./setup_and_run.sh results/tournament_games_2025-10-19T13-55-28.csv --games 2,5,12
 ```
 
 This automatically:
 - ✅ Creates Python virtual environment (first time only)
 - ✅ Installs matplotlib (first time only)
+- ✅ Creates self-contained analysis directory in `results/`
 - ✅ Generates beautiful charts
-- ✅ Saves to `charts/` directory
 - ✅ Creates interactive HTML gallery (`view_charts.html`)
 - ✅ Opens gallery in your browser
+
+**📁 Each analysis is self-contained!** All CSVs, charts, and HTML go into a single directory that you can browse anytime.
 
 ## Interactive Gallery Viewer (NEW: Dual View!)
 
@@ -106,24 +108,29 @@ Each character that played in the tournament gets an aggregate analysis showing:
 ## File Structure
 
 ```
-test-results/
-├── tournament_games_*.csv          ← Input: Turn-by-turn data
-├── tournament_bracket_*.csv        ← Input: Bracket summary
-├── charts/                         ← Output: Game analysis PNGs
-│   ├── game_1_analysis.png
-│   ├── game_2_analysis.png
-│   └── ...
-├── charts_characters/              ← Output: Character analysis PNGs (NEW!)
-│   ├── Grok_the_Swift_analysis.png
-│   ├── Merchant_of_Time_analysis.png
-│   └── ...
-├── venv/                           ← Python environment (auto-created)
-├── visualize_tournament.py         ← Game visualization script
-├── visualize_characters.py         ← Character visualization script (NEW!)
-├── generate_gallery_dual.py        ← Dual-view gallery generator (NEW!)
-├── setup_and_run.sh               ← One-command runner (USE THIS!)
-└── requirements.txt                ← Python dependencies
+test/
+├── results/                                    ← All analysis results
+│   ├── tournament_games_2025-10-19/            ← Self-contained analysis directory
+│   │   ├── tournament_games_*.csv              ← Turn-by-turn data
+│   │   ├── tournament_bracket_*.csv            ← Bracket summary
+│   │   ├── charts/                             ← Game analysis PNGs
+│   │   │   ├── game_1_analysis.png
+│   │   │   └── ...
+│   │   ├── charts_characters/                  ← Character analysis PNGs
+│   │   │   ├── Grok_the_Swift_analysis.png
+│   │   │   └── ...
+│   │   └── view_charts.html                    ← Interactive gallery (portable!)
+│   ├── imhotep_1fp_test/                       ← Another analysis
+│   └── findings/                               ← Research notes
+├── venv/                                       ← Python environment (auto-created)
+├── visualize_tournament.py                     ← Game visualization script
+├── visualize_characters.py                     ← Character visualization script
+├── generate_gallery_dual.py                    ← Dual-view gallery generator
+├── setup_and_run.sh                           ← One-command runner (USE THIS!)
+└── requirements.txt                            ← Python dependencies
 ```
+
+**💡 Key Feature:** Each analysis creates its own directory with all files. You can browse any analysis anytime, even 10 tournaments later!
 
 ## Troubleshooting
 
@@ -137,15 +144,16 @@ chmod +x setup_and_run.sh
 - If not: `source venv/bin/activate && pip install -r requirements.txt`
 
 **"File not found"**
-- Make sure you're in `/home/stephen/Documents/boardgame/demo/test-results/`
+- Make sure you're in `/home/stephen/Documents/boardgame/demo/test/`
 - Check the CSV filename (use tab completion)
+- CSVs should be in `results/` subdirectory
 
 ## Next Steps
 
 1. Run tournament via test harness HTML interface
-2. Download both CSVs (bracket + game data)
-3. Run `./setup_and_run.sh tournament_games_*.csv`
-4. Open `charts/game_*.png` files
-5. Analyze resource patterns
+2. Download both CSVs (bracket + game data) - saved to `results/`
+3. Run `./setup_and_run.sh results/tournament_games_*.csv`
+4. Browse the generated HTML gallery in your browser
+5. Analyze resource patterns and character performance
 6. Identify overpowered/underpowered characters
 7. Iterate on balance!

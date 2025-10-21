@@ -3,6 +3,31 @@
  * Represents a single player with their position and resources
  */
 
+/**
+ * Helper function to get ability parameter values
+ * Checks params first, then falls back to value field, then to provided fallback
+ */
+function getAbilityParam(ability, paramName, fallback = 0) {
+  if (!ability) return fallback;
+
+  // Try params object first (new system)
+  if (ability.params && paramName in ability.params) {
+    return ability.params[paramName];
+  }
+
+  // Fall back to value field (legacy compatibility)
+  if ('value' in ability) {
+    return ability.value;
+  }
+
+  // Fall back to direct field access (for multi-param abilities)
+  if (paramName in ability) {
+    return ability[paramName];
+  }
+
+  return fallback;
+}
+
 class Player {
   constructor(id, name, startingTimeline = 'E', character = null) {
     // Core identity
@@ -46,21 +71,23 @@ class Player {
 
     // Strength modifiers
     if (strength.type === 'startingCredits') {
-      this.timeCredits = strength.value;
+      this.timeCredits = getAbilityParam(strength, 'amount', 0);
     } else if (strength.type === 'startingWormholes') {
-      this.wormholes = strength.value;
+      this.wormholes = getAbilityParam(strength, 'count', 4);
     } else if (strength.type === 'startingFPs') {
-      this.fixedPoints = strength.value;
+      this.fixedPoints = getAbilityParam(strength, 'count', 0);
     }
 
     // Weakness modifiers
     if (weakness.type === 'startingWormholes') {
-      this.wormholes = weakness.value;
+      this.wormholes = getAbilityParam(weakness, 'count', 4);
     } else if (weakness.type === 'startingDebt') {
-      this.timeCredits = -weakness.value;
+      this.timeCredits = -getAbilityParam(weakness, 'amount', 0);
     } else if (weakness.type === 'startingResources') {
-      if (weakness.credits !== undefined) this.timeCredits = weakness.credits;
-      if (weakness.wormholes !== undefined) this.wormholes = weakness.wormholes;
+      const credits = getAbilityParam(weakness, 'credits', 0);
+      const wormholes = getAbilityParam(weakness, 'wormholes', 4);
+      this.timeCredits = credits;
+      this.wormholes = wormholes;
     }
   }
 
@@ -77,34 +104,34 @@ class Player {
 
     // Strength modifiers
     if (strength.type === 'diceModifier') {
-      modifier += strength.value;
+      modifier += getAbilityParam(strength, 'bonus', 0);
     } else if (strength.type === 'diceModifierConditional' && game) {
       if (strength.condition === 'assignedTimeline' && this.timeline === this.assignedTimeline) {
-        modifier += strength.value;
+        modifier += getAbilityParam(strength, 'bonus', 0);
       } else if (strength.condition === 'lastPlace') {
         if (game.isPlayerInLastPlace(this)) {
-          modifier += strength.value;
+          modifier += getAbilityParam(strength, 'bonus', 0);
         }
       } else if (strength.condition === 'firstPlace') {
         if (game.isPlayerInFirstPlace(this)) {
-          modifier += strength.value;
+          modifier += getAbilityParam(strength, 'bonus', 0);
         }
       }
     }
 
     // Weakness modifiers
     if (weakness.type === 'diceModifier') {
-      modifier += weakness.value;
+      modifier += getAbilityParam(weakness, 'bonus', 0);
     } else if (weakness.type === 'diceModifierConditional' && game) {
       if (weakness.condition === 'otherTimelines' && this.timeline !== this.assignedTimeline) {
-        modifier += weakness.value;
+        modifier += getAbilityParam(weakness, 'bonus', 0);
       } else if (weakness.condition === 'firstPlace') {
         if (game.isPlayerInFirstPlace(this)) {
-          modifier += weakness.value;
+          modifier += getAbilityParam(weakness, 'bonus', 0);
         }
       } else if (weakness.condition === 'lastPlace') {
         if (game.isPlayerInLastPlace(this)) {
-          modifier += weakness.value;
+          modifier += getAbilityParam(weakness, 'bonus', 0);
         }
       }
     }
