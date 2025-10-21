@@ -19,13 +19,6 @@ echo "  3. Show win rate analysis"
 echo ""
 echo "Estimated time: 60-90 minutes"
 echo ""
-read -p "Continue? (y/n) " -n 1 -r
-echo ""
-if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-    echo "Cancelled."
-    exit 0
-fi
-
 echo ""
 echo "================================================================"
 echo "STEP 1/3: Running Tests"
@@ -36,12 +29,12 @@ echo ""
 # STRENGTH TESTS: -3 to +3 (baseline = 0)
 # ============================================================
 echo "--- Strength Variations (7 tests) ---"
-node headless-gauntlet.js --champion "Imhotep's Heir" --strength -3 --games 11 --output imhotep_str_minus3
-node headless-gauntlet.js --champion "Imhotep's Heir" --strength -2 --games 11 --output imhotep_str_minus2
-node headless-gauntlet.js --champion "Imhotep's Heir" --strength -1 --games 11 --output imhotep_str_minus1
-node headless-gauntlet.js --champion "Imhotep's Heir" --games 11 --output imhotep_baseline
-node headless-gauntlet.js --champion "Imhotep's Heir" --strength 1 --games 11 --output imhotep_str_plus1
-node headless-gauntlet.js --champion "Imhotep's Heir" --strength 2 --games 11 --output imhotep_str_plus2
+# node headless-gauntlet.js --champion "Imhotep's Heir" --strength -3 --games 11 --output imhotep_str_minus3
+# node headless-gauntlet.js --champion "Imhotep's Heir" --strength -2 --games 11 --output imhotep_str_minus2
+# node headless-gauntlet.js --champion "Imhotep's Heir" --strength -1 --games 11 --output imhotep_str_minus1
+# node headless-gauntlet.js --champion "Imhotep's Heir" --games 11 --output imhotep_baseline
+# node headless-gauntlet.js --champion "Imhotep's Heir" --strength 1 --games 11 --output imhotep_str_plus1
+# node headless-gauntlet.js --champion "Imhotep's Heir" --strength 2 --games 11 --output imhotep_str_plus2
 node headless-gauntlet.js --champion "Imhotep's Heir" --strength 3 --games 11 --output imhotep_str_plus3
 
 # ============================================================
@@ -49,12 +42,15 @@ node headless-gauntlet.js --champion "Imhotep's Heir" --strength 3 --games 11 --
 # ============================================================
 echo ""
 echo "--- Weakness Variations (6 tests) ---"
-node headless-gauntlet.js --champion "Imhotep's Heir" --weakness -3 --games 11 --output imhotep_weak_minus3
-node headless-gauntlet.js --champion "Imhotep's Heir" --weakness -2 --games 11 --output imhotep_weak_minus2
-node headless-gauntlet.js --champion "Imhotep's Heir" --weakness -1 --games 11 --output imhotep_weak_minus1
-node headless-gauntlet.js --champion "Imhotep's Heir" --weakness 1 --games 11 --output imhotep_weak_plus1
-node headless-gauntlet.js --champion "Imhotep's Heir" --weakness 2 --games 11 --output imhotep_weak_plus2
+# node headless-gauntlet.js --champion "Imhotep's Heir" --weakness -3 --games 11 --output imhotep_weak_minus3
+# node headless-gauntlet.js --champion "Imhotep's Heir" --weakness -2 --games 11 --output imhotep_weak_minus2
+# node headless-gauntlet.js --champion "Imhotep's Heir" --weakness -1 --games 11 --output imhotep_weak_minus1
+# node headless-gauntlet.js --champion "Imhotep's Heir" --weakness 1 --games 11 --output imhotep_weak_plus1
+# node headless-gauntlet.js --champion "Imhotep's Heir" --weakness 2 --games 11 --output imhotep_weak_plus2
 node headless-gauntlet.js --champion "Imhotep's Heir" --weakness 3 --games 11 --output imhotep_weak_plus3
+
+
+node headless-gauntlet.js --champion "Imhotep's Heir" --strength 3 --weakness 3 --games 11 --output imhotep_working_test
 
 # ============================================================
 # ABILITY DISABLE TESTS
