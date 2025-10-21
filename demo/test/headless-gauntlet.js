@@ -471,6 +471,7 @@ function executeHeadlessAITurn(game) {
   // Apply move bonus from cards
   const moveBonus = player.moveBonus || 0;
   player.moveBonus = 0; // Reset for next turn
+  player.directionLock = null; // Reset direction lock at start of turn
   player.remainingMoves = Math.max(0, diceRoll + moveBonus);
 
   // Execute AI moves
@@ -498,14 +499,114 @@ function executeHeadlessAITurn(game) {
 }
 
 /**
- * Execute one AI move decision
+ * Execute one AI move decision (IMPROVED with strategic awareness)
  */
 function executeAIMove(game, player) {
   const board = game.board;
+  const onAssignedTimeline = player.timeline === player.assignedTimeline;
 
-  // Strategy: Move toward assigned timeline and place FPs
+  // Calculate win condition progress
+  const myProgress = board.fixedPoints.filter(fp =>
+    fp.playerId === player.id && fp.timeline === player.assignedTimeline
+  ).length;
 
-  // Check if we can place FP here
+  // Check if enemy FP is blocking us at current position
+  const enemyFPHere = board.fixedPoints.find(fp =>
+    fp.playerId !== player.id &&
+    fp.timeline === player.timeline &&
+    fp.position === player.position
+  );
+
+  // PRIORITY 1: Remove enemy FPs blocking our assigned timeline positions
+  if (onAssignedTimeline && enemyFPHere) {
+    const enemyOwner = game.players.find(p => p.id === enemyFPHere.playerId);
+    const isPermanent = enemyOwner && enemyOwner.hasPermanentFPs();
+
+    if (!isPermanent) {
+      // Try fragment first (more efficient)
+      if (player.carriedFragments > 0) {
+        player.carriedFragments--;
+        board.removeFixedPoint(player.timeline, player.position);
+        player.remainingMoves--; // Consume move for removal
+        return { moved: true, action: 'removal-fragment' };
+      }
+      // Fall back to credits if close to winning
+      else if (myProgress >= 7 && player.timeCredits >= player.getFPRemovalCost()) {
+        const cost = player.getFPRemovalCost();
+        player.modifyTimeCreditsWithCap(-cost);
+        board.removeFixedPoint(player.timeline, player.position);
+        player.remainingMoves--;
+        return { moved: true, action: 'removal-credits' };
+      }
+    }
+  }
+
+  // PRIORITY 2: Use Time Machine to fill gaps (HIGH VALUE - check before acquiring TM)
+  if (onAssignedTimeline && player.hasTimeMachine && player.fixedPoints > 0 && player.directionLock !== 'right') {
+    // Check if there are positions behind current position that WE haven't claimed
+    for (let pos = player.position - 1; pos >= 0; pos--) {
+      const myFPHere = board.fixedPoints.some(fp =>
+        fp.timeline === player.timeline && fp.position === pos && fp.playerId === player.id
+      );
+      if (!myFPHere) {
+        // Found a position we haven't claimed - move backward toward it
+        const moved = movePlayerBackward(game, player);
+        return { moved, action: 'backward' };
+      }
+    }
+  }
+
+  // PRIORITY 3: Navigate to Time Machine if we don't have it
+  if (!player.hasTimeMachine && game.timeMachinePosition !== null) {
+    const tmTimeline = game.timeMachineTimeline;
+    const tmPosition = game.timeMachinePosition;
+
+    // If time machine is on our timeline, navigate to it
+    if (onAssignedTimeline && player.timeline === tmTimeline) {
+      if (player.position < tmPosition && player.directionLock !== 'left') {
+        const moved = movePlayerForward(game, player);
+        return { moved, action: 'forward' };
+      } else if (player.position > tmPosition && player.directionLock !== 'right') {
+        const moved = movePlayerBackward(game, player);
+        return { moved, action: 'backward' };
+      }
+    }
+    // Navigate to time machine's timeline first
+    else if (player.timeline !== tmTimeline && player.wormholes > 0) {
+      const currentIdx = TIMELINES.indexOf(player.timeline);
+      const targetIdx = TIMELINES.indexOf(tmTimeline);
+      if (currentIdx !== -1 && targetIdx !== -1) {
+        const distance = Math.abs(targetIdx - currentIdx);
+        const wrapDistance = TIMELINES.length - distance;
+        if (distance <= wrapDistance) {
+          if (targetIdx > currentIdx && player.wormholes > 0) {
+            const moved = movePlayerVertical(game, player, 'down');
+            return { moved, action: 'vertical' };
+          } else if (player.wormholes > 0) {
+            const moved = movePlayerVertical(game, player, 'up');
+            return { moved, action: 'vertical' };
+          }
+        }
+      }
+    }
+  }
+
+  // PRIORITY 4: Navigate to fragments if we need them for enemy FP removal
+  const needsFragments = myProgress >= 5 && player.carriedFragments === 0;
+  const fragmentPosition = 7; // Fragments at column 7
+
+  if (needsFragments && onAssignedTimeline) {
+    // Navigate to column 7 to collect fragment
+    if (player.position < fragmentPosition && player.directionLock !== 'left') {
+      const moved = movePlayerForward(game, player);
+      return { moved, action: 'forward' };
+    } else if (player.position > fragmentPosition && player.hasTimeMachine && player.directionLock !== 'right') {
+      const moved = movePlayerBackward(game, player);
+      return { moved, action: 'backward' };
+    }
+  }
+
+  // PRIORITY 5: Place FP at current position if available
   const canPlaceFP = player.timeline === player.assignedTimeline &&
                      player.fixedPoints > 0 &&
                      !board.hasFixedPoint(player.timeline, player.position, player.id) &&
@@ -515,9 +616,12 @@ function executeAIMove(game, player) {
     // Check if FP placement costs wormhole
     if (player.doesFPCostWormhole() && player.wormholes > 0) {
       player.modifyWormholesWithCap(-1);
+      board.placeFixedPoint(player.timeline, player.position, player.id);
+      player.fixedPoints--;
+      player.remainingMoves--;
+      return { moved: true, action: 'placement' };
     } else if (player.doesFPCostWormhole() && player.wormholes <= 0) {
-      // Can't place FP - not enough wormholes
-      // Skip FP placement
+      // Can't place FP - not enough wormholes, skip placement
     } else {
       // Place FP and consume move
       board.placeFixedPoint(player.timeline, player.position, player.id);
@@ -527,11 +631,8 @@ function executeAIMove(game, player) {
     }
   }
 
-  // Decide movement direction
-  const onAssignedTimeline = player.timeline === player.assignedTimeline;
-
+  // PRIORITY 6: Navigate back to assigned timeline if off it
   if (!onAssignedTimeline) {
-    // Navigate toward assigned timeline
     const currentIdx = TIMELINES.indexOf(player.timeline);
     const targetIdx = TIMELINES.indexOf(player.assignedTimeline);
 
@@ -541,49 +642,21 @@ function executeAIMove(game, player) {
 
       // Choose shortest path
       if (distance <= wrapDistance) {
-        // Direct path
-        if (targetIdx > currentIdx) {
-          // Move down
-          if (player.wormholes > 0) {
-            const moved = movePlayerVertical(game, player, 'down');
-            return { moved, action: 'vertical' };
-          }
-        } else {
-          // Move up
-          if (player.wormholes > 0) {
-            const moved = movePlayerVertical(game, player, 'up');
-            return { moved, action: 'vertical' };
-          }
+        if (targetIdx > currentIdx && player.wormholes > 0) {
+          const moved = movePlayerVertical(game, player, 'down');
+          return { moved, action: 'vertical' };
+        } else if (player.wormholes > 0) {
+          const moved = movePlayerVertical(game, player, 'up');
+          return { moved, action: 'vertical' };
         }
       } else {
-        // Wrap path
-        if (targetIdx > currentIdx) {
-          // Move up (wrap)
-          if (player.wormholes > 0) {
-            const moved = movePlayerVertical(game, player, 'up');
-            return { moved, action: 'vertical' };
-          }
-        } else {
-          // Move down (wrap)
-          if (player.wormholes > 0) {
-            const moved = movePlayerVertical(game, player, 'down');
-            return { moved, action: 'vertical' };
-          }
+        if (targetIdx > currentIdx && player.wormholes > 0) {
+          const moved = movePlayerVertical(game, player, 'up');
+          return { moved, action: 'vertical' };
+        } else if (player.wormholes > 0) {
+          const moved = movePlayerVertical(game, player, 'down');
+          return { moved, action: 'vertical' };
         }
-      }
-    }
-  }
-
-  // Strategy: Use Time Machine to revisit missed FP positions
-  // If on assigned timeline, have Time Machine, and there are unclaimed positions behind us
-  if (onAssignedTimeline && player.hasTimeMachine && player.directionLock !== 'right') {
-    // Check if there are unclaimed positions behind current position
-    for (let pos = player.position - 1; pos >= 0; pos--) {
-      const alreadyHasFP = board.hasFixedPoint(player.timeline, pos, player.id);
-      if (!alreadyHasFP && player.fixedPoints > 0) {
-        // Found an unclaimed spot - move backward toward it
-        const moved = movePlayerBackward(game, player);
-        return { moved, action: 'backward' };
       }
     }
   }
