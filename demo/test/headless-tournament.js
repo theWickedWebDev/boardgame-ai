@@ -223,6 +223,14 @@ function executeHeadlessAITurn(game) {
       // Wrap around (loop completion)
       player.position = 0;
       player.fixedPoints++;
+
+      // Trigger incomeOnAnyLoop ability for all players (Nova Pioneer)
+      game.players.forEach(p => {
+        if (p.hasIncomeOnAnyLoop()) {
+          const income = p.getIncomeOnAnyLoop();
+          p.modifyTimeCreditsWithCap(income);
+        }
+      });
     }
 
     player.remainingMoves--;
@@ -246,6 +254,14 @@ function executeHeadlessAITurn(game) {
         const bonusCredits = player.getBonusSpotValue(bonusSpot.credits);
         player.modifyTimeCredits(bonusCredits);
       }
+
+      // Trigger incomeOnAnyFP ability for all players (Stellar Shepherd)
+      game.players.forEach(p => {
+        if (p.hasIncomeOnAnyFP()) {
+          const income = p.getIncomeOnAnyFP();
+          p.modifyTimeCreditsWithCap(income);
+        }
+      });
     }
   }
 
@@ -253,6 +269,15 @@ function executeHeadlessAITurn(game) {
   const won = game.checkWinCondition();
 
   if (!won) {
+    // Trigger universalIncome ability for all players (First Harvester)
+    // This fires at the end of every player's turn
+    game.players.forEach(p => {
+      if (p.hasUniversalIncome()) {
+        const income = p.getUniversalIncome();
+        p.modifyTimeCreditsWithCap(income);
+      }
+    });
+
     // Next player
     game.nextPlayer();
   }

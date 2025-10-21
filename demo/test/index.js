@@ -119,6 +119,14 @@ function createCardDeck() {
         game.board.placeTimeMachine(moveResult.finishLineTimeline, 9);
         game.addLog(`Time Machine placed at ${moveResult.finishLineTimeline}-9!`, true);
       }
+
+      // Trigger incomeOnAnyLoop ability for all players (Nova Pioneer)
+      game.players.forEach(p => {
+        if (p.hasIncomeOnAnyLoop()) {
+          const income = p.getIncomeOnAnyLoop();
+          p.modifyTimeCreditsWithCap(income);
+        }
+      });
     }
 
     // Check if landed on Time Machine
@@ -152,6 +160,14 @@ function createCardDeck() {
           game.board.placeTimeMachine(moveResult.finishLineTimeline, 9);
           game.addLog(`Time Machine placed at ${moveResult.finishLineTimeline}-9!`, true);
         }
+
+        // Trigger incomeOnAnyLoop ability for all players (Nova Pioneer)
+        game.players.forEach(plr => {
+          if (plr.hasIncomeOnAnyLoop()) {
+            const income = plr.getIncomeOnAnyLoop();
+            plr.modifyTimeCreditsWithCap(income);
+          }
+        });
       }
     });
   }, { category: 'interactive' }));
@@ -579,6 +595,14 @@ function movePlayer(direction) {
         game.board.placeTimeMachine(moveResult.finishLineTimeline, 9); // Position 9 (10x10 grid)
         game.addLog(`Time Machine placed at ${moveResult.finishLineTimeline}-9!`, true);
       }
+
+      // Trigger incomeOnAnyLoop ability for all players (Nova Pioneer)
+      game.players.forEach(p => {
+        if (p.hasIncomeOnAnyLoop()) {
+          const income = p.getIncomeOnAnyLoop();
+          p.modifyTimeCreditsWithCap(income);
+        }
+      });
     }
 
     game.addLog(`${player.name} moved to ${player.timeline}-${COLUMNS[player.position]}`);
@@ -1132,6 +1156,14 @@ function placeFixedPoint(targetTimeline = null, targetPosition = null) {
     }
   }
 
+  // Trigger incomeOnAnyFP ability for all players (Stellar Shepherd)
+  game.players.forEach(p => {
+    if (p.hasIncomeOnAnyFP()) {
+      const income = p.getIncomeOnAnyFP();
+      p.modifyTimeCreditsWithCap(income);
+    }
+  });
+
   // Check win condition after placing FP
   if (game.checkWinCondition()) {
     game.addLog(`🎉 ${player.name} has claimed all positions on timeline ${player.assignedTimeline}!`, true);
@@ -1243,6 +1275,15 @@ function endTurn() {
   // Clear path history and direction lock for previous player
   player.pathThisTurn = [];
   player.directionLock = null;
+
+  // Trigger universalIncome ability for all players (First Harvester)
+  // This fires at the end of every player's turn
+  game.players.forEach(p => {
+    if (p.hasUniversalIncome()) {
+      const income = p.getUniversalIncome();
+      p.modifyTimeCreditsWithCap(income);
+    }
+  });
 
   // Next player
   game.nextPlayer(); // This sets turn phase to 'drawCard'

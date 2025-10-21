@@ -481,6 +481,63 @@ class Player {
     return 0;
   }
 
+  /**
+   * Check if this player earns income when ANY player completes a loop
+   * @returns {boolean}
+   */
+  hasIncomeOnAnyLoop() {
+    return this.character?.strength?.type === 'incomeOnAnyLoop';
+  }
+
+  /**
+   * Get income earned when any player completes a loop
+   * @returns {number}
+   */
+  getIncomeOnAnyLoop() {
+    if (this.hasIncomeOnAnyLoop()) {
+      return getAbilityParam(this.character.strength, 'credits', 1);
+    }
+    return 0;
+  }
+
+  /**
+   * Check if this player earns income at end of every player's turn
+   * @returns {boolean}
+   */
+  hasUniversalIncome() {
+    return this.character?.strength?.type === 'universalIncome';
+  }
+
+  /**
+   * Get income earned at end of every player's turn
+   * @returns {number}
+   */
+  getUniversalIncome() {
+    if (this.hasUniversalIncome()) {
+      return getAbilityParam(this.character.strength, 'credits', 1);
+    }
+    return 0;
+  }
+
+  /**
+   * Check if this player earns income when ANY player places a FP
+   * @returns {boolean}
+   */
+  hasIncomeOnAnyFP() {
+    return this.character?.special?.type === 'incomeOnAnyFP';
+  }
+
+  /**
+   * Get income earned when any player places a FP
+   * @returns {number}
+   */
+  getIncomeOnAnyFP() {
+    if (this.hasIncomeOnAnyFP()) {
+      return getAbilityParam(this.character.special, 'credits', 1);
+    }
+    return 0;
+  }
+
   // Movement
   moveForward(spaces = 1) {
     this.position += spaces;

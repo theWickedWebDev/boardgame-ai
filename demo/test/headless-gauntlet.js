@@ -485,6 +485,15 @@ function executeHeadlessAITurn(game) {
   const won = game.checkWinCondition();
 
   if (!won) {
+    // Trigger universalIncome ability for all players (First Harvester)
+    // This fires at the end of every player's turn
+    game.players.forEach(p => {
+      if (p.hasUniversalIncome()) {
+        const income = p.getUniversalIncome();
+        p.modifyTimeCreditsWithCap(income);
+      }
+    });
+
     game.nextPlayer();
   }
 
@@ -637,6 +646,14 @@ function executeAIMove(game, player) {
         player.modifyTimeCredits(bonusCredits);
       }
 
+      // Trigger incomeOnAnyFP ability for all players (Stellar Shepherd)
+      game.players.forEach(p => {
+        if (p.hasIncomeOnAnyFP()) {
+          const income = p.getIncomeOnAnyFP();
+          p.modifyTimeCreditsWithCap(income);
+        }
+      });
+
       return { moved: true, action: 'placement' };
     } else if (player.doesFPCostWormhole() && player.wormholes <= 0) {
       // Can't place FP - not enough wormholes, skip placement
@@ -652,6 +669,14 @@ function executeAIMove(game, player) {
         const bonusCredits = player.getBonusSpotValue(bonusSpot.credits);
         player.modifyTimeCredits(bonusCredits);
       }
+
+      // Trigger incomeOnAnyFP ability for all players (Stellar Shepherd)
+      game.players.forEach(p => {
+        if (p.hasIncomeOnAnyFP()) {
+          const income = p.getIncomeOnAnyFP();
+          p.modifyTimeCreditsWithCap(income);
+        }
+      });
 
       return { moved: true, action: 'placement' };
     }
@@ -712,6 +737,14 @@ function movePlayerForward(game, player) {
     if (!board.timeMachine && !anyoneHasTimeMachine) {
       board.placeTimeMachine(player.timeline, 9);
     }
+
+    // Trigger incomeOnAnyLoop ability for all players (Nova Pioneer)
+    game.players.forEach(p => {
+      if (p.hasIncomeOnAnyLoop()) {
+        const income = p.getIncomeOnAnyLoop();
+        p.modifyTimeCreditsWithCap(income);
+      }
+    });
   }
 
   // Check for Time Machine collection
