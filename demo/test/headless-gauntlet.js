@@ -1100,6 +1100,19 @@ function runHeadlessGame(char1, char2, gameId, progress) {
     const fragmentDelta = playerAfterTurn.carriedFragments - beforeFragments;
     const fpPlacedDelta = placedFPs - beforePlacedFPs;
 
+    // Serialize complete board state for perfect replay
+    const boardWormholes = game.board.wormholes
+      .map(w => `${w.timeline}-${w.position}-${w.creatorId}`)
+      .join('|');
+
+    const boardFixedPoints = game.board.fixedPoints
+      .map(fp => `${fp.timeline}-${fp.position}-${fp.playerId}`)
+      .join('|');
+
+    const timeMachineLocation = game.board.timeMachine
+      ? `${game.board.timeMachine.timeline}-${game.board.timeMachine.position}`
+      : '';
+
     metrics.push({
       gameId,
       playerId: currentPlayerId,
@@ -1124,7 +1137,10 @@ function runHeadlessGame(char1, char2, gameId, progress) {
       fpDelta,
       fragmentDelta,
       fpPlacedDelta,
-      abilitiesActivated: abilitiesActivated.join('|')
+      abilitiesActivated: abilitiesActivated.join('|'),
+      boardWormholes,
+      boardFixedPoints,
+      timeMachineLocation
     });
 
     if (game.gameOver) break;
@@ -1187,9 +1203,9 @@ function runGauntlet(champion, opponents, gamesPerMatchup, outputPrefix) {
  * Generate CSV output
  */
 function generateCSV(metrics, outputPath) {
-  const header = 'gameId,playerId,playerName,character,assignedTimeline,turn,credits,wormholes,fixedPoints,fixedPointsPlaced,fragments,diceRoll,cardDrawn,timeline,position,hasTimeMachine,loopsCompleted,movementActions,creditDelta,wormholeDelta,fpDelta,fragmentDelta,fpPlacedDelta,abilitiesActivated\n';
+  const header = 'gameId,playerId,playerName,character,assignedTimeline,turn,credits,wormholes,fixedPoints,fixedPointsPlaced,fragments,diceRoll,cardDrawn,timeline,position,hasTimeMachine,loopsCompleted,movementActions,creditDelta,wormholeDelta,fpDelta,fragmentDelta,fpPlacedDelta,abilitiesActivated,boardWormholes,boardFixedPoints,timeMachineLocation\n';
   const rows = metrics.map(m =>
-    `${m.gameId},${m.playerId},${m.playerName},"${m.character}",${m.assignedTimeline},${m.turn},${m.credits},${m.wormholes},${m.fixedPoints},${m.fixedPointsPlaced},${m.fragments},${m.diceRoll},"${m.cardDrawn}",${m.timeline},${m.position},${m.hasTimeMachine},${m.loopsCompleted},"${m.movementActions}",${m.creditDelta},${m.wormholeDelta},${m.fpDelta},${m.fragmentDelta},${m.fpPlacedDelta},"${m.abilitiesActivated}"`
+    `${m.gameId},${m.playerId},${m.playerName},"${m.character}",${m.assignedTimeline},${m.turn},${m.credits},${m.wormholes},${m.fixedPoints},${m.fixedPointsPlaced},${m.fragments},${m.diceRoll},"${m.cardDrawn}",${m.timeline},${m.position},${m.hasTimeMachine},${m.loopsCompleted},"${m.movementActions}",${m.creditDelta},${m.wormholeDelta},${m.fpDelta},${m.fragmentDelta},${m.fpPlacedDelta},"${m.abilitiesActivated}","${m.boardWormholes}","${m.boardFixedPoints}","${m.timeMachineLocation}"`
   ).join('\n');
 
   fs.writeFileSync(outputPath, header + rows);
