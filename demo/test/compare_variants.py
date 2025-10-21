@@ -200,6 +200,28 @@ def plot_movement_distribution(movement_dist, output_dir):
                 bottom=np.array(forward)+np.array(backward)+np.array(vertical),
                 label='Placement', color='#66bb6a', edgecolor='black')
 
+    # Add value labels to each segment (only if segment is large enough)
+    for i in range(len(variants)):
+        # Forward label (at bottom)
+        if forward[i] > 5:  # Only show if > 5%
+            ax.text(i, forward[i]/2, f'{forward[i]:.1f}%',
+                    ha='center', va='center', fontsize=9, fontweight='bold', color='white')
+
+        # Backward label
+        if backward[i] > 2:
+            ax.text(i, forward[i] + backward[i]/2, f'{backward[i]:.1f}%',
+                    ha='center', va='center', fontsize=9, fontweight='bold', color='white')
+
+        # Vertical label
+        if vertical[i] > 5:
+            ax.text(i, forward[i] + backward[i] + vertical[i]/2, f'{vertical[i]:.1f}%',
+                    ha='center', va='center', fontsize=9, fontweight='bold', color='white')
+
+        # Placement label
+        if placement[i] > 5:
+            ax.text(i, forward[i] + backward[i] + vertical[i] + placement[i]/2, f'{placement[i]:.1f}%',
+                    ha='center', va='center', fontsize=9, fontweight='bold', color='white')
+
     ax.set_ylabel('% of Turns', fontsize=12, fontweight='bold')
     ax.set_title('Movement Type Distribution by Variant\n(Imhotep only - shows strategic differences)',
                  fontsize=14, fontweight='bold')
@@ -273,8 +295,17 @@ def plot_win_progression(variants_data, output_dir):
 
         # Plot line
         variant = VARIANTS[variant_key]
-        ax.plot(milestones, avg_turns, marker='o', linewidth=2.5,
-                color=variant['color'], label=variant['label'], markersize=8)
+        line = ax.plot(milestones, avg_turns, marker='o', linewidth=2.5,
+                       color=variant['color'], label=variant['label'], markersize=8)
+
+        # Add value labels at key milestones (5 FPs and 10 FPs)
+        for i, (milestone, turn) in enumerate(zip(milestones, avg_turns)):
+            if turn is not None and milestone in [5, 10]:
+                ax.annotate(f'{turn:.1f}',
+                            xy=(milestone, turn),
+                            xytext=(5, 5), textcoords='offset points',
+                            fontsize=8, color=variant['color'],
+                            fontweight='bold')
 
     ax.set_xlabel('Fixed Points Placed', fontsize=12, fontweight='bold')
     ax.set_ylabel('Average Turn Reached', fontsize=12, fontweight='bold')
