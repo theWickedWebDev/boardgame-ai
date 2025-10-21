@@ -4,33 +4,33 @@ Gauntlet Results
 Champion: Imhotep's Heir
 Total Matchups: 28
 
-Imhotep's Heir vs Grok the Swift: 4-7
-Imhotep's Heir vs Merchant of Time: 6-5 ✓
-Imhotep's Heir vs Centurion Maximus: 5-6
-Imhotep's Heir vs Paradox Weaver: 4-7
-Imhotep's Heir vs Steam Baroness: 1-10
-Imhotep's Heir vs Erik the Timewalker: 5-6
-Imhotep's Heir vs Leonardo's Apprentice: 5-6
-Imhotep's Heir vs Neon Flash: 7-4 ✓
-Imhotep's Heir vs Quick Draw Quinn: 4-7
-Imhotep's Heir vs Pythia the Seer: 3-8
-Imhotep's Heir vs Wandering Blade: 1-10
-Imhotep's Heir vs Nova Pioneer: 6-5 ✓
-Imhotep's Heir vs Sun Caller: 3-8
-Imhotep's Heir vs The Transmuter: 11-0 ✓
-Imhotep's Heir vs The Physician: 5-6
-Imhotep's Heir vs Stranded Voyager: 3-8
-Imhotep's Heir vs Liberator: 6-5 ✓
-Imhotep's Heir vs The Ascetic: 4-7
-Imhotep's Heir vs Inspector Paradox: 11-0 ✓
-Imhotep's Heir vs The First Artist: 11-0 ✓
-Imhotep's Heir vs Ice Stalker: 2-9
-Imhotep's Heir vs First Harvester: 6-5 ✓
-Imhotep's Heir vs Keeper of Records: 6-5 ✓
-Imhotep's Heir vs The Astronomer: 2-9
-Imhotep's Heir vs Quantum Chorus: 8-3 ✓
-Imhotep's Heir vs Stellar Shepherd: 1-10
-Imhotep's Heir vs The Fire Keeper: 3-8
-Imhotep's Heir vs The Stone Shaper: 5-6
+Imhotep's Heir vs Grok the Swift: 4-2 ✓
+Imhotep's Heir vs Merchant of Time: 1-1
+Imhotep's Heir vs Centurion Maximus: 3-0 ✓
+Imhotep's Heir vs Paradox Weaver: 2-1 ✓
+Imhotep's Heir vs Steam Baroness: 3-1 ✓
+Imhotep's Heir vs Erik the Timewalker: 2-0 ✓
+Imhotep's Heir vs Leonardo's Apprentice: 3-0 ✓
+Imhotep's Heir vs Neon Flash: 5-0 ✓
+Imhotep's Heir vs Quick Draw Quinn: 3-2 ✓
+Imhotep's Heir vs Pythia the Seer: 3-0 ✓
+Imhotep's Heir vs Wandering Blade: 1-0 ✓
+Imhotep's Heir vs Nova Pioneer: 4-1 ✓
+Imhotep's Heir vs Sun Caller: 4-1 ✓
+Imhotep's Heir vs The Transmuter: 2-0 ✓
+Imhotep's Heir vs The Physician: 2-2
+Imhotep's Heir vs Stranded Voyager: 3-0 ✓
+Imhotep's Heir vs Liberator: 5-1 ✓
+Imhotep's Heir vs The Ascetic: 3-0 ✓
+Imhotep's Heir vs Inspector Paradox: 3-0 ✓
+Imhotep's Heir vs The First Artist: 2-0 ✓
+Imhotep's Heir vs Ice Stalker: 2-2
+Imhotep's Heir vs First Harvester: 3-0 ✓
+Imhotep's Heir vs Keeper of Records: 5-1 ✓
+Imhotep's Heir vs The Astronomer: 4-2 ✓
+Imhotep's Heir vs Quantum Chorus: 2-0 ✓
+Imhotep's Heir vs Stellar Shepherd: 2-0 ✓
+Imhotep's Heir vs The Fire Keeper: 2-0 ✓
+Imhotep's Heir vs The Stone Shaper: 5-1 ✓
 
-Overall: 138/308 games won (44.8%)
+Overall: 83/101 games won (82.2%)
