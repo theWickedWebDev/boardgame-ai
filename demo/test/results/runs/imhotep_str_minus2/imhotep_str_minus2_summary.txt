@@ -4,33 +4,33 @@ Gauntlet Results
 Champion: Imhotep's Heir
 Total Matchups: 28
 
-Imhotep's Heir vs Grok the Swift: 0-11
-Imhotep's Heir vs Merchant of Time: 4-7
-Imhotep's Heir vs Centurion Maximus: 3-8
-Imhotep's Heir vs Paradox Weaver: 6-5 ✓
-Imhotep's Heir vs Steam Baroness: 4-7
-Imhotep's Heir vs Erik the Timewalker: 3-8
+Imhotep's Heir vs Grok the Swift: 3-8
+Imhotep's Heir vs Merchant of Time: 5-6
+Imhotep's Heir vs Centurion Maximus: 2-9
+Imhotep's Heir vs Paradox Weaver: 4-7
+Imhotep's Heir vs Steam Baroness: 2-9
+Imhotep's Heir vs Erik the Timewalker: 2-9
 Imhotep's Heir vs Leonardo's Apprentice: 5-6
-Imhotep's Heir vs Neon Flash: 5-6
-Imhotep's Heir vs Quick Draw Quinn: 7-4 ✓
+Imhotep's Heir vs Neon Flash: 10-1 ✓
+Imhotep's Heir vs Quick Draw Quinn: 5-6
 Imhotep's Heir vs Pythia the Seer: 5-6
 Imhotep's Heir vs Wandering Blade: 5-6
 Imhotep's Heir vs Nova Pioneer: 3-8
-Imhotep's Heir vs Sun Caller: 4-7
+Imhotep's Heir vs Sun Caller: 6-5 ✓
 Imhotep's Heir vs The Transmuter: 11-0 ✓
-Imhotep's Heir vs The Physician: 4-7
-Imhotep's Heir vs Stranded Voyager: 4-7
-Imhotep's Heir vs Liberator: 6-5 ✓
-Imhotep's Heir vs The Ascetic: 3-8
+Imhotep's Heir vs The Physician: 6-5 ✓
+Imhotep's Heir vs Stranded Voyager: 1-10
+Imhotep's Heir vs Liberator: 7-4 ✓
+Imhotep's Heir vs The Ascetic: 2-9
 Imhotep's Heir vs Inspector Paradox: 11-0 ✓
 Imhotep's Heir vs The First Artist: 11-0 ✓
-Imhotep's Heir vs Ice Stalker: 3-8
-Imhotep's Heir vs First Harvester: 4-7
-Imhotep's Heir vs Keeper of Records: 3-8
+Imhotep's Heir vs Ice Stalker: 7-4 ✓
+Imhotep's Heir vs First Harvester: 6-5 ✓
+Imhotep's Heir vs Keeper of Records: 4-7
 Imhotep's Heir vs The Astronomer: 4-7
-Imhotep's Heir vs Quantum Chorus: 0-11
-Imhotep's Heir vs Stellar Shepherd: 4-7
-Imhotep's Heir vs The Fire Keeper: 5-6
+Imhotep's Heir vs Quantum Chorus: 6-5 ✓
+Imhotep's Heir vs Stellar Shepherd: 6-5 ✓
+Imhotep's Heir vs The Fire Keeper: 3-8
 Imhotep's Heir vs The Stone Shaper: 6-5 ✓
 
-Overall: 133/308 games won (43.2%)
+Overall: 148/308 games won (48.1%)

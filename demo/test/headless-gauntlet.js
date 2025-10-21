@@ -324,8 +324,12 @@ function executeHeadlessAITurn(game) {
 
   if (!player) {
     console.error('ERROR: getCurrentPlayer() returned undefined');
-    return { won: false, diceRoll: 0, cardDrawn: 'Error: no player' };
+    return { won: false, diceRoll: 0, cardDrawn: 'Error: no player', movementActions: [], abilitiesActivated: [] };
   }
+
+  // Track movement actions and abilities activated this turn
+  const movementActions = [];
+  const abilitiesActivated = [];
 
   // Check if player can draw cards (character ability)
   const cannotDraw = player.character?.weakness?.type === 'cannotDrawCards';
@@ -376,7 +380,8 @@ function executeHeadlessAITurn(game) {
   if (player._skipTurn) {
     player._skipTurn = false;
     game.nextPlayer();
-    return { won: false, diceRoll: 0, cardDrawn: drawnCardName };
+    movementActions.push('skip');
+    return { won: false, diceRoll: 0, cardDrawn: drawnCardName, movementActions, abilitiesActivated };
   }
 
   // Award turn income
@@ -391,6 +396,7 @@ function executeHeadlessAITurn(game) {
     const { strength, weakness, special } = player.character;
     if (strength?.type === 'turnIncome') {
       turnIncomeBonus += getAbilityParam(strength, 'bonus', 0);
+      abilitiesActivated.push('turnIncome');
     }
     if (weakness?.type === 'turnIncome') {
       turnIncomeBonus += getAbilityParam(weakness, 'bonus', 0);
@@ -402,6 +408,7 @@ function executeHeadlessAITurn(game) {
     fp.playerId === player.id && fp.timeline === player.assignedTimeline
   ).length;
   const fpIncomeBonus = player.getFPIncomeBonus(fpsOnTimeline);
+  if (fpIncomeBonus > 0) abilitiesActivated.push('fpIncome');
 
   const totalIncome = baseIncome + fpBonus + turnIncomeBonus + fpIncomeBonus;
   player.modifyTimeCreditsWithCap(totalIncome);
@@ -416,6 +423,7 @@ function executeHeadlessAITurn(game) {
     const roll1 = Math.floor(Math.random() * 6) + 1;
     const roll2 = Math.floor(Math.random() * 6) + 1;
     diceRoll = Math.max(roll1, roll2);
+    abilitiesActivated.push('roll2PickHigher');
   } else if (special?.type === 'roll2Average') {
     const roll1 = Math.floor(Math.random() * 6) + 1;
     const roll2 = Math.floor(Math.random() * 6) + 1;
@@ -424,11 +432,13 @@ function executeHeadlessAITurn(game) {
     if (weakness?.type === 'extremeRollLock' && (roll1 === 1 || roll1 === 6 || roll2 === 1 || roll2 === 6)) {
       // Must use the extreme roll
       diceRoll = (roll1 === 1 || roll1 === 6) ? roll1 : roll2;
+      abilitiesActivated.push('extremeRollLock');
     } else {
       // Can choose best option
       const avg = Math.floor((roll1 + roll2) / 2);
       diceRoll = Math.max(roll1, roll2, avg);
     }
+    abilitiesActivated.push('roll2Average');
   } else {
     diceRoll = Math.floor(Math.random() * 6) + 1;
   }
@@ -437,16 +447,20 @@ function executeHeadlessAITurn(game) {
   if (weakness?.type === 'roll6Penalty' && diceRoll === 6) {
     const maxMoves = getAbilityParam(weakness, 'maxMoves', 4);
     diceRoll = maxMoves;
+    abilitiesActivated.push('roll6Penalty');
   }
 
   // Check loseOnOne (The Stone Shaper)
   if (weakness?.type === 'loseOnOne' && diceRoll === 1) {
     player._skipTurn = true;
-    return { won: false, diceRoll: 1, cardDrawn: drawnCardName };
+    abilitiesActivated.push('loseOnOne');
+    movementActions.push('skip');
+    return { won: false, diceRoll: 1, cardDrawn: drawnCardName, movementActions, abilitiesActivated };
   }
 
   // Apply dice modifier from character
   const diceModifier = player.getDiceModifier(game);
+  if (diceModifier !== 0) abilitiesActivated.push('diceModifier');
   diceRoll += diceModifier;
 
   // CRITICAL: Clamp dice roll to 1-6 range
@@ -461,8 +475,9 @@ function executeHeadlessAITurn(game) {
 
   // Execute AI moves
   while (player.remainingMoves > 0) {
-    const moved = executeAIMove(game, player);
-    if (!moved) break;
+    const moveResult = executeAIMove(game, player);
+    if (!moveResult.moved) break;
+    if (moveResult.action) movementActions.push(moveResult.action);
   }
 
   // Check win condition
@@ -476,7 +491,9 @@ function executeHeadlessAITurn(game) {
   return {
     won,
     diceRoll,
-    cardDrawn: drawnCardName
+    cardDrawn: drawnCardName,
+    movementActions,
+    abilitiesActivated
   };
 }
 
@@ -506,7 +523,7 @@ function executeAIMove(game, player) {
       board.placeFixedPoint(player.timeline, player.position, player.id);
       player.fixedPoints--;
       player.remainingMoves--;
-      return true;
+      return { moved: true, action: 'placement' };
     }
   }
 
@@ -528,12 +545,14 @@ function executeAIMove(game, player) {
         if (targetIdx > currentIdx) {
           // Move down
           if (player.wormholes > 0) {
-            return movePlayerVertical(game, player, 'down');
+            const moved = movePlayerVertical(game, player, 'down');
+            return { moved, action: 'vertical' };
           }
         } else {
           // Move up
           if (player.wormholes > 0) {
-            return movePlayerVertical(game, player, 'up');
+            const moved = movePlayerVertical(game, player, 'up');
+            return { moved, action: 'vertical' };
           }
         }
       } else {
@@ -541,12 +560,14 @@ function executeAIMove(game, player) {
         if (targetIdx > currentIdx) {
           // Move up (wrap)
           if (player.wormholes > 0) {
-            return movePlayerVertical(game, player, 'up');
+            const moved = movePlayerVertical(game, player, 'up');
+            return { moved, action: 'vertical' };
           }
         } else {
           // Move down (wrap)
           if (player.wormholes > 0) {
-            return movePlayerVertical(game, player, 'down');
+            const moved = movePlayerVertical(game, player, 'down');
+            return { moved, action: 'vertical' };
           }
         }
       }
@@ -561,13 +582,15 @@ function executeAIMove(game, player) {
       const alreadyHasFP = board.hasFixedPoint(player.timeline, pos, player.id);
       if (!alreadyHasFP && player.fixedPoints > 0) {
         // Found an unclaimed spot - move backward toward it
-        return movePlayerBackward(game, player);
+        const moved = movePlayerBackward(game, player);
+        return { moved, action: 'backward' };
       }
     }
   }
 
   // Default: Move forward
-  return movePlayerForward(game, player);
+  const moved = movePlayerForward(game, player);
+  return { moved, action: 'forward' };
 }
 
 /**
@@ -973,10 +996,21 @@ function runHeadlessGame(char1, char2, gameId, progress) {
     const currentCharacter = currentPlayer.character ? currentPlayer.character.name : 'None';
     const assignedTimeline = currentPlayer.assignedTimeline;
 
+    // Capture state BEFORE turn for delta calculation
+    const beforeCredits = currentPlayer.timeCredits;
+    const beforeWormholes = currentPlayer.wormholes;
+    const beforeFixedPoints = currentPlayer.fixedPoints;
+    const beforeFragments = currentPlayer.carriedFragments;
+    const beforePlacedFPs = game.board.fixedPoints.filter(fp =>
+      fp.playerId === currentPlayerId && fp.timeline === assignedTimeline
+    ).length;
+
     // Execute turn and capture return values
     const turnResult = executeHeadlessAITurn(game);
     const diceRollThisTurn = turnResult.diceRoll;
     const cardDrawnThisTurn = turnResult.cardDrawn;
+    const movementActions = turnResult.movementActions || [];
+    const abilitiesActivated = turnResult.abilitiesActivated || [];
 
     // Record metrics AFTER turn execution (so resources are updated)
     const placedFPs = game.board.fixedPoints.filter(fp =>
@@ -985,6 +1019,13 @@ function runHeadlessGame(char1, char2, gameId, progress) {
 
     // Find player again in case game state changed
     const playerAfterTurn = game.players.find(p => p.id === currentPlayerId);
+
+    // Calculate deltas
+    const creditDelta = playerAfterTurn.timeCredits - beforeCredits;
+    const wormholeDelta = playerAfterTurn.wormholes - beforeWormholes;
+    const fpDelta = playerAfterTurn.fixedPoints - beforeFixedPoints;
+    const fragmentDelta = playerAfterTurn.carriedFragments - beforeFragments;
+    const fpPlacedDelta = placedFPs - beforePlacedFPs;
 
     metrics.push({
       gameId,
@@ -1001,7 +1042,16 @@ function runHeadlessGame(char1, char2, gameId, progress) {
       diceRoll: diceRollThisTurn,
       cardDrawn: cardDrawnThisTurn,
       timeline: playerAfterTurn.timeline,
-      position: `${playerAfterTurn.timeline}-${playerAfterTurn.position}`
+      position: `${playerAfterTurn.timeline}-${playerAfterTurn.position}`,
+      hasTimeMachine: playerAfterTurn.hasTimeMachine,
+      loopsCompleted: playerAfterTurn.loopsCompleted,
+      movementActions: movementActions.join('|'),
+      creditDelta,
+      wormholeDelta,
+      fpDelta,
+      fragmentDelta,
+      fpPlacedDelta,
+      abilitiesActivated: abilitiesActivated.join('|')
     });
 
     if (game.gameOver) break;
@@ -1064,9 +1114,9 @@ function runGauntlet(champion, opponents, gamesPerMatchup, outputPrefix) {
  * Generate CSV output
  */
 function generateCSV(metrics, outputPath) {
-  const header = 'gameId,playerId,playerName,character,assignedTimeline,turn,credits,wormholes,fixedPoints,fixedPointsPlaced,fragments,diceRoll,cardDrawn,timeline,position\n';
+  const header = 'gameId,playerId,playerName,character,assignedTimeline,turn,credits,wormholes,fixedPoints,fixedPointsPlaced,fragments,diceRoll,cardDrawn,timeline,position,hasTimeMachine,loopsCompleted,movementActions,creditDelta,wormholeDelta,fpDelta,fragmentDelta,fpPlacedDelta,abilitiesActivated\n';
   const rows = metrics.map(m =>
-    `${m.gameId},${m.playerId},${m.playerName},"${m.character}",${m.assignedTimeline},${m.turn},${m.credits},${m.wormholes},${m.fixedPoints},${m.fixedPointsPlaced},${m.fragments},${m.diceRoll},"${m.cardDrawn}",${m.timeline},${m.position}`
+    `${m.gameId},${m.playerId},${m.playerName},"${m.character}",${m.assignedTimeline},${m.turn},${m.credits},${m.wormholes},${m.fixedPoints},${m.fixedPointsPlaced},${m.fragments},${m.diceRoll},"${m.cardDrawn}",${m.timeline},${m.position},${m.hasTimeMachine},${m.loopsCompleted},"${m.movementActions}",${m.creditDelta},${m.wormholeDelta},${m.fpDelta},${m.fragmentDelta},${m.fpPlacedDelta},"${m.abilitiesActivated}"`
   ).join('\n');
 
   fs.writeFileSync(outputPath, header + rows);

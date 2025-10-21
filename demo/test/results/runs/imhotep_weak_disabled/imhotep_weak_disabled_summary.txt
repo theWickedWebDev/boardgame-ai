@@ -5,32 +5,32 @@ Champion: Imhotep's Heir
 Total Matchups: 28
 
 Imhotep's Heir vs Grok the Swift: 2-9
-Imhotep's Heir vs Merchant of Time: 3-8
-Imhotep's Heir vs Centurion Maximus: 3-8
-Imhotep's Heir vs Paradox Weaver: 5-6
-Imhotep's Heir vs Steam Baroness: 1-10
-Imhotep's Heir vs Erik the Timewalker: 2-9
-Imhotep's Heir vs Leonardo's Apprentice: 2-9
-Imhotep's Heir vs Neon Flash: 2-9
-Imhotep's Heir vs Quick Draw Quinn: 2-9
-Imhotep's Heir vs Pythia the Seer: 4-7
-Imhotep's Heir vs Wandering Blade: 1-10
-Imhotep's Heir vs Nova Pioneer: 4-7
+Imhotep's Heir vs Merchant of Time: 5-6
+Imhotep's Heir vs Centurion Maximus: 1-10
+Imhotep's Heir vs Paradox Weaver: 3-8
+Imhotep's Heir vs Steam Baroness: 2-9
+Imhotep's Heir vs Erik the Timewalker: 4-7
+Imhotep's Heir vs Leonardo's Apprentice: 7-4 ✓
+Imhotep's Heir vs Neon Flash: 6-5 ✓
+Imhotep's Heir vs Quick Draw Quinn: 3-8
+Imhotep's Heir vs Pythia the Seer: 6-5 ✓
+Imhotep's Heir vs Wandering Blade: 2-9
+Imhotep's Heir vs Nova Pioneer: 7-4 ✓
 Imhotep's Heir vs Sun Caller: 5-6
 Imhotep's Heir vs The Transmuter: 11-0 ✓
-Imhotep's Heir vs The Physician: 4-7
-Imhotep's Heir vs Stranded Voyager: 3-8
-Imhotep's Heir vs Liberator: 3-8
-Imhotep's Heir vs The Ascetic: 7-4 ✓
-Imhotep's Heir vs Inspector Paradox: 11-0 ✓
+Imhotep's Heir vs The Physician: 5-6
+Imhotep's Heir vs Stranded Voyager: 2-9
+Imhotep's Heir vs Liberator: 4-7
+Imhotep's Heir vs The Ascetic: 5-6
+Imhotep's Heir vs Inspector Paradox: 10-1 ✓
 Imhotep's Heir vs The First Artist: 11-0 ✓
-Imhotep's Heir vs Ice Stalker: 1-10
+Imhotep's Heir vs Ice Stalker: 6-5 ✓
 Imhotep's Heir vs First Harvester: 8-3 ✓
 Imhotep's Heir vs Keeper of Records: 5-6
-Imhotep's Heir vs The Astronomer: 3-8
-Imhotep's Heir vs Quantum Chorus: 6-5 ✓
+Imhotep's Heir vs The Astronomer: 5-6
+Imhotep's Heir vs Quantum Chorus: 5-6
 Imhotep's Heir vs Stellar Shepherd: 4-7
-Imhotep's Heir vs The Fire Keeper: 5-6
-Imhotep's Heir vs The Stone Shaper: 3-8
+Imhotep's Heir vs The Fire Keeper: 6-5 ✓
+Imhotep's Heir vs The Stone Shaper: 2-9
 
-Overall: 121/308 games won (39.3%)
+Overall: 142/308 games won (46.1%)
