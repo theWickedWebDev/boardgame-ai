@@ -557,12 +557,12 @@ function executeAIMove(game, player) {
   }
 
   // PRIORITY 3: Navigate to Time Machine if we don't have it
-  if (!player.hasTimeMachine && game.timeMachinePosition !== null) {
-    const tmTimeline = game.timeMachineTimeline;
-    const tmPosition = game.timeMachinePosition;
+  if (!player.hasTimeMachine && game.board.timeMachine !== null) {
+    const tmTimeline = game.board.timeMachine.timeline;
+    const tmPosition = game.board.timeMachine.position;
 
-    // If time machine is on our timeline, navigate to it
-    if (onAssignedTimeline && player.timeline === tmTimeline) {
+    // If we're on the TM's timeline, navigate to its position
+    if (player.timeline === tmTimeline) {
       if (player.position < tmPosition && player.directionLock !== 'left') {
         const moved = movePlayerForward(game, player);
         return { moved, action: 'forward' };
@@ -571,19 +571,29 @@ function executeAIMove(game, player) {
         return { moved, action: 'backward' };
       }
     }
-    // Navigate to time machine's timeline first
-    else if (player.timeline !== tmTimeline && player.wormholes > 0) {
+    // Navigate to time machine's timeline first (cross timelines)
+    else if (player.wormholes > 0) {
       const currentIdx = TIMELINES.indexOf(player.timeline);
       const targetIdx = TIMELINES.indexOf(tmTimeline);
       if (currentIdx !== -1 && targetIdx !== -1) {
         const distance = Math.abs(targetIdx - currentIdx);
         const wrapDistance = TIMELINES.length - distance;
+        // Choose shortest path (direct or wrap around)
         if (distance <= wrapDistance) {
-          if (targetIdx > currentIdx && player.wormholes > 0) {
+          if (targetIdx > currentIdx) {
             const moved = movePlayerVertical(game, player, 'down');
             return { moved, action: 'vertical' };
-          } else if (player.wormholes > 0) {
+          } else {
             const moved = movePlayerVertical(game, player, 'up');
+            return { moved, action: 'vertical' };
+          }
+        } else {
+          // Wrap around is shorter
+          if (targetIdx > currentIdx) {
+            const moved = movePlayerVertical(game, player, 'up');
+            return { moved, action: 'vertical' };
+          } else {
+            const moved = movePlayerVertical(game, player, 'down');
             return { moved, action: 'vertical' };
           }
         }
