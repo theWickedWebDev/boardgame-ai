@@ -8,7 +8,7 @@ how strength/weakness/special modifications affect game balance.
 Usage:
     python3 compare_variants.py
 
-Assumes test results are in results/runs/imhotep_* directories.
+Auto-discovers test results in results/runs/imhotep_* directories.
 """
 
 import pandas as pd
@@ -16,17 +16,169 @@ import matplotlib.pyplot as plt
 import numpy as np
 from pathlib import Path
 import sys
+import re
 
-# Define variants to compare
-VARIANTS = {
-    'str=-3': {'path': 'imhotep_str_minus3', 'label': 'Strength -3 (0 FPs)', 'color': '#d32f2f'},
-    'str=-2': {'path': 'imhotep_str_minus2', 'label': 'Strength -2 (1 FP)', 'color': '#f57c00'},
-    'str=-1': {'path': 'imhotep_str_minus1', 'label': 'Strength -1 (2 FPs)', 'color': '#fbc02d'},
-    'baseline': {'path': 'imhotep_baseline', 'label': 'Baseline (3 FPs)', 'color': '#388e3c'},
-    'str=+1': {'path': 'imhotep_str_plus1', 'label': 'Strength +1 (4 FPs)', 'color': '#1976d2'},
-    'str=+2': {'path': 'imhotep_str_plus2', 'label': 'Strength +2 (5 FPs)', 'color': '#303f9f'},
-    'str=+3': {'path': 'imhotep_str_plus3', 'label': 'Strength +3 (6 FPs)', 'color': '#7b1fa2'},
-}
+def discover_variants(results_dir='results/runs'):
+    """
+    Auto-discover variant test results by scanning directory.
+
+    Returns dict with variant metadata:
+    {
+        'str=-3': {'path': 'imhotep_str_minus3', 'label': 'Strength -3 (0 FPs)', 'color': '#d32f2f', 'order': -3},
+        ...
+    }
+    """
+    runs_path = Path(results_dir)
+    if not runs_path.exists():
+        print(f"❌ Error: {results_dir} not found")
+        return {}
+
+    variants = {}
+
+    # Scan for imhotep_* directories
+    for variant_dir in sorted(runs_path.glob('imhotep_*')):
+        if not variant_dir.is_dir():
+            continue
+
+        # Check if CSV exists
+        csv_file = variant_dir / f"{variant_dir.name}_games.csv"
+        if not csv_file.exists():
+            continue
+
+        # Parse variant info from directory name
+        variant_info = parse_variant_name(variant_dir.name)
+        if variant_info:
+            variants[variant_info['key']] = variant_info
+
+    print(f"\n🔍 Auto-discovered {len(variants)} test variants:")
+    for key, info in sorted(variants.items(), key=lambda x: x[1]['order']):
+        print(f"   {key:15s} → {info['label']}")
+
+    return variants
+
+def parse_variant_name(dirname):
+    """
+    Parse variant directory name to extract metadata.
+
+    Examples:
+        imhotep_baseline           → baseline, order=0
+        imhotep_str_minus3         → str=-3, order=-3
+        imhotep_str_plus2          → str=+2, order=2
+        imhotep_weak_minus1        → weak=-1, order=-1
+        imhotep_str_disabled       → str=0, order=-100 (disabled sorts first)
+        imhotep_str_weak_combo1    → combo, order=1000 (combos sort last)
+    """
+    # Baseline special case
+    if dirname == 'imhotep_baseline':
+        return {
+            'key': 'baseline',
+            'path': dirname,
+            'label': 'Baseline (3 FPs, 1FP/2 loops)',
+            'color': '#388e3c',  # Green
+            'order': 0,
+            'type': 'baseline'
+        }
+
+    # Combination tests (str + weak adjustments)
+    # Examples: imhotep_str_weak_combo1, imhotep_str_weak_combo2
+    combo_match = re.match(r'imhotep_str_weak_combo(\d+)', dirname)
+    if combo_match:
+        combo_num = int(combo_match.group(1))
+        return {
+            'key': f'combo{combo_num}',
+            'path': dirname,
+            'label': f'Combo {combo_num} (see test script)',
+            'color': '#9c27b0',  # Purple for combos
+            'order': 1000 + combo_num,  # Sort combos at end
+            'type': 'combo'
+        }
+
+    # Match pattern: imhotep_{type}_{modifier}{value}
+    # Examples: imhotep_str_minus3, imhotep_weak_plus2, imhotep_str_disabled
+    match = re.match(r'imhotep_(\w+)_(minus|plus|disabled)(\d+)?', dirname)
+    if not match:
+        return None
+
+    ability_type = match.group(1)  # str, weak, spec
+    modifier_type = match.group(2)  # minus, plus, disabled
+    value = match.group(3)  # 1, 2, 3, etc. (None for disabled)
+
+    # Handle disabled case
+    if modifier_type == 'disabled':
+        value_int = 0
+        label_suffix = 'DISABLED'
+        order = -100  # Sort disabled variants first
+    else:
+        value_int = int(value) if value else 0
+        if modifier_type == 'minus':
+            value_int = -value_int
+            label_suffix = f"{value_int} FPs" if ability_type == 'str' else f"{value_int}"
+        else:
+            label_suffix = f"+{value_int} FPs" if ability_type == 'str' else f"+{value_int}"
+        order = value_int
+
+    # Generate label
+    type_labels = {
+        'str': 'Strength',
+        'weak': 'Weakness',
+        'spec': 'Special'
+    }
+    type_label = type_labels.get(ability_type, ability_type.capitalize())
+
+    if modifier_type == 'disabled':
+        label = f"{type_label} {label_suffix}"
+    else:
+        label = f"{type_label} {value_int:+d}"
+        if ability_type == 'str':
+            fp_count = 3 + value_int  # Base is 3 FPs
+            label += f" ({fp_count} FPs)"
+
+    # Auto-assign color based on value
+    color = generate_color(ability_type, value_int)
+
+    # Generate key
+    if modifier_type == 'disabled':
+        key = f"{ability_type}=0"
+    else:
+        key = f"{ability_type}={value_int:+d}".replace('+-', '-')
+
+    return {
+        'key': key,
+        'path': dirname,
+        'label': label,
+        'color': color,
+        'order': order,
+        'type': ability_type
+    }
+
+def generate_color(ability_type, value):
+    """
+    Generate color based on ability type and modifier value.
+
+    Color schemes:
+    - Strength: Red (weak) → Green (baseline) → Blue → Purple (strong)
+    - Weakness: Same scheme
+    - Disabled: Gray
+    """
+    if value == 0:
+        return '#757575'  # Gray for disabled
+
+    # Color progression: -3 to +3
+    # Red → Orange → Yellow → Green → Blue → Indigo → Purple
+    colors = {
+        -3: '#d32f2f',  # Red
+        -2: '#f57c00',  # Orange
+        -1: '#fbc02d',  # Yellow
+         0: '#388e3c',  # Green (baseline)
+        +1: '#1976d2',  # Blue
+        +2: '#303f9f',  # Indigo
+        +3: '#7b1fa2',  # Purple
+    }
+
+    return colors.get(value, '#757575')
+
+# Auto-discover variants (global variable for module)
+VARIANTS = discover_variants()
 
 def load_variant_data(variant_key):
     """Load CSV data for a specific variant."""
