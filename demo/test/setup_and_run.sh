@@ -46,35 +46,43 @@ CSV_FILENAME=$(basename "$CSV_FILE")
 # Example: "results/imhotep_1fp_test_games.csv" -> "imhotep_1fp_test"
 BASENAME=$(basename "$CSV_FILENAME" .csv | sed 's/_games$//' | sed 's/_bracket$//')
 
-# Create analysis directory in the same location as the CSV file
-if [ "$CSV_DIR" = "." ]; then
-    ANALYSIS_DIR="${BASENAME}"
+# Check if files are already in their own subdirectory
+# (new structure: results/imhotep_test/imhotep_test_games.csv)
+if [[ "$(basename "$CSV_DIR")" == "$BASENAME" ]]; then
+    # Already in correct subdirectory - use it as-is
+    ANALYSIS_DIR="${CSV_DIR}"
+    echo -e "${GREEN}✓ Using existing directory: ${ANALYSIS_DIR}/${NC}"
 else
-    ANALYSIS_DIR="${CSV_DIR}/${BASENAME}"
+    # Old structure - create subdirectory and move files
+    if [ "$CSV_DIR" = "." ]; then
+        ANALYSIS_DIR="${BASENAME}"
+    else
+        ANALYSIS_DIR="${CSV_DIR}/${BASENAME}"
+    fi
+
+    echo -e "${YELLOW}Creating analysis directory: ${ANALYSIS_DIR}/${NC}"
+    mkdir -p "${ANALYSIS_DIR}"
+
+    # Move the original CSV file into the directory
+    if [ -f "$CSV_FILE" ]; then
+        mv "$CSV_FILE" "${ANALYSIS_DIR}/"
+        echo -e "${GREEN}✓ Moved $(basename "$CSV_FILE") to ${ANALYSIS_DIR}/${NC}"
+    fi
+
+    # Move related files (summary and bracket) if they exist
+    if [ -f "${CSV_DIR}/${BASENAME}_summary.txt" ]; then
+        mv "${CSV_DIR}/${BASENAME}_summary.txt" "${ANALYSIS_DIR}/"
+        echo -e "${GREEN}✓ Moved ${BASENAME}_summary.txt to ${ANALYSIS_DIR}/${NC}"
+    fi
+
+    if [ -f "${CSV_DIR}/${BASENAME}_bracket.csv" ]; then
+        mv "${CSV_DIR}/${BASENAME}_bracket.csv" "${ANALYSIS_DIR}/"
+        echo -e "${GREEN}✓ Moved ${BASENAME}_bracket.csv to ${ANALYSIS_DIR}/${NC}"
+    fi
+
+    # Update CSV_FILE path to point to new location
+    CSV_FILE="${ANALYSIS_DIR}/$(basename "$1")"
 fi
-
-echo -e "${YELLOW}Creating analysis directory: ${ANALYSIS_DIR}/${NC}"
-mkdir -p "${ANALYSIS_DIR}"
-
-# Move the original CSV file into the directory
-if [ -f "$CSV_FILE" ]; then
-    mv "$CSV_FILE" "${ANALYSIS_DIR}/"
-    echo -e "${GREEN}✓ Moved $(basename "$CSV_FILE") to ${ANALYSIS_DIR}/${NC}"
-fi
-
-# Move related files (summary and bracket) if they exist
-if [ -f "${CSV_DIR}/${BASENAME}_summary.txt" ]; then
-    mv "${CSV_DIR}/${BASENAME}_summary.txt" "${ANALYSIS_DIR}/"
-    echo -e "${GREEN}✓ Moved ${BASENAME}_summary.txt to ${ANALYSIS_DIR}/${NC}"
-fi
-
-if [ -f "${CSV_DIR}/${BASENAME}_bracket.csv" ]; then
-    mv "${CSV_DIR}/${BASENAME}_bracket.csv" "${ANALYSIS_DIR}/"
-    echo -e "${GREEN}✓ Moved ${BASENAME}_bracket.csv to ${ANALYSIS_DIR}/${NC}"
-fi
-
-# Update CSV_FILE path to point to new location
-CSV_FILE="${ANALYSIS_DIR}/$(basename "$1")"
 
 # Run visualizations with output to analysis directory
 echo -e "${GREEN}Running game visualization...${NC}"

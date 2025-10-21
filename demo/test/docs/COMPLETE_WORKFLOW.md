@@ -1,6 +1,32 @@
 # 🎯 Complete Tournament Analysis Workflow
 
-## The Full Process (Start to Finish)
+## ⭐ NEW: One-Command Character Balance Testing
+
+**Fastest way to test and balance a specific character:**
+
+```bash
+cd /home/stephen/Documents/boardgame/demo/test
+
+# Full test (30-40 min, most accurate)
+./balance_imhotep.sh
+
+# OR quick test (3 min, rough estimates)
+./balance_imhotep_quick.sh
+```
+
+**What it does:**
+1. Runs gauntlet tests with multiple ability variants (--strength=-2, --weakness=0, etc.)
+2. Creates visualizations automatically
+3. Shows win rate analysis
+4. Tells you which values give ~50% win rate (balanced)
+
+**See:** `NEW_MODIFIER_SYSTEM.md` for details on the new modifier syntax.
+
+---
+
+## Full Tournament Workflow (All 29 Characters)
+
+### The Full Process (Start to Finish)
 
 ### 1. Run Tournament
 Open test harness in browser:
@@ -17,10 +43,10 @@ Open test harness in browser:
 
 ### 2. Generate Visualizations
 ```bash
-cd /home/stephen/Documents/boardgame/demo/test-results
+cd /home/stephen/Documents/boardgame/demo/test
 
 # One command does everything
-./setup_and_run.sh tournament_games_2025-10-19T13-55-28.csv --all
+./setup_and_run.sh results/tournament_games_2025-10-19T13-55-28.csv --all
 ```
 
 **What happens:**
@@ -154,7 +180,7 @@ xdg-open view_charts.html
 ## File Reference
 
 ```
-test-results/
+test/results/
 ├── tournament_bracket_*.csv          ← Tournament bracket (who won)
 ├── tournament_games_*.csv            ← Turn data (IMPORTANT)
 ├── charts/                           ← Generated PNGs

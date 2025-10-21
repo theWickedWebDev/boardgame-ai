@@ -51,11 +51,11 @@ For each character that played in the tournament, you get:
 The setup script generates both views automatically:
 
 ```bash
-cd /home/stephen/Documents/boardgame/demo/test-results
-./setup_and_run.sh tournament_games_*.csv --all
+cd /home/stephen/Documents/boardgame/demo/test
+./setup_and_run.sh results/tournament_games_*.csv --all
 ```
 
-**Output:**
+**Output:** (in self-contained directory under `results/`)
 - `charts/` - Game-by-game analysis
 - `charts_characters/` - Character aggregate analysis
 - `view_charts.html` - Dual-view gallery with tabs
@@ -161,7 +161,7 @@ Use side-by-side comparison to see different playstyles:
 
 ### 2. Generate Analysis
 ```bash
-# Moves CSV to test-results/ and generates both views automatically
+# Moves CSV to test/ and generates both views automatically
 # Opens view_charts.html in browser
 ```
 
@@ -272,7 +272,7 @@ Win rates become meaningful with more games:
 ## File Outputs
 
 ```
-test-results/
+test/
 ├── charts_characters/           # Character aggregate analysis
 │   ├── Grok_the_Swift_analysis.png
 │   ├── Merchant_of_Time_analysis.png
@@ -321,9 +321,9 @@ python3 generate_gallery_dual.py
 
 ## Related Documentation
 
-- **Game-by-game analysis:** `/demo/test-results/QUICKSTART.md`
-- **Complete workflow:** `/demo/test-results/COMPLETE_WORKFLOW.md`
-- **Gallery viewer guide:** `/demo/test-results/GALLERY_GUIDE.md`
+- **Game-by-game analysis:** `/demo/test/QUICKSTART.md`
+- **Complete workflow:** `/demo/test/COMPLETE_WORKFLOW.md`
+- **Gallery viewer guide:** `/demo/test/GALLERY_GUIDE.md`
 - **Headless runner:** `/demo/test/README_HEADLESS.md`
 
 ---

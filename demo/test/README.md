@@ -1,5 +1,29 @@
 # Tournament Testing & Analysis
 
+## ⭐ ONE-COMMAND CHARACTER BALANCE TESTING
+
+**Run this to test and balance Imhotep (or any character):**
+
+```bash
+cd /home/stephen/Documents/boardgame/demo/test
+
+# Full test (30-40 min, most accurate)
+./balance_imhotep.sh
+
+# OR quick test (3 min, rough estimates)
+./balance_imhotep_quick.sh
+```
+
+**What it does automatically:**
+1. ✅ Runs gauntlet tests (multiple ability variants)
+2. ✅ Creates visualizations (charts + HTML galleries)
+3. ✅ Shows win rate analysis
+4. ✅ Organizes everything into self-contained directories
+
+**You get:** Complete analysis showing which ability values give ~50% win rate (balanced character).
+
+---
+
 ## Directory Structure
 
 ```

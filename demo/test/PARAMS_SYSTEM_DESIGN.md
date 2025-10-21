@@ -1,6 +1,24 @@
-# Character Ability Parameterization System
+# ⚠️ DEPRECATED - Character Ability Parameterization System
 
-## Goal
+**This document describes the OLD param system that has been replaced.**
+
+**Use the NEW system instead:** See `NEW_MODIFIER_SYSTEM.md`
+
+**Old syntax (deprecated):**
+```bash
+node headless-gauntlet.js --strength-param count=1  # DON'T USE
+```
+
+**New syntax (current):**
+```bash
+node headless-gauntlet.js --strength=-2  # USE THIS
+```
+
+---
+
+## OLD SYSTEM (Kept for reference only)
+
+### Goal
 Enable systematic A/B/C testing of character balance by making ability values adjustable via command-line flags.
 
 ## Architecture

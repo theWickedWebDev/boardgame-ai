@@ -144,8 +144,8 @@ To generate charts from headless runner output:
 
 # Option 2: Manual workflow
 node headless-tournament.js --output my_test
-mv my_test_games.csv ../test-results/
-cd ../test-results/
+mv my_test_games.csv ../test/results/
+cd ../test/results/
 ./setup_and_run.sh my_test_games.csv --all
 ```
 
@@ -154,7 +154,7 @@ The visualization system will generate:
 - Interactive HTML gallery for browsing all charts
 - Statistical summaries
 
-See `/demo/test-results/QUICKSTART.md` for visualization details.
+See `/demo/test/results/QUICKSTART.md` for visualization details.
 
 ## Tournament Format
 
@@ -228,10 +228,10 @@ node headless-tournament.js --characters 12 --games 5 --output quick_balance
 **Result:**
 - Full single-elimination bracket (28 matchups, 140 games)
 - ALL 29 characters compete through rounds
-- Tournament CSV in `/demo/test-results/`
-- Game-by-game charts in `/demo/test-results/charts/`
-- Character aggregate analysis in `/demo/test-results/charts_characters/`
-- Interactive dual-view gallery at `/demo/test-results/view_charts.html`
+- Tournament CSV in `/demo/test/results/`
+- Game-by-game charts in `/demo/test/results/charts/`
+- Character aggregate analysis in `/demo/test/results/charts_characters/`
+- Interactive dual-view gallery at `/demo/test/results/view_charts.html`
 - Champion determined and logged
 - ~25-30 seconds execution time
 
@@ -286,7 +286,7 @@ fi
 
 **What the wrapper does:**
 1. Runs `headless-tournament.js` with your arguments
-2. Moves CSV files to `test-results/` directory
+2. Moves CSV files to `test/results/` directory
 3. Runs visualization pipeline (unless `--no-viz`)
 4. Opens gallery in browser automatically
 
@@ -323,7 +323,7 @@ Planned improvements:
 
 ## Related Documentation
 
-- **Visualization System:** `/demo/test-results/QUICKSTART.md`
+- **Visualization System:** `/demo/test/results/QUICKSTART.md`
 - **Character Design:** `/characters/alpha/temp-chars.txt`
 - **Game Mechanics:** `/CLAUDE.md`
 - **Project TODO:** `/TODO.md`

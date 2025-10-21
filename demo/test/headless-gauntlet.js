@@ -17,6 +17,9 @@ const Player = require('../classes/player.js');
 const Board = require('../classes/board.js');
 const Game = require('../classes/game.js');
 const Deck = require('../classes/deck.js');
+const Card = require('../classes/card.js');
+
+const TIMELINES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
 
 // Command-line argument parsing
 function parseArgs() {
@@ -26,35 +29,36 @@ function parseArgs() {
     games: 11,                    // Games per matchup
     output: `gauntlet_${new Date().toISOString().replace(/:/g, '-').split('.')[0]}`,
     help: false,
-    paramOverrides: {
-      strength: {},
-      weakness: {},
-      special: {}
+    modifiers: {
+      strength: null,  // null = no change, 0 = disable, +/-N = relative modifier
+      weakness: null,
+      special: null
     }
   };
 
   for (let i = 0; i < args.length; i++) {
-    switch (args[i]) {
+    const arg = args[i];
+    switch (arg) {
       case '--champion':
       case '-c':
         config.champion = args[++i];
         break;
       case '--games':
       case '-g':
-        config.games = parseInt(args[++i]);
+        config.games = parseInt(args[++i], 10);
         break;
       case '--output':
       case '-o':
         config.output = args[++i];
         break;
-      case '--strength-param':
-        parseParamOverride(args[++i], config.paramOverrides.strength);
+      case '--strength':
+        config.modifiers.strength = parseInt(args[++i], 10);
         break;
-      case '--weakness-param':
-        parseParamOverride(args[++i], config.paramOverrides.weakness);
+      case '--weakness':
+        config.modifiers.weakness = parseInt(args[++i], 10);
         break;
-      case '--special-param':
-        parseParamOverride(args[++i], config.paramOverrides.special);
+      case '--special':
+        config.modifiers.special = parseInt(args[++i], 10);
         break;
       case '--help':
       case '-h':
@@ -66,91 +70,120 @@ function parseArgs() {
   return config;
 }
 
-// Parse parameter override like "count=1" into { count: 1 }
-function parseParamOverride(paramString, targetObj) {
-  const [key, value] = paramString.split('=');
-  if (!key || value === undefined) {
-    console.error(`Invalid param format: ${paramString}. Expected: key=value`);
-    process.exit(1);
+/**
+ * Apply a relative modifier to an ability
+ *
+ * @param {Object} ability - The ability object (strength/weakness/special)
+ * @param {Number} modifier - The modifier to apply:
+ *   - null = no change
+ *   - 0 = disable ability entirely
+ *   - +N = increase ability strength by N
+ *   - -N = decrease ability strength by N
+ * @returns {Object} - Modified ability (or null if disabled)
+ */
+function applyRelativeModifier(ability, modifier) {
+  if (!ability) return null;
+  if (modifier === null) return ability; // No change requested
+
+  // Deep clone the ability
+  const modified = JSON.parse(JSON.stringify(ability));
+
+  // modifier=0 means disable the ability
+  if (modifier === 0) {
+    return null;
   }
 
-  // Try to parse as number, otherwise keep as string
-  const numValue = parseFloat(value);
-  targetObj[key] = isNaN(numValue) ? value : numValue;
+  // For abilities with params, modify the primary numeric param
+  if (modified.params) {
+    const paramKeys = Object.keys(modified.params);
+    if (paramKeys.length > 0) {
+      const key = paramKeys[0];
+      const baseValue = modified.params[key];
+      modified.params[key] = baseValue + modifier;
+
+      // Sync to value field if it exists
+      if (modified.value !== undefined) {
+        modified.value = modified.params[key];
+      }
+    }
+  } else if (modified.value !== undefined) {
+    // For legacy abilities with just a value field
+    modified.value += modifier;
+  }
+
+  return modified;
 }
 
 /**
- * Create a character variant with parameter overrides
- * Deep clones the base character and applies param changes
+ * Create a character variant with modifiers applied
  */
-function createCharacterVariant(baseCharacter, paramOverrides) {
-  // Deep clone the character
+function createCharacterVariant(baseCharacter, modifiers) {
   const variant = JSON.parse(JSON.stringify(baseCharacter));
 
-  // Apply strength param overrides
-  if (paramOverrides.strength && Object.keys(paramOverrides.strength).length > 0) {
-    if (!variant.strength.params) variant.strength.params = {};
-    Object.assign(variant.strength.params, paramOverrides.strength);
+  if (modifiers.strength !== null) {
+    variant.strength = applyRelativeModifier(variant.strength, modifiers.strength);
   }
-
-  // Apply weakness param overrides
-  if (paramOverrides.weakness && Object.keys(paramOverrides.weakness).length > 0) {
-    if (!variant.weakness.params) variant.weakness.params = {};
-    Object.assign(variant.weakness.params, paramOverrides.weakness);
+  if (modifiers.weakness !== null) {
+    variant.weakness = applyRelativeModifier(variant.weakness, modifiers.weakness);
   }
-
-  // Apply special param overrides
-  if (paramOverrides.special && Object.keys(paramOverrides.special).length > 0) {
-    if (!variant.special.params) variant.special.params = {};
-    Object.assign(variant.special.params, paramOverrides.special);
+  if (modifiers.special !== null) {
+    variant.special = applyRelativeModifier(variant.special, modifiers.special);
   }
 
   return variant;
 }
 
+// Help text
 function showHelp() {
   console.log(`
-Headless Gauntlet Runner - Anchored in Time
+Headless Gauntlet Runner - Test one champion vs all other characters
 
-Usage:
-  node headless-gauntlet.js [options]
+USAGE:
+  node headless-gauntlet.js [OPTIONS]
 
-Options:
-  -c, --champion <name>       Champion character name (default: "Imhotep's Heir")
-  -g, --games <num>           Games per matchup (default: 11)
-  -o, --output <name>         Output filename prefix (default: gauntlet_<timestamp>)
-  --strength-param <key=val>  Override champion's strength param (e.g., count=1)
-  --weakness-param <key=val>  Override champion's weakness param
-  --special-param <key=val>   Override champion's special param
-  -h, --help                  Show this help message
+OPTIONS:
+  --champion, -c <name>     Champion character to test (default: "Imhotep's Heir")
+  --games, -g <number>      Games per matchup (default: 11)
+  --output, -o <prefix>     Output filename prefix (default: gauntlet_<timestamp>)
+  --strength <modifier>     Modify champion's strength ability
+  --weakness <modifier>     Modify champion's weakness ability
+  --special <modifier>      Modify champion's special ability
+  --help, -h                Show this help
 
-Examples:
-  # Imhotep gauntlet (default)
-  node headless-gauntlet.js
+MODIFIERS:
+  Modifiers adjust character abilities relative to their base values:
 
-  # Test The Fire Keeper vs all
-  node headless-gauntlet.js --champion "The Fire Keeper" --games 11
+  • null    = No change (omit flag)
+  • 0       = Disable ability entirely
+  • +1      = Make ability stronger by 1 unit
+  • -1      = Make ability weaker by 1 unit
 
-  # Quick test (5 games each)
-  node headless-gauntlet.js --games 5 --output quick_test
+  The game figures out what this means based on the ability type:
+  - Starting resources: +1 = one more credit/wormhole/FP
+  - Dice modifier: +1 = roll one higher
+  - Turn income: +1 = earn one more credit per turn
+  - Loop bonus: +1 = earn one more FP per loop
 
-  # Test Imhotep with 1 starting FP instead of 3
-  node headless-gauntlet.js --champion "Imhotep's Heir" --strength-param count=1 --output imhotep_1fp
+EXAMPLES:
+  # Baseline test (no modifiers)
+  node headless-gauntlet.js --champion "Imhotep's Heir" --games 11
 
-  # Test Grok with +2 dice bonus instead of +1
-  node headless-gauntlet.js --champion "Grok the Swift" --strength-param bonus=2 --output grok_plus2
+  # Test weaker strength variant
+  node headless-gauntlet.js --champion "Imhotep's Heir" --strength=-1 --games 11
 
-Parameter Overrides:
-  Use --strength-param, --weakness-param, or --special-param to test character variants.
-  Each param uses the format: key=value (e.g., count=1, bonus=2, credits=5)
-  Refer to /demo/test/PARAMS_SYSTEM_DESIGN.md for param names per ability type.
+  # Test with strength disabled entirely
+  node headless-gauntlet.js --champion "Imhotep's Heir" --strength=0 --games 11
 
-Output:
-  - <name>_games.csv       Turn-by-turn game data (all matchups)
-  - <name>_summary.txt     Per-matchup win/loss records
+  # Test with weakness removed
+  node headless-gauntlet.js --champion "Imhotep's Heir" --weakness=0 --games 11
 
-Gauntlet Format:
-  Champion plays 1v1 against each of the other 28 characters.
+OUTPUT FILES:
+  <prefix>_games.csv       - Turn-by-turn data for all games
+  <prefix>_summary.txt     - Human-readable summary with win rates
+
+TOURNAMENT FORMAT:
+  Gauntlet = Champion vs every other character (28 matchups)
+  Each matchup plays <games> number of games
   Total games = 28 matchups × <games> per matchup
 `);
 }
@@ -178,32 +211,114 @@ class ProgressReporter {
   }
 }
 
-// Simplified game initialization
+/**
+ * Helper function to get ability parameter values
+ */
+function getAbilityParam(ability, paramName, fallback = 0) {
+  if (!ability) return fallback;
+  if (ability.params && paramName in ability.params) {
+    return ability.params[paramName];
+  }
+  if ('value' in ability) {
+    return ability.value;
+  }
+  if (paramName in ability) {
+    return ability[paramName];
+  }
+  return fallback;
+}
+
+/**
+ * Create the card deck
+ */
+function createCardDeck() {
+  const cards = [];
+
+  // TIME BOOST cards
+  cards.push(new Card('Temporal Acceleration', '+2 moves', (game, player) => {
+    player.moveBonus = (player.moveBonus || 0) + 2;
+  }));
+  cards.push(new Card('Quantum Leap', '+3 moves', (game, player) => {
+    player.moveBonus = (player.moveBonus || 0) + 3;
+  }));
+
+  // TIME DRAG cards
+  cards.push(new Card('Temporal Drag', '-1 move', (game, player) => {
+    player.moveBonus = (player.moveBonus || 0) - 1;
+  }));
+  cards.push(new Card('Paradox Loop', 'Skip turn', (game, player) => {
+    player._skipTurn = true;
+  }));
+
+  // WORMHOLE cards
+  cards.push(new Card('Wormhole Discovery', '+2 wormholes', (game, player) => {
+    player.modifyWormholesWithCap(2);
+  }));
+  cards.push(new Card('Spatial Rift', '+3 wormholes', (game, player) => {
+    player.modifyWormholesWithCap(3);
+  }));
+
+  // CREDIT cards
+  cards.push(new Card('Chrono Bonus', '+3 credits', (game, player) => {
+    player.modifyTimeCreditsWithCap(3);
+  }));
+  cards.push(new Card('Time Tax', '-2 credits', (game, player) => {
+    // Check if immune to credit loss
+    if (!player.isImmuneToCreditLoss()) {
+      player.modifyTimeCreditsWithCap(-2);
+    }
+  }));
+
+  // FIXED POINT cards
+  cards.push(new Card('Temporal Anchor', '+1 fixed point', (game, player) => {
+    player.fixedPoints++;
+  }));
+
+  return cards;
+}
+
+/**
+ * Initialize a game with full mechanics
+ */
 function initializeHeadlessGame(playerNames, startingPlayerIndex, characters) {
   const board = new Board();
-  const deck = new Deck();
   const game = new Game();
 
   game.setBoard(board);
-  game.setDeck(deck);
 
+  // Create players with characters
+  const assignedTimelines = [];
   playerNames.forEach((name, index) => {
     const character = characters[index];
-    const startingTimeline = ['A', 'B', 'C', 'D'][index % 4];
-    const player = new Player(index + 1, name, startingTimeline, character);
+    const startingTimeline = TIMELINES[index % TIMELINES.length];
+    assignedTimelines.push(startingTimeline);
 
-    player.applyCharacterStartingResources();
+    const player = new Player(index + 1, name, startingTimeline, character);
     player.assignedTimeline = startingTimeline;
+    player.applyCharacterStartingResources();
 
     game.addPlayer(player);
   });
+
+  // Place Time Fragments (one per player at column 7 on their assigned timeline)
+  assignedTimelines.forEach((timeline, index) => {
+    board.placeTimeFragment(timeline, 7, index + 1);
+  });
+
+  // Create and shuffle deck
+  const cards = createCardDeck();
+  const deck = new Deck(cards);
+  deck.shuffle();
+  game.setDeck(deck);
 
   game.currentPlayerIndex = startingPlayerIndex;
 
   return game;
 }
 
-// Simplified AI turn execution
+/**
+ * Execute one AI turn with full game mechanics
+ */
 function executeHeadlessAITurn(game) {
   const player = game.getCurrentPlayer();
 
@@ -212,15 +327,56 @@ function executeHeadlessAITurn(game) {
     return false;
   }
 
-  // Draw card (if character allows)
-  if (!player.character || (player.character.weakness && player.character.weakness.type !== 'cannotDrawCards')) {
-    const card = game.deck.draw();
-    game.lastCardDrawn = card ? card.name : 'No cards left';
+  // Check if player can draw cards (character ability)
+  const cannotDraw = player.character?.weakness?.type === 'cannotDrawCards';
+  let drawnCardName = 'No card drawn';
 
-    // Handle draw2ChooseOne (Steam Baroness)
-    if (player.character?.special?.type === 'draw2ChooseOne' && game.deck.cards.length > 0) {
-      game.deck.draw();
+  // Check if cards are available (deck OR discard pile for reshuffling)
+  const canDraw = !cannotDraw && (game.deck.cards.length > 0 || game.deck.discard.length > 0);
+
+  if (canDraw) {
+    const card = game.deck.draw();
+    drawnCardName = card ? card.name : 'No cards left';
+
+    if (card) {
+      // Check if card is banned for this character
+      const isBanned = player.isCardBanned(card.name);
+
+      // Apply card effect (only if not banned)
+      if (card.effect && !isBanned) {
+        card.effect(game, player);
+      }
+
+      // Add to discard pile for reshuffling
+      game.deck.addToDiscard(card);
     }
+
+    // Handle draw2ChooseOne ability
+    const canDrawSecond = game.deck.cards.length > 0 || game.deck.discard.length > 0;
+    if (player.character?.special?.type === 'draw2ChooseOne' && canDrawSecond) {
+      const secondCard = game.deck.draw();
+
+      if (secondCard) {
+        const secondBanned = player.isCardBanned(secondCard.name);
+
+        // Apply second card effect (only if not banned)
+        if (secondCard.effect && !secondBanned) {
+          secondCard.effect(game, player);
+        }
+
+        // Add to discard pile
+        game.deck.addToDiscard(secondCard);
+      }
+    }
+  }
+
+  game.lastCardDrawn = drawnCardName;
+
+  // Check if turn should be skipped
+  if (player._skipTurn) {
+    player._skipTurn = false;
+    game.nextPlayer();
+    return false;
   }
 
   // Award turn income
@@ -228,38 +384,85 @@ function executeHeadlessAITurn(game) {
   const fpBonus = game.board.fixedPoints.filter(fp =>
     fp.playerId === player.id && fp.timeline === player.assignedTimeline
   ).length;
-  const totalIncome = baseIncome + fpBonus;
-  player.modifyTimeCredits(totalIncome);
 
-  // Roll dice
-  const diceRoll = Math.floor(Math.random() * 6) + 1;
-  game.currentDiceRoll = diceRoll;
-  player.remainingMoves = diceRoll;
-
-  // Execute moves (simplified - just move forward)
-  while (player.remainingMoves > 0) {
-    if (player.position < 9) {
-      player.position++;
-    } else {
-      player.position = 0;
-      player.fixedPoints++;
+  // Apply turn income ability
+  let turnIncomeBonus = 0;
+  if (player.character) {
+    const { strength, weakness, special } = player.character;
+    if (strength?.type === 'turnIncome') {
+      turnIncomeBonus += getAbilityParam(strength, 'bonus', 0);
     }
-
-    player.remainingMoves--;
+    if (weakness?.type === 'turnIncome') {
+      turnIncomeBonus += getAbilityParam(weakness, 'bonus', 0);
+    }
   }
 
-  // Place FP if on assigned timeline and have FPs available
-  if (player.timeline === player.assignedTimeline && player.fixedPoints > 0) {
-    const alreadyPlaced = game.board.fixedPoints.some(fp =>
-      fp.playerId === player.id &&
-      fp.timeline === player.timeline &&
-      fp.position === player.position
-    );
+  // Add FP income bonus (credits per FP on assigned timeline)
+  const fpsOnTimeline = game.board.fixedPoints.filter(fp =>
+    fp.playerId === player.id && fp.timeline === player.assignedTimeline
+  ).length;
+  const fpIncomeBonus = player.getFPIncomeBonus(fpsOnTimeline);
 
-    if (!alreadyPlaced) {
-      game.board.placeFixedPoint(player.timeline, player.position, player.id);
-      player.fixedPoints--;
+  const totalIncome = baseIncome + fpBonus + turnIncomeBonus + fpIncomeBonus;
+  player.modifyTimeCreditsWithCap(totalIncome);
+
+  // Roll dice with character modifiers
+  let diceRoll = 0;
+  const special = player.character?.special;
+  const weakness = player.character?.weakness;
+
+  // Handle special dice rolling abilities
+  if (special?.type === 'roll2PickHigher') {
+    const roll1 = Math.floor(Math.random() * 6) + 1;
+    const roll2 = Math.floor(Math.random() * 6) + 1;
+    diceRoll = Math.max(roll1, roll2);
+  } else if (special?.type === 'roll2Average') {
+    const roll1 = Math.floor(Math.random() * 6) + 1;
+    const roll2 = Math.floor(Math.random() * 6) + 1;
+
+    // Quantum Chorus: Extreme roll lock
+    if (weakness?.type === 'extremeRollLock' && (roll1 === 1 || roll1 === 6 || roll2 === 1 || roll2 === 6)) {
+      // Must use the extreme roll
+      diceRoll = (roll1 === 1 || roll1 === 6) ? roll1 : roll2;
+    } else {
+      // Can choose best option
+      const avg = Math.floor((roll1 + roll2) / 2);
+      diceRoll = Math.max(roll1, roll2, avg);
     }
+  } else {
+    diceRoll = Math.floor(Math.random() * 6) + 1;
+  }
+
+  // Check roll6Penalty (Ice Stalker)
+  if (weakness?.type === 'roll6Penalty' && diceRoll === 6) {
+    const maxMoves = getAbilityParam(weakness, 'maxMoves', 4);
+    diceRoll = maxMoves;
+  }
+
+  // Check loseOnOne (The Stone Shaper)
+  if (weakness?.type === 'loseOnOne' && diceRoll === 1) {
+    player._skipTurn = true;
+    return { won: false, diceRoll: 1, cardDrawn: drawnCardName };
+  }
+
+  // Apply dice modifier from character
+  const diceModifier = player.getDiceModifier(game);
+  diceRoll += diceModifier;
+
+  // CRITICAL: Clamp dice roll to 1-6 range
+  diceRoll = Math.max(1, Math.min(6, diceRoll));
+
+  game.currentDiceRoll = diceRoll;
+
+  // Apply move bonus from cards
+  const moveBonus = player.moveBonus || 0;
+  player.moveBonus = 0; // Reset for next turn
+  player.remainingMoves = Math.max(0, diceRoll + moveBonus);
+
+  // Execute AI moves
+  while (player.remainingMoves > 0) {
+    const moved = executeAIMove(game, player);
+    if (!moved) break;
   }
 
   // Check win condition
@@ -269,10 +472,488 @@ function executeHeadlessAITurn(game) {
     game.nextPlayer();
   }
 
-  return won;
+  // Return turn data
+  return {
+    won,
+    diceRoll,
+    cardDrawn: drawnCardName
+  };
 }
 
-// Run a single game headlessly
+/**
+ * Execute one AI move decision
+ */
+function executeAIMove(game, player) {
+  const board = game.board;
+
+  // Strategy: Move toward assigned timeline and place FPs
+
+  // Check if we can place FP here
+  const canPlaceFP = player.timeline === player.assignedTimeline &&
+                     player.fixedPoints > 0 &&
+                     !board.hasFixedPoint(player.timeline, player.position, player.id) &&
+                     player.canPlaceAtPosition(player.position);
+
+  if (canPlaceFP) {
+    // Check if FP placement costs wormhole
+    if (player.doesFPCostWormhole() && player.wormholes > 0) {
+      player.modifyWormholesWithCap(-1);
+    } else if (player.doesFPCostWormhole() && player.wormholes <= 0) {
+      // Can't place FP - not enough wormholes
+      // Skip FP placement
+    } else {
+      // Place FP and consume move
+      board.placeFixedPoint(player.timeline, player.position, player.id);
+      player.fixedPoints--;
+      player.remainingMoves--;
+      return true;
+    }
+  }
+
+  // Decide movement direction
+  const onAssignedTimeline = player.timeline === player.assignedTimeline;
+
+  if (!onAssignedTimeline) {
+    // Navigate toward assigned timeline
+    const currentIdx = TIMELINES.indexOf(player.timeline);
+    const targetIdx = TIMELINES.indexOf(player.assignedTimeline);
+
+    if (currentIdx !== -1 && targetIdx !== -1) {
+      const distance = Math.abs(targetIdx - currentIdx);
+      const wrapDistance = TIMELINES.length - distance;
+
+      // Choose shortest path
+      if (distance <= wrapDistance) {
+        // Direct path
+        if (targetIdx > currentIdx) {
+          // Move down
+          if (player.wormholes > 0) {
+            return movePlayerVertical(game, player, 'down');
+          }
+        } else {
+          // Move up
+          if (player.wormholes > 0) {
+            return movePlayerVertical(game, player, 'up');
+          }
+        }
+      } else {
+        // Wrap path
+        if (targetIdx > currentIdx) {
+          // Move up (wrap)
+          if (player.wormholes > 0) {
+            return movePlayerVertical(game, player, 'up');
+          }
+        } else {
+          // Move down (wrap)
+          if (player.wormholes > 0) {
+            return movePlayerVertical(game, player, 'down');
+          }
+        }
+      }
+    }
+  }
+
+  // Strategy: Use Time Machine to revisit missed FP positions
+  // If on assigned timeline, have Time Machine, and there are unclaimed positions behind us
+  if (onAssignedTimeline && player.hasTimeMachine && player.directionLock !== 'right') {
+    // Check if there are unclaimed positions behind current position
+    for (let pos = player.position - 1; pos >= 0; pos--) {
+      const alreadyHasFP = board.hasFixedPoint(player.timeline, pos, player.id);
+      if (!alreadyHasFP && player.fixedPoints > 0) {
+        // Found an unclaimed spot - move backward toward it
+        return movePlayerBackward(game, player);
+      }
+    }
+  }
+
+  // Default: Move forward
+  return movePlayerForward(game, player);
+}
+
+/**
+ * Move player forward
+ */
+function movePlayerForward(game, player) {
+  const board = game.board;
+
+  if (player.remainingMoves <= 0) return false;
+  if (player.directionLock === 'left') return false;
+
+  // Use Player's moveForward method
+  const moveResult = player.moveForward(1);
+  player.directionLock = 'right';
+  player.remainingMoves--;
+
+  // Spawn Time Machine on first loop completion
+  if (moveResult.loopsGained > 0) {
+    const anyoneHasTimeMachine = game.players.some(p => p.hasTimeMachine);
+    if (!board.timeMachine && !anyoneHasTimeMachine) {
+      board.placeTimeMachine(player.timeline, 9);
+    }
+  }
+
+  // Check for Time Machine collection
+  if (board.hasTimeMachine(player.timeline, player.position)) {
+    player.hasTimeMachine = true;
+    board.removeTimeMachine();
+  }
+
+  // Check for Time Fragment collection
+  if (board.hasTimeFragment(player.timeline, player.position)) {
+    // Check if character can pick up fragments (Paradox Weaver cannot)
+    const canPickup = !player.character || player.character.weakness?.type !== 'cannotPickupFragments';
+
+    if (canPickup) {
+      player.carriedFragments++;
+      board.removeTimeFragment(player.timeline, player.position);
+
+      // Apply fragment pickup bonus if character has it (Nova Pioneer)
+      if (player.character?.special?.type === 'fragmentBonus' || player.character?.special?.type === 'fragmentPickupBonus') {
+        const bonus = getAbilityParam(player.character.special, 'credits', 5);
+        player.modifyTimeCreditsWithCap(bonus);
+      }
+    }
+  }
+
+  // Check for landing on other players
+  game.players.forEach(otherPlayer => {
+    if (otherPlayer.id !== player.id &&
+        otherPlayer.timeline === player.timeline &&
+        otherPlayer.position === player.position) {
+
+      // Check if other player is immune to attacks
+      const immuneToAttacks = otherPlayer.isImmuneToAttacks();
+
+      // STEAL FRAGMENTS (if not immune)
+      if (!immuneToAttacks && otherPlayer.carriedFragments > 0) {
+        const stolen = otherPlayer.carriedFragments;
+        otherPlayer.carriedFragments = 0;
+        player.carriedFragments += stolen;
+      }
+
+      // PROXIMITY BONUS (landing on same position as player)
+      const proximityBonus = player.getProximityBonus();
+      if (proximityBonus > 0) {
+        player.modifyTimeCreditsWithCap(proximityBonus);
+      }
+
+      // POSITION TOLL (other player earns credits when you land on them)
+      const toll = otherPlayer.getPositionToll();
+      if (toll > 0 && !otherPlayer.isImmuneToAttacks()) {
+        otherPlayer.modifyTimeCreditsWithCap(toll);
+      }
+    }
+  });
+
+  // Check for landing on enemy FP
+  const enemyFP = board.fixedPoints.find(fp =>
+    fp.playerId !== player.id &&
+    fp.timeline === player.timeline &&
+    fp.position === player.position
+  );
+
+  if (enemyFP) {
+    // Steal credits from enemy FP owner (if ability exists)
+    const stealAmount = player.getStealOnEnemyFP();
+    if (stealAmount > 0) {
+      const enemyPlayer = game.players.find(p => p.id === enemyFP.playerId);
+      if (enemyPlayer && !enemyPlayer.isImmuneToCreditLoss()) {
+        enemyPlayer.modifyTimeCreditsWithCap(-stealAmount);
+        player.modifyTimeCreditsWithCap(stealAmount);
+      }
+    }
+
+    // Enemy FP removal opportunity (only on assigned timeline)
+    if (player.timeline === player.assignedTimeline) {
+      const enemyPlayer = game.players.find(p => p.id === enemyFP.playerId);
+      const isPermanent = enemyPlayer && enemyPlayer.hasPermanentFPs();
+
+      if (!isPermanent) {
+        // Decide whether to remove (prefer fragments over credits)
+        if (player.carriedFragments > 0) {
+          // Spend 1 fragment to remove
+          player.carriedFragments--;
+          board.removeFixedPoint(player.timeline, player.position);
+        } else if (player.timeCredits >= player.getFPRemovalCost()) {
+          // Spend credits to remove
+          const cost = player.getFPRemovalCost();
+          player.modifyTimeCreditsWithCap(-cost);
+          board.removeFixedPoint(player.timeline, player.position);
+        }
+      }
+    }
+  }
+
+  // Check for wormhole traversal
+  if (board.hasWormhole(player.timeline, player.position)) {
+    const wormhole = board.getWormhole(player.timeline, player.position);
+    const isOwn = wormhole && wormhole.creatorId === player.id;
+    const mustTraverse = !isOwn || player.character?.special?.type !== 'allWormholesOptional';
+
+    if (mustTraverse) {
+      const adjacent = board.getAdjacentTimeline(player.timeline, wormhole.direction || 'down');
+      if (adjacent) {
+        player.timeline = adjacent;
+      }
+    }
+  }
+
+  return true;
+}
+
+/**
+ * Move player backward (requires Time Machine)
+ */
+function movePlayerBackward(game, player) {
+  const board = game.board;
+
+  if (player.remainingMoves <= 0) return false;
+  if (!player.hasTimeMachine) return false;
+  if (player.directionLock === 'right') return false;
+
+  // Use Player's moveBackward method
+  const success = player.moveBackward(1);
+  if (!success) return false;
+
+  player.directionLock = 'left';
+  player.remainingMoves--;
+
+  // Check for Time Fragment collection
+  if (board.hasTimeFragment(player.timeline, player.position)) {
+    const canPickup = !player.character || player.character.weakness?.type !== 'cannotPickupFragments';
+
+    if (canPickup) {
+      player.carriedFragments++;
+      board.removeTimeFragment(player.timeline, player.position);
+
+      if (player.character?.special?.type === 'fragmentBonus' || player.character?.special?.type === 'fragmentPickupBonus') {
+        const bonus = getAbilityParam(player.character.special, 'credits', 5);
+        player.modifyTimeCreditsWithCap(bonus);
+      }
+    }
+  }
+
+  // Check for landing on other players
+  game.players.forEach(otherPlayer => {
+    if (otherPlayer.id !== player.id &&
+        otherPlayer.timeline === player.timeline &&
+        otherPlayer.position === player.position) {
+
+      // Check if other player is immune to attacks
+      const immuneToAttacks = otherPlayer.isImmuneToAttacks();
+
+      // STEAL FRAGMENTS (if not immune)
+      if (!immuneToAttacks && otherPlayer.carriedFragments > 0) {
+        const stolen = otherPlayer.carriedFragments;
+        otherPlayer.carriedFragments = 0;
+        player.carriedFragments += stolen;
+      }
+
+      // PROXIMITY BONUS (landing on same position as player)
+      const proximityBonus = player.getProximityBonus();
+      if (proximityBonus > 0) {
+        player.modifyTimeCreditsWithCap(proximityBonus);
+      }
+
+      // POSITION TOLL (other player earns credits when you land on them)
+      const toll = otherPlayer.getPositionToll();
+      if (toll > 0 && !otherPlayer.isImmuneToAttacks()) {
+        otherPlayer.modifyTimeCreditsWithCap(toll);
+      }
+    }
+  });
+
+  // Check for landing on enemy FP
+  const enemyFP = board.fixedPoints.find(fp =>
+    fp.playerId !== player.id &&
+    fp.timeline === player.timeline &&
+    fp.position === player.position
+  );
+
+  if (enemyFP) {
+    // Steal credits from enemy FP owner (if ability exists)
+    const stealAmount = player.getStealOnEnemyFP();
+    if (stealAmount > 0) {
+      const enemyPlayer = game.players.find(p => p.id === enemyFP.playerId);
+      if (enemyPlayer && !enemyPlayer.isImmuneToCreditLoss()) {
+        enemyPlayer.modifyTimeCreditsWithCap(-stealAmount);
+        player.modifyTimeCreditsWithCap(stealAmount);
+      }
+    }
+
+    // Enemy FP removal opportunity (only on assigned timeline)
+    if (player.timeline === player.assignedTimeline) {
+      const enemyPlayer = game.players.find(p => p.id === enemyFP.playerId);
+      const isPermanent = enemyPlayer && enemyPlayer.hasPermanentFPs();
+
+      if (!isPermanent) {
+        // Decide whether to remove (prefer fragments over credits)
+        if (player.carriedFragments > 0) {
+          // Spend 1 fragment to remove
+          player.carriedFragments--;
+          board.removeFixedPoint(player.timeline, player.position);
+        } else if (player.timeCredits >= player.getFPRemovalCost()) {
+          // Spend credits to remove
+          const cost = player.getFPRemovalCost();
+          player.modifyTimeCreditsWithCap(-cost);
+          board.removeFixedPoint(player.timeline, player.position);
+        }
+      }
+    }
+  }
+
+  // Check for wormhole traversal
+  if (board.hasWormhole(player.timeline, player.position)) {
+    const wormhole = board.getWormhole(player.timeline, player.position);
+    const isOwn = wormhole && wormhole.creatorId === player.id;
+    const mustTraverse = !isOwn || player.character?.special?.type !== 'allWormholesOptional';
+
+    if (mustTraverse) {
+      const adjacent = board.getAdjacentTimeline(player.timeline, wormhole.direction || 'down');
+      if (adjacent) {
+        player.timeline = adjacent;
+      }
+    }
+  }
+
+  return true;
+}
+
+/**
+ * Move player vertically (create/use wormhole)
+ */
+function movePlayerVertical(game, player, direction) {
+  const board = game.board;
+
+  if (player.remainingMoves <= 0) return false;
+  if (player.wormholes <= 0) return false;
+
+  // Check direction lock
+  if (direction === 'up' && player.directionLock === 'down') return false;
+  if (direction === 'down' && player.directionLock === 'up') return false;
+
+  const targetTimeline = board.getAdjacentTimeline(player.timeline, direction);
+  if (!targetTimeline) return false;
+
+  // Create wormhole and traverse
+  if (!board.hasWormhole(player.timeline, player.position)) {
+    board.placeWormhole(player.timeline, player.position, direction, player.id);
+  }
+
+  player.timeline = targetTimeline;
+
+  // Consume wormhole (unless free wormholes ability)
+  if (!player.areWormholesFree()) {
+    player.modifyWormholesWithCap(-1);
+  }
+
+  player.remainingMoves--;
+  player.directionLock = direction;
+
+  // Check for Time Fragment collection
+  if (board.hasTimeFragment(player.timeline, player.position)) {
+    const canPickup = !player.character || player.character.weakness?.type !== 'cannotPickupFragments';
+
+    if (canPickup) {
+      player.carriedFragments++;
+      board.removeTimeFragment(player.timeline, player.position);
+
+      if (player.character?.special?.type === 'fragmentBonus' || player.character?.special?.type === 'fragmentPickupBonus') {
+        const bonus = getAbilityParam(player.character.special, 'credits', 5);
+        player.modifyTimeCreditsWithCap(bonus);
+      }
+    }
+  }
+
+  // Check for landing on other players
+  game.players.forEach(otherPlayer => {
+    if (otherPlayer.id !== player.id &&
+        otherPlayer.timeline === player.timeline &&
+        otherPlayer.position === player.position) {
+
+      // Check if other player is immune to attacks
+      const immuneToAttacks = otherPlayer.isImmuneToAttacks();
+
+      // STEAL FRAGMENTS (if not immune)
+      if (!immuneToAttacks && otherPlayer.carriedFragments > 0) {
+        const stolen = otherPlayer.carriedFragments;
+        otherPlayer.carriedFragments = 0;
+        player.carriedFragments += stolen;
+      }
+
+      // PROXIMITY BONUS (landing on same position as player)
+      const proximityBonus = player.getProximityBonus();
+      if (proximityBonus > 0) {
+        player.modifyTimeCreditsWithCap(proximityBonus);
+      }
+
+      // POSITION TOLL (other player earns credits when you land on them)
+      const toll = otherPlayer.getPositionToll();
+      if (toll > 0 && !otherPlayer.isImmuneToAttacks()) {
+        otherPlayer.modifyTimeCreditsWithCap(toll);
+      }
+    }
+  });
+
+  // Check for landing on enemy FP
+  const enemyFP = board.fixedPoints.find(fp =>
+    fp.playerId !== player.id &&
+    fp.timeline === player.timeline &&
+    fp.position === player.position
+  );
+
+  if (enemyFP) {
+    // Steal credits from enemy FP owner (if ability exists)
+    const stealAmount = player.getStealOnEnemyFP();
+    if (stealAmount > 0) {
+      const enemyPlayer = game.players.find(p => p.id === enemyFP.playerId);
+      if (enemyPlayer && !enemyPlayer.isImmuneToCreditLoss()) {
+        enemyPlayer.modifyTimeCreditsWithCap(-stealAmount);
+        player.modifyTimeCreditsWithCap(stealAmount);
+      }
+    }
+
+    // Enemy FP removal opportunity (only on assigned timeline)
+    if (player.timeline === player.assignedTimeline) {
+      const enemyPlayer = game.players.find(p => p.id === enemyFP.playerId);
+      const isPermanent = enemyPlayer && enemyPlayer.hasPermanentFPs();
+
+      if (!isPermanent) {
+        // Decide whether to remove (prefer fragments over credits)
+        if (player.carriedFragments > 0) {
+          // Spend 1 fragment to remove
+          player.carriedFragments--;
+          board.removeFixedPoint(player.timeline, player.position);
+        } else if (player.timeCredits >= player.getFPRemovalCost()) {
+          // Spend credits to remove
+          const cost = player.getFPRemovalCost();
+          player.modifyTimeCreditsWithCap(-cost);
+          board.removeFixedPoint(player.timeline, player.position);
+        }
+      }
+    }
+  }
+
+  // Check for wormhole traversal
+  if (board.hasWormhole(player.timeline, player.position)) {
+    const wormhole = board.getWormhole(player.timeline, player.position);
+    const isOwn = wormhole && wormhole.creatorId === player.id;
+    const mustTraverse = !isOwn || player.character?.special?.type !== 'allWormholesOptional';
+
+    if (mustTraverse) {
+      const adjacent = board.getAdjacentTimeline(player.timeline, wormhole.direction || 'down');
+      if (adjacent) {
+        player.timeline = adjacent;
+      }
+    }
+  }
+
+  return true;
+}
+
+/**
+ * Run a single game headlessly
+ */
 function runHeadlessGame(char1, char2, gameId, progress) {
   const playerNames = ['Alice', 'Bob'];
   const startingPlayerIndex = (gameId - 1) % 2; // Alternate starts
@@ -287,217 +968,186 @@ function runHeadlessGame(char1, char2, gameId, progress) {
     turnCount++;
 
     const currentPlayer = game.getCurrentPlayer();
-    executeHeadlessAITurn(game);
+    const currentPlayerId = currentPlayer.id;
+    const currentPlayerName = currentPlayer.name;
+    const currentCharacter = currentPlayer.character ? currentPlayer.character.name : 'None';
+    const assignedTimeline = currentPlayer.assignedTimeline;
 
+    // Execute turn and capture return values
+    const turnResult = executeHeadlessAITurn(game);
+    const diceRollThisTurn = turnResult.diceRoll;
+    const cardDrawnThisTurn = turnResult.cardDrawn;
+
+    // Record metrics AFTER turn execution (so resources are updated)
     const placedFPs = game.board.fixedPoints.filter(fp =>
-      fp.playerId === currentPlayer.id && fp.timeline === currentPlayer.assignedTimeline
+      fp.playerId === currentPlayerId && fp.timeline === assignedTimeline
     ).length;
+
+    // Find player again in case game state changed
+    const playerAfterTurn = game.players.find(p => p.id === currentPlayerId);
 
     metrics.push({
       gameId,
-      playerId: currentPlayer.id,
-      playerName: currentPlayer.name,
-      character: currentPlayer.character ? currentPlayer.character.name : 'None',
-      assignedTimeline: currentPlayer.assignedTimeline,
+      playerId: currentPlayerId,
+      playerName: currentPlayerName,
+      character: currentCharacter,
+      assignedTimeline: assignedTimeline,
       turn: turnCount,
-      credits: currentPlayer.timeCredits,
-      wormholes: currentPlayer.wormholes,
-      fixedPoints: currentPlayer.fixedPoints,
+      credits: playerAfterTurn.timeCredits,
+      wormholes: playerAfterTurn.wormholes,
+      fixedPoints: playerAfterTurn.fixedPoints,
       fixedPointsPlaced: placedFPs,
-      fragments: currentPlayer.carriedFragments,
-      diceRoll: game.currentDiceRoll,
-      cardDrawn: game.lastCardDrawn || '',
-      timeline: currentPlayer.timeline,
-      position: `${currentPlayer.timeline}-${currentPlayer.position}`
+      fragments: playerAfterTurn.carriedFragments,
+      diceRoll: diceRollThisTurn,
+      cardDrawn: cardDrawnThisTurn,
+      timeline: playerAfterTurn.timeline,
+      position: `${playerAfterTurn.timeline}-${playerAfterTurn.position}`
     });
+
+    if (game.gameOver) break;
   }
 
   if (progress) progress.gameComplete();
 
   return {
-    winner: game.winner ? game.winner.name : 'Draw',
-    winnerCharacter: game.winner && game.winner.character ? game.winner.character.name : 'None',
+    gameId,
     turnCount,
+    winner: game.winner ? game.winner.name : 'None',
+    winnerCharacter: game.winner && game.winner.character ? game.winner.character.name : 'None',
     metrics
   };
 }
 
-// Run gauntlet
-function runGauntlet(config) {
-  console.log('\n╔═══════════════════════════════════════════════════════════╗');
-  console.log('║          Headless Gauntlet Runner v1.0                    ║');
-  console.log('╚═══════════════════════════════════════════════════════════╝\n');
-
-  // Find champion character
-  const baseChampionChar = CHARACTERS.find(c => c.name === config.champion);
-  if (!baseChampionChar) {
-    console.error(`  ERROR: Champion "${config.champion}" not found!`);
-    console.error(`  Available characters: ${CHARACTERS.map(c => c.name).join(', ')}`);
-    process.exit(1);
-  }
-
-  // Apply parameter overrides if provided
-  const championChar = createCharacterVariant(baseChampionChar, config.paramOverrides);
-
-  // Get all opponent characters (everyone except champion)
-  const opponents = CHARACTERS.filter(c => c.name !== config.champion);
-
-  console.log(`  Champion: ${config.champion}`);
-
-  // Display param overrides if any
-  const hasOverrides = Object.values(config.paramOverrides).some(obj => Object.keys(obj).length > 0);
-  if (hasOverrides) {
-    console.log(`  Param Overrides:`);
-    if (Object.keys(config.paramOverrides.strength).length > 0) {
-      console.log(`    Strength: ${JSON.stringify(config.paramOverrides.strength)}`);
-    }
-    if (Object.keys(config.paramOverrides.weakness).length > 0) {
-      console.log(`    Weakness: ${JSON.stringify(config.paramOverrides.weakness)}`);
-    }
-    if (Object.keys(config.paramOverrides.special).length > 0) {
-      console.log(`    Special: ${JSON.stringify(config.paramOverrides.special)}`);
-    }
-  }
-
-  console.log(`  Opponents: ${opponents.length} characters`);
-  console.log(`  Games per matchup: ${config.games}`);
-  console.log(`  Total games: ${opponents.length * config.games}`);
-  console.log(`  Output prefix: ${config.output}\n`);
-
-  console.log('  Starting gauntlet...\n');
-
-  const totalGames = opponents.length * config.games;
+/**
+ * Run complete gauntlet
+ */
+function runGauntlet(champion, opponents, gamesPerMatchup, outputPrefix) {
+  const totalGames = opponents.length * gamesPerMatchup;
   const progress = new ProgressReporter(totalGames);
+
   const allMetrics = [];
   const matchupResults = [];
 
-  let gameId = 1;
+  console.log(`\n🏆 Running gauntlet: ${champion.name} vs ${opponents.length} opponents`);
+  console.log(`   ${gamesPerMatchup} games per matchup (${totalGames} total games)\n`);
 
-  // Run each matchup
-  opponents.forEach((opponent, matchupIndex) => {
-    let championWins = 0;
-    let opponentWins = 0;
+  opponents.forEach((opponent, idx) => {
+    const matchupWins = { champion: 0, opponent: 0 };
 
-    // Run games for this matchup
-    for (let gameNum = 1; gameNum <= config.games; gameNum++) {
-      const result = runHeadlessGame(championChar, opponent, gameId, progress);
+    for (let g = 1; g <= gamesPerMatchup; g++) {
+      const gameId = (idx * gamesPerMatchup) + g;
+      const result = runHeadlessGame(champion, opponent, gameId, progress);
 
-      // Track winner
-      if (result.winnerCharacter === config.champion) {
-        championWins++;
-      } else {
-        opponentWins++;
-      }
-
-      // Collect metrics
       allMetrics.push(...result.metrics);
 
-      gameId++;
+      if (result.winner === 'Alice') {
+        matchupWins.champion++;
+      } else if (result.winner === 'Bob') {
+        matchupWins.opponent++;
+      }
     }
 
-    // Record matchup result
     matchupResults.push({
-      matchupId: matchupIndex + 1,
-      champion: config.champion,
       opponent: opponent.name,
-      championWins,
-      opponentWins,
-      winner: championWins > opponentWins ? config.champion : opponent.name
+      championWins: matchupWins.champion,
+      opponentWins: matchupWins.opponent,
+      winner: matchupWins.champion > matchupWins.opponent ? champion.name : opponent.name
     });
   });
 
   progress.complete();
 
-  // Save results
-  saveResults(config, matchupResults, allMetrics);
-
-  // Print summary
-  printSummary(config, matchupResults);
+  return { allMetrics, matchupResults };
 }
 
-// Save results to files
-function saveResults(config, matchupResults, allMetrics) {
-  const outputDir = path.join(__dirname, 'results');
+/**
+ * Generate CSV output
+ */
+function generateCSV(metrics, outputPath) {
+  const header = 'gameId,playerId,playerName,character,assignedTimeline,turn,credits,wormholes,fixedPoints,fixedPointsPlaced,fragments,diceRoll,cardDrawn,timeline,position\n';
+  const rows = metrics.map(m =>
+    `${m.gameId},${m.playerId},${m.playerName},"${m.character}",${m.assignedTimeline},${m.turn},${m.credits},${m.wormholes},${m.fixedPoints},${m.fixedPointsPlaced},${m.fragments},${m.diceRoll},"${m.cardDrawn}",${m.timeline},${m.position}`
+  ).join('\n');
 
-  // Ensure directory exists
+  fs.writeFileSync(outputPath, header + rows);
+  console.log(`\n📊 CSV data saved: ${outputPath}`);
+}
+
+/**
+ * Generate summary text
+ */
+function generateSummary(champion, matchupResults, outputPath) {
+  let summary = 'Gauntlet Results\n';
+  summary += '================\n\n';
+  summary += `Champion: ${champion.name}\n`;
+  summary += `Total Matchups: ${matchupResults.length}\n\n`;
+
+  let totalWins = 0;
+  let totalGames = 0;
+
+  matchupResults.forEach(result => {
+    totalWins += result.championWins;
+    totalGames += result.championWins + result.opponentWins;
+
+    summary += `${champion.name} vs ${result.opponent}: ${result.championWins}-${result.opponentWins}`;
+    summary += result.championWins > result.opponentWins ? ' ✓\n' : '\n';
+  });
+
+  const winRate = ((totalWins / totalGames) * 100).toFixed(1);
+  summary += `\nOverall: ${totalWins}/${totalGames} games won (${winRate}%)\n`;
+
+  fs.writeFileSync(outputPath, summary);
+  console.log(`📋 Summary saved: ${outputPath}`);
+}
+
+/**
+ * Main execution
+ */
+function main() {
+  const config = parseArgs();
+
+  if (config.help) {
+    showHelp();
+    process.exit(0);
+  }
+
+  // Find champion character
+  let championChar = CHARACTERS.find(c => c.name === config.champion);
+  if (!championChar) {
+    console.error(`ERROR: Champion "${config.champion}" not found`);
+    process.exit(1);
+  }
+
+  // Apply modifiers if specified
+  if (config.modifiers.strength !== null || config.modifiers.weakness !== null || config.modifiers.special !== null) {
+    console.log(`\n🔧 Applying modifiers to ${championChar.name}:`);
+    if (config.modifiers.strength !== null) console.log(`   Strength: ${config.modifiers.strength > 0 ? '+' : ''}${config.modifiers.strength}`);
+    if (config.modifiers.weakness !== null) console.log(`   Weakness: ${config.modifiers.weakness > 0 ? '+' : ''}${config.modifiers.weakness}`);
+    if (config.modifiers.special !== null) console.log(`   Special: ${config.modifiers.special > 0 ? '+' : ''}${config.modifiers.special}`);
+
+    championChar = createCharacterVariant(championChar, config.modifiers);
+  }
+
+  // Get all opponents
+  const opponents = CHARACTERS.filter(c => c.name !== config.champion);
+
+  // Run gauntlet
+  const { allMetrics, matchupResults } = runGauntlet(championChar, opponents, config.games, config.output);
+
+  // Save results in subdirectory
+  const outputDir = path.join(__dirname, 'results', config.output);
+  const csvPath = path.join(outputDir, `${config.output}_games.csv`);
+  const summaryPath = path.join(outputDir, `${config.output}_summary.txt`);
+
+  // Ensure output directory exists
   if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });
   }
 
-  // Save game data CSV
-  const gamesFile = path.join(outputDir, `${config.output}_games.csv`);
-  const gamesHeader = 'gameId,playerId,playerName,character,assignedTimeline,turn,credits,wormholes,fixedPoints,fixedPointsPlaced,fragments,diceRoll,cardDrawn,timeline,position\n';
-  const gamesData = allMetrics.map(m =>
-    `${m.gameId},${m.playerId},${m.playerName},"${m.character}",${m.assignedTimeline},${m.turn},${m.credits},${m.wormholes},${m.fixedPoints},${m.fixedPointsPlaced},${m.fragments},${m.diceRoll},"${m.cardDrawn}",${m.timeline},${m.position}`
-  ).join('\n');
+  generateCSV(allMetrics, csvPath);
+  generateSummary(championChar, matchupResults, summaryPath);
 
-  fs.writeFileSync(gamesFile, gamesHeader + gamesData);
-  console.log(`\n  ✓ Saved game data: ${gamesFile}`);
-
-  // Save summary text
-  const summaryFile = path.join(outputDir, `${config.output}_summary.txt`);
-  const totalChampionWins = matchupResults.reduce((sum, m) => sum + m.championWins, 0);
-  const totalOpponentWins = matchupResults.reduce((sum, m) => sum + m.opponentWins, 0);
-  const totalGames = totalChampionWins + totalOpponentWins;
-  const winRate = ((totalChampionWins / totalGames) * 100).toFixed(1);
-
-  let summary = 'Gauntlet Results\n';
-  summary += '================\n\n';
-  summary += `Champion: ${config.champion}\n`;
-  summary += `Total matchups: ${matchupResults.length}\n`;
-  summary += `Total games: ${totalGames}\n`;
-  summary += `Champion wins: ${totalChampionWins} (${winRate}%)\n`;
-  summary += `Opponent wins: ${totalOpponentWins}\n\n`;
-
-  summary += 'Per-Matchup Results:\n';
-  summary += '--------------------\n';
-
-  matchupResults.forEach(m => {
-    const margin = `${m.championWins}-${m.opponentWins}`;
-    const winner = m.championWins > m.opponentWins ? config.champion : m.opponent;
-    summary += `  ${config.champion} vs ${m.opponent}: ${margin} → ${winner}\n`;
-  });
-
-  fs.writeFileSync(summaryFile, summary);
-  console.log(`  ✓ Saved summary: ${summaryFile}`);
+  console.log('\n✅ Gauntlet complete!\n');
 }
 
-// Print summary to console
-function printSummary(config, matchupResults) {
-  const totalChampionWins = matchupResults.reduce((sum, m) => sum + m.championWins, 0);
-  const totalOpponentWins = matchupResults.reduce((sum, m) => sum + m.opponentWins, 0);
-  const totalGames = totalChampionWins + totalOpponentWins;
-  const winRate = ((totalChampionWins / totalGames) * 100).toFixed(1);
-
-  console.log('\n╔═══════════════════════════════════════════════════════════╗');
-  console.log('║                  Gauntlet Summary                         ║');
-  console.log('╚═══════════════════════════════════════════════════════════╝\n');
-
-  console.log(`  Champion: ${config.champion}`);
-  console.log(`  Win Rate: ${totalChampionWins}/${totalGames} (${winRate}%)\n`);
-
-  // Find best and worst matchups
-  matchupResults.sort((a, b) => b.championWins - a.championWins);
-
-  console.log(`  Best Matchups (Champion dominated):`);
-  matchupResults.slice(0, 5).forEach(m => {
-    console.log(`    ${config.champion} ${m.championWins}-${m.opponentWins} ${m.opponent}`);
-  });
-
-  console.log(`\n  Worst Matchups (Champion struggled):`);
-  matchupResults.slice(-5).reverse().forEach(m => {
-    console.log(`    ${config.champion} ${m.championWins}-${m.opponentWins} ${m.opponent}`);
-  });
-
-  console.log('');
-}
-
-// Main
-const config = parseArgs();
-
-if (config.help) {
-  showHelp();
-  process.exit(0);
-}
-
-runGauntlet(config);
+main();
