@@ -165,8 +165,17 @@ def generate_weakness_html_viewer(output_dir):
     print(f"  ✓ Saved view_weakness.html")
 
 def main():
-    print("🎮 Imhotep Weakness Variant Comparison Analysis")
+    print("\n🎮 Imhotep Weakness Variant Comparison Analysis")
     print("=" * 50)
+
+    # Check if any weakness variants were discovered
+    if len(VARIANTS) == 0:
+        print("\n❌ Cannot generate charts - no weakness test results found!")
+        print("\n📋 To run balance tests:")
+        print("   cd /home/stephen/Documents/boardgame/demo/test")
+        print("   ./balance_imhotep.sh")
+        print("\n⏱️  This will take ~60-90 minutes (5,544 games)")
+        return
 
     # Create output directory
     output_dir = Path('results/weakness_comparison')

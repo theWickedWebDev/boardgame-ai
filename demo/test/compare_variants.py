@@ -30,7 +30,9 @@ def discover_variants(results_dir='results/runs'):
     """
     runs_path = Path(results_dir)
     if not runs_path.exists():
-        print(f"❌ Error: {results_dir} not found")
+        print(f"\n❌ Error: {results_dir} not found")
+        print(f"   Create it by running balance tests:")
+        print(f"   ./balance_imhotep.sh")
         return {}
 
     variants = {}
@@ -43,12 +45,19 @@ def discover_variants(results_dir='results/runs'):
         # Check if CSV exists
         csv_file = variant_dir / f"{variant_dir.name}_games.csv"
         if not csv_file.exists():
+            print(f"   ⚠️  Skipping {variant_dir.name} (no CSV file)")
             continue
 
         # Parse variant info from directory name
         variant_info = parse_variant_name(variant_dir.name)
         if variant_info:
             variants[variant_info['key']] = variant_info
+
+    if len(variants) == 0:
+        print(f"\n⚠️  No test results found in {results_dir}")
+        print(f"   Run balance tests first:")
+        print(f"   ./balance_imhotep.sh")
+        return {}
 
     print(f"\n🔍 Auto-discovered {len(variants)} test variants:")
     for key, info in sorted(variants.items(), key=lambda x: x[1]['order']):
@@ -835,8 +844,17 @@ def generate_html_viewer(output_dir):
     print(f"  ✓ Saved view_comparison.html")
 
 def main():
-    print("🎮 Imhotep Variant Comparison Analysis")
+    print("\n🎮 Imhotep Variant Comparison Analysis")
     print("=" * 50)
+
+    # Check if any variants were discovered
+    if len(VARIANTS) == 0:
+        print("\n❌ Cannot generate charts - no test results found!")
+        print("\n📋 To run balance tests:")
+        print("   cd /home/stephen/Documents/boardgame/demo/test")
+        print("   ./balance_imhotep.sh")
+        print("\n⏱️  This will take ~60-90 minutes (5,544 games)")
+        return
 
     # Create output directory
     output_dir = Path('results/comparison')
