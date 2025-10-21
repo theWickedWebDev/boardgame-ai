@@ -71,20 +71,22 @@ def calculate_avg_game_length(variants_data):
     return game_lengths
 
 def calculate_movement_distribution(variants_data):
-    """Calculate movement type distribution for each variant."""
+    """Calculate movement type distribution for each variant (Imhotep only)."""
     movement_dist = {}
 
     for variant_key, df in variants_data.items():
         if df is None:
             continue
 
-        total_turns = len(df)
+        # Filter to Imhotep's turns only (playerId=1)
+        imhotep_data = df[df['playerId'] == 1]
+        total_turns = len(imhotep_data)
 
         # Count movement types
-        forward = df['movementActions'].str.contains('forward', na=False).sum()
-        backward = df['movementActions'].str.contains('backward', na=False).sum()
-        vertical = df['movementActions'].str.contains('vertical', na=False).sum()
-        placement = df['movementActions'].str.contains('placement', na=False).sum()
+        forward = imhotep_data['movementActions'].str.contains('forward', na=False).sum()
+        backward = imhotep_data['movementActions'].str.contains('backward', na=False).sum()
+        vertical = imhotep_data['movementActions'].str.contains('vertical', na=False).sum()
+        placement = imhotep_data['movementActions'].str.contains('placement', na=False).sum()
 
         movement_dist[variant_key] = {
             'forward': (forward / total_turns) * 100,
@@ -199,7 +201,7 @@ def plot_movement_distribution(movement_dist, output_dir):
                 label='Placement', color='#66bb6a', edgecolor='black')
 
     ax.set_ylabel('% of Turns', fontsize=12, fontweight='bold')
-    ax.set_title('Movement Type Distribution by Variant\n(Shows strategic differences)',
+    ax.set_title('Movement Type Distribution by Variant\n(Imhotep only - shows strategic differences)',
                  fontsize=14, fontweight='bold')
     ax.set_xticks(x)
     ax.set_xticklabels(labels, rotation=15, ha='right')
