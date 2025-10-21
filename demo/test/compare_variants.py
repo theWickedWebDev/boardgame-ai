@@ -98,18 +98,92 @@ def calculate_movement_distribution(variants_data):
     return movement_dist
 
 def calculate_avg_credits(variants_data):
-    """Calculate average credits per turn for each variant (Imhotep only)."""
+    """Calculate average credits per turn for each variant (Imhotep vs Opponents)."""
     avg_credits = {}
 
     for variant_key, df in variants_data.items():
         if df is None:
             continue
 
-        # Filter to Imhotep's turns only
+        # Calculate for both Imhotep and opponents
         imhotep_data = df[df['playerId'] == 1]
-        avg_credits[variant_key] = imhotep_data['credits'].mean()
+        opponent_data = df[df['playerId'] != 1]
+
+        avg_credits[variant_key] = {
+            'imhotep': imhotep_data['credits'].mean(),
+            'opponents': opponent_data['credits'].mean()
+        }
 
     return avg_credits
+
+def calculate_avg_wormholes(variants_data):
+    """Calculate average wormholes per turn for each variant (Imhotep vs Opponents)."""
+    avg_wormholes = {}
+
+    for variant_key, df in variants_data.items():
+        if df is None:
+            continue
+
+        # Calculate for both Imhotep and opponents
+        imhotep_data = df[df['playerId'] == 1]
+        opponent_data = df[df['playerId'] != 1]
+
+        avg_wormholes[variant_key] = {
+            'imhotep': imhotep_data['wormholes'].mean(),
+            'opponents': opponent_data['wormholes'].mean()
+        }
+
+    return avg_wormholes
+
+def calculate_final_fp_progress(variants_data):
+    """Calculate average final FP progress for each variant (Imhotep vs Opponents)."""
+    final_progress = {}
+
+    for variant_key, df in variants_data.items():
+        if df is None:
+            continue
+
+        # Get final turn for each game/player
+        final_turns = df.groupby(['gameId', 'playerId']).last()
+
+        imhotep_finals = final_turns[final_turns.index.get_level_values('playerId') == 1]
+        opponent_finals = final_turns[final_turns.index.get_level_values('playerId') != 1]
+
+        final_progress[variant_key] = {
+            'imhotep': imhotep_finals['fixedPointsPlaced'].mean(),
+            'opponents': opponent_finals['fixedPointsPlaced'].mean()
+        }
+
+    return final_progress
+
+def calculate_opponent_win_stats(variants_data):
+    """Analyze how opponents win when they do."""
+    opponent_wins = {}
+
+    for variant_key, df in variants_data.items():
+        if df is None:
+            continue
+
+        # Find games where opponents won (reached 10 FPs)
+        opponent_data = df[df['playerId'] != 1]
+        wins = opponent_data[opponent_data['fixedPointsPlaced'] == 10]
+
+        if len(wins) > 0:
+            opponent_wins[variant_key] = {
+                'count': wins['gameId'].nunique(),
+                'avg_turn': wins['turn'].mean(),
+                'avg_credits': wins['credits'].mean(),
+                'avg_wormholes': wins['wormholes'].mean()
+            }
+        else:
+            opponent_wins[variant_key] = {
+                'count': 0,
+                'avg_turn': 0,
+                'avg_credits': 0,
+                'avg_wormholes': 0
+            }
+
+    return opponent_wins
 
 def plot_win_rates(win_rates, output_dir):
     """Generate win rate comparison bar chart."""
@@ -236,33 +310,209 @@ def plot_movement_distribution(movement_dist, output_dir):
     plt.close()
 
 def plot_avg_credits(avg_credits, output_dir):
-    """Generate average credits comparison."""
-    fig, ax = plt.subplots(figsize=(12, 6))
+    """Generate average credits comparison (Imhotep vs Opponents)."""
+    fig, ax = plt.subplots(figsize=(14, 7))
 
     variants = list(avg_credits.keys())
-    credits = list(avg_credits.values())
-    colors = [VARIANTS[v]['color'] for v in variants]
     labels = [VARIANTS[v]['label'] for v in variants]
+    imhotep_credits = [avg_credits[v]['imhotep'] for v in variants]
+    opponent_credits = [avg_credits[v]['opponents'] for v in variants]
 
-    bars = ax.bar(labels, credits, color=colors, alpha=0.8, edgecolor='black', linewidth=1.5)
+    x = np.arange(len(variants))
+    width = 0.35
+
+    # Create grouped bars
+    bars1 = ax.bar(x - width/2, imhotep_credits, width, label='Imhotep',
+                   color='#1976d2', alpha=0.8, edgecolor='black', linewidth=1.5)
+    bars2 = ax.bar(x + width/2, opponent_credits, width, label='Opponents (avg)',
+                   color='#f57c00', alpha=0.8, edgecolor='black', linewidth=1.5)
 
     # Add value labels
-    for bar, credit in zip(bars, credits):
+    for bar, credit in zip(bars1, imhotep_credits):
         height = bar.get_height()
         ax.text(bar.get_x() + bar.get_width()/2., height,
                 f'{credit:.1f}',
-                ha='center', va='bottom', fontsize=11, fontweight='bold')
+                ha='center', va='bottom', fontsize=9, fontweight='bold')
+
+    for bar, credit in zip(bars2, opponent_credits):
+        height = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width()/2., height,
+                f'{credit:.1f}',
+                ha='center', va='bottom', fontsize=9, fontweight='bold')
 
     ax.set_ylabel('Average Credits per Turn', fontsize=12, fontweight='bold')
-    ax.set_title('Resource Economy by Variant\n(Imhotep only)',
+    ax.set_title('Resource Economy: Credits per Turn\n(Imhotep vs Opponents)',
                  fontsize=14, fontweight='bold')
-    ax.set_ylim(0, max(credits) * 1.2)
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels, rotation=15, ha='right')
+    ax.set_ylim(0, max(max(imhotep_credits), max(opponent_credits)) * 1.2)
     ax.grid(axis='y', alpha=0.3)
+    ax.legend()
 
-    plt.xticks(rotation=15, ha='right')
     plt.tight_layout()
     plt.savefig(output_dir / '04_avg_credits.png', dpi=150, bbox_inches='tight')
     print(f"  ✓ Saved 04_avg_credits.png")
+    plt.close()
+
+def plot_avg_wormholes(avg_wormholes, output_dir):
+    """Generate average wormholes comparison (Imhotep vs Opponents)."""
+    fig, ax = plt.subplots(figsize=(14, 7))
+
+    variants = list(avg_wormholes.keys())
+    labels = [VARIANTS[v]['label'] for v in variants]
+    imhotep_wh = [avg_wormholes[v]['imhotep'] for v in variants]
+    opponent_wh = [avg_wormholes[v]['opponents'] for v in variants]
+
+    x = np.arange(len(variants))
+    width = 0.35
+
+    # Create grouped bars
+    bars1 = ax.bar(x - width/2, imhotep_wh, width, label='Imhotep',
+                   color='#ab47bc', alpha=0.8, edgecolor='black', linewidth=1.5)
+    bars2 = ax.bar(x + width/2, opponent_wh, width, label='Opponents (avg)',
+                   color='#26a69a', alpha=0.8, edgecolor='black', linewidth=1.5)
+
+    # Add value labels
+    for bar, wh in zip(bars1, imhotep_wh):
+        height = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width()/2., height,
+                f'{wh:.1f}',
+                ha='center', va='bottom', fontsize=9, fontweight='bold')
+
+    for bar, wh in zip(bars2, opponent_wh):
+        height = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width()/2., height,
+                f'{wh:.1f}',
+                ha='center', va='bottom', fontsize=9, fontweight='bold')
+
+    ax.set_ylabel('Average Wormholes per Turn', fontsize=12, fontweight='bold')
+    ax.set_title('Wormhole Resources by Variant\n(Higher = more mobility options)',
+                 fontsize=14, fontweight='bold')
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels, rotation=15, ha='right')
+    ax.set_ylim(0, max(max(imhotep_wh), max(opponent_wh)) * 1.2)
+    ax.grid(axis='y', alpha=0.3)
+    ax.legend()
+
+    plt.tight_layout()
+    plt.savefig(output_dir / '06_avg_wormholes.png', dpi=150, bbox_inches='tight')
+    print(f"  ✓ Saved 06_avg_wormholes.png")
+    plt.close()
+
+def plot_final_fp_progress(final_progress, output_dir):
+    """Generate final FP progress comparison (Imhotep vs Opponents)."""
+    fig, ax = plt.subplots(figsize=(14, 7))
+
+    variants = list(final_progress.keys())
+    labels = [VARIANTS[v]['label'] for v in variants]
+    imhotep_fps = [final_progress[v]['imhotep'] for v in variants]
+    opponent_fps = [final_progress[v]['opponents'] for v in variants]
+
+    x = np.arange(len(variants))
+    width = 0.35
+
+    # Create grouped bars
+    bars1 = ax.bar(x - width/2, imhotep_fps, width, label='Imhotep',
+                   color='#66bb6a', alpha=0.8, edgecolor='black', linewidth=1.5)
+    bars2 = ax.bar(x + width/2, opponent_fps, width, label='Opponents (avg)',
+                   color='#ef5350', alpha=0.8, edgecolor='black', linewidth=1.5)
+
+    # Add goal line at 10 FPs
+    ax.axhline(y=10, color='gold', linestyle='--', linewidth=2, label='Win Condition (10 FPs)', alpha=0.7)
+
+    # Add value labels
+    for bar, fps in zip(bars1, imhotep_fps):
+        height = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width()/2., height,
+                f'{fps:.1f}',
+                ha='center', va='bottom', fontsize=9, fontweight='bold')
+
+    for bar, fps in zip(bars2, opponent_fps):
+        height = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width()/2., height,
+                f'{fps:.1f}',
+                ha='center', va='bottom', fontsize=9, fontweight='bold')
+
+    ax.set_ylabel('Average Final FPs Placed', fontsize=12, fontweight='bold')
+    ax.set_title('Final FP Progress by Variant\n(How close did non-winners get to winning?)',
+                 fontsize=14, fontweight='bold')
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels, rotation=15, ha='right')
+    ax.set_ylim(0, 11)
+    ax.grid(axis='y', alpha=0.3)
+    ax.legend()
+
+    plt.tight_layout()
+    plt.savefig(output_dir / '07_final_fp_progress.png', dpi=150, bbox_inches='tight')
+    print(f"  ✓ Saved 07_final_fp_progress.png")
+    plt.close()
+
+def plot_opponent_wins(opponent_wins, output_dir):
+    """Generate opponent win statistics."""
+    fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(16, 12))
+
+    variants = list(opponent_wins.keys())
+    labels = [VARIANTS[v]['label'] for v in variants]
+    colors = [VARIANTS[v]['color'] for v in variants]
+
+    # Chart 1: Opponent Win Count
+    win_counts = [opponent_wins[v]['count'] for v in variants]
+    bars = ax1.bar(labels, win_counts, color=colors, alpha=0.8, edgecolor='black', linewidth=1.5)
+    for bar, count in zip(bars, win_counts):
+        height = bar.get_height()
+        ax1.text(bar.get_x() + bar.get_width()/2., height,
+                f'{int(count)}',
+                ha='center', va='bottom', fontsize=10, fontweight='bold')
+    ax1.set_ylabel('Opponent Wins', fontsize=12, fontweight='bold')
+    ax1.set_title('How Many Games Did Opponents Win?', fontsize=13, fontweight='bold')
+    ax1.grid(axis='y', alpha=0.3)
+    plt.setp(ax1.xaxis.get_majorticklabels(), rotation=15, ha='right')
+
+    # Chart 2: Average Turn When Opponents Win
+    avg_turns = [opponent_wins[v]['avg_turn'] if opponent_wins[v]['count'] > 0 else 0 for v in variants]
+    bars = ax2.bar(labels, avg_turns, color=colors, alpha=0.8, edgecolor='black', linewidth=1.5)
+    for bar, turn in zip(bars, avg_turns):
+        height = bar.get_height()
+        if height > 0:
+            ax2.text(bar.get_x() + bar.get_width()/2., height,
+                    f'{turn:.1f}',
+                    ha='center', va='bottom', fontsize=10, fontweight='bold')
+    ax2.set_ylabel('Average Turn', fontsize=12, fontweight='bold')
+    ax2.set_title('When Do Opponents Win? (Average Turn)', fontsize=13, fontweight='bold')
+    ax2.grid(axis='y', alpha=0.3)
+    plt.setp(ax2.xaxis.get_majorticklabels(), rotation=15, ha='right')
+
+    # Chart 3: Opponent Credits When Winning
+    avg_credits = [opponent_wins[v]['avg_credits'] if opponent_wins[v]['count'] > 0 else 0 for v in variants]
+    bars = ax3.bar(labels, avg_credits, color=colors, alpha=0.8, edgecolor='black', linewidth=1.5)
+    for bar, cred in zip(bars, avg_credits):
+        height = bar.get_height()
+        if height > 0:
+            ax3.text(bar.get_x() + bar.get_width()/2., height,
+                    f'{cred:.1f}',
+                    ha='center', va='bottom', fontsize=10, fontweight='bold')
+    ax3.set_ylabel('Average Credits', fontsize=12, fontweight='bold')
+    ax3.set_title('Opponent Final Credits When Winning', fontsize=13, fontweight='bold')
+    ax3.grid(axis='y', alpha=0.3)
+    plt.setp(ax3.xaxis.get_majorticklabels(), rotation=15, ha='right')
+
+    # Chart 4: Opponent Wormholes When Winning
+    avg_wormholes = [opponent_wins[v]['avg_wormholes'] if opponent_wins[v]['count'] > 0 else 0 for v in variants]
+    bars = ax4.bar(labels, avg_wormholes, color=colors, alpha=0.8, edgecolor='black', linewidth=1.5)
+    for bar, wh in zip(bars, avg_wormholes):
+        height = bar.get_height()
+        if height > 0:
+            ax4.text(bar.get_x() + bar.get_width()/2., height,
+                    f'{wh:.1f}',
+                    ha='center', va='bottom', fontsize=10, fontweight='bold')
+    ax4.set_ylabel('Average Wormholes', fontsize=12, fontweight='bold')
+    ax4.set_title('Opponent Final Wormholes When Winning', fontsize=13, fontweight='bold')
+    ax4.grid(axis='y', alpha=0.3)
+    plt.setp(ax4.xaxis.get_majorticklabels(), rotation=15, ha='right')
+
+    plt.tight_layout()
+    plt.savefig(output_dir / '08_opponent_wins.png', dpi=150, bbox_inches='tight')
+    print(f"  ✓ Saved 08_opponent_wins.png")
     plt.close()
 
 def plot_win_progression(variants_data, output_dir):
@@ -389,15 +639,34 @@ def generate_html_viewer(output_dir):
     </div>
 
     <div class="chart">
-        <h2>4. Resource Economy</h2>
+        <h2>4. Resource Economy: Credits</h2>
         <img src="04_avg_credits.png" alt="Average Credits">
-        <p>Credit accumulation efficiency by variant</p>
+        <p><strong>Imhotep vs Opponents:</strong> Credit accumulation comparison shows if variant is winning through economy</p>
     </div>
 
     <div class="chart">
         <h2>5. Win Progression</h2>
         <img src="05_win_progression.png" alt="Win Progression">
         <p>Speed to reach fixed point milestones (3, 5, 7, 10 FPs)</p>
+    </div>
+
+    <div class="chart">
+        <h2>6. Resource Economy: Wormholes</h2>
+        <img src="06_avg_wormholes.png" alt="Average Wormholes">
+        <p><strong>Imhotep vs Opponents:</strong> Wormhole management comparison shows mobility differences</p>
+    </div>
+
+    <div class="chart">
+        <h2>7. Final FP Progress</h2>
+        <img src="07_final_fp_progress.png" alt="Final FP Progress">
+        <p><strong>Imhotep vs Opponents:</strong> How close did non-winners get? Closer scores = more competitive games</p>
+    </div>
+
+    <div class="chart">
+        <h2>8. Opponent Win Analysis (4 charts)</h2>
+        <img src="08_opponent_wins.png" alt="Opponent Wins">
+        <p><strong>When opponents DO win:</strong> How many wins? What turn? What resources?</p>
+        <p>Reveals if Imhotep is too strong (few opponent wins) or balanced (opponents win ~50%)</p>
     </div>
 
     <footer style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #444; color: #888;">
@@ -431,6 +700,9 @@ def main():
     game_lengths = calculate_avg_game_length(variants_data)
     movement_dist = calculate_movement_distribution(variants_data)
     avg_credits = calculate_avg_credits(variants_data)
+    avg_wormholes = calculate_avg_wormholes(variants_data)
+    final_progress = calculate_final_fp_progress(variants_data)
+    opponent_wins = calculate_opponent_win_stats(variants_data)
 
     # Generate charts
     print("\n🎨 Generating comparison charts...")
@@ -439,6 +711,9 @@ def main():
     plot_movement_distribution(movement_dist, output_dir)
     plot_avg_credits(avg_credits, output_dir)
     plot_win_progression(variants_data, output_dir)
+    plot_avg_wormholes(avg_wormholes, output_dir)
+    plot_final_fp_progress(final_progress, output_dir)
+    plot_opponent_wins(opponent_wins, output_dir)
 
     # Generate HTML viewer
     print("\n🌐 Generating HTML viewer...")

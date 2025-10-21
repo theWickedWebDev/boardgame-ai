@@ -4,33 +4,33 @@ Gauntlet Results
 Champion: Imhotep's Heir
 Total Matchups: 28
 
-Imhotep's Heir vs Grok the Swift: 2-2
-Imhotep's Heir vs Merchant of Time: 4-1 ✓
-Imhotep's Heir vs Centurion Maximus: 4-1 ✓
+Imhotep's Heir vs Grok the Swift: 2-1 ✓
+Imhotep's Heir vs Merchant of Time: 3-0 ✓
+Imhotep's Heir vs Centurion Maximus: 6-0 ✓
 Imhotep's Heir vs Paradox Weaver: 5-0 ✓
-Imhotep's Heir vs Steam Baroness: 5-0 ✓
-Imhotep's Heir vs Erik the Timewalker: 1-1
-Imhotep's Heir vs Leonardo's Apprentice: 0-0
-Imhotep's Heir vs Neon Flash: 5-0 ✓
-Imhotep's Heir vs Quick Draw Quinn: 1-0 ✓
-Imhotep's Heir vs Pythia the Seer: 4-1 ✓
-Imhotep's Heir vs Wandering Blade: 3-0 ✓
-Imhotep's Heir vs Nova Pioneer: 4-1 ✓
-Imhotep's Heir vs Sun Caller: 3-0 ✓
+Imhotep's Heir vs Steam Baroness: 3-0 ✓
+Imhotep's Heir vs Erik the Timewalker: 5-0 ✓
+Imhotep's Heir vs Leonardo's Apprentice: 2-1 ✓
+Imhotep's Heir vs Neon Flash: 3-1 ✓
+Imhotep's Heir vs Quick Draw Quinn: 5-1 ✓
+Imhotep's Heir vs Pythia the Seer: 1-0 ✓
+Imhotep's Heir vs Wandering Blade: 1-1
+Imhotep's Heir vs Nova Pioneer: 1-2
+Imhotep's Heir vs Sun Caller: 0-0
 Imhotep's Heir vs The Transmuter: 4-0 ✓
-Imhotep's Heir vs The Physician: 1-1
-Imhotep's Heir vs Stranded Voyager: 2-1 ✓
-Imhotep's Heir vs Liberator: 2-0 ✓
-Imhotep's Heir vs The Ascetic: 2-0 ✓
+Imhotep's Heir vs The Physician: 3-1 ✓
+Imhotep's Heir vs Stranded Voyager: 4-0 ✓
+Imhotep's Heir vs Liberator: 3-1 ✓
+Imhotep's Heir vs The Ascetic: 4-1 ✓
 Imhotep's Heir vs Inspector Paradox: 2-0 ✓
 Imhotep's Heir vs The First Artist: 2-0 ✓
-Imhotep's Heir vs Ice Stalker: 3-0 ✓
-Imhotep's Heir vs First Harvester: 4-0 ✓
+Imhotep's Heir vs Ice Stalker: 2-1 ✓
+Imhotep's Heir vs First Harvester: 3-0 ✓
 Imhotep's Heir vs Keeper of Records: 4-0 ✓
-Imhotep's Heir vs The Astronomer: 4-0 ✓
-Imhotep's Heir vs Quantum Chorus: 4-3 ✓
-Imhotep's Heir vs Stellar Shepherd: 1-0 ✓
-Imhotep's Heir vs The Fire Keeper: 1-1
-Imhotep's Heir vs The Stone Shaper: 3-0 ✓
+Imhotep's Heir vs The Astronomer: 6-0 ✓
+Imhotep's Heir vs Quantum Chorus: 5-1 ✓
+Imhotep's Heir vs Stellar Shepherd: 4-1 ✓
+Imhotep's Heir vs The Fire Keeper: 3-0 ✓
+Imhotep's Heir vs The Stone Shaper: 4-2 ✓
 
-Overall: 80/93 games won (86.0%)
+Overall: 90/105 games won (85.7%)
