@@ -24,6 +24,8 @@ VARIANTS = {
     'str=-1': {'path': 'imhotep_str_minus1', 'label': 'Strength -1 (2 FPs)', 'color': '#fbc02d'},
     'baseline': {'path': 'imhotep_baseline', 'label': 'Baseline (3 FPs)', 'color': '#388e3c'},
     'str=+1': {'path': 'imhotep_str_plus1', 'label': 'Strength +1 (4 FPs)', 'color': '#1976d2'},
+    'str=+2': {'path': 'imhotep_str_plus2', 'label': 'Strength +2 (5 FPs)', 'color': '#303f9f'},
+    'str=+3': {'path': 'imhotep_str_plus3', 'label': 'Strength +3 (6 FPs)', 'color': '#7b1fa2'},
 }
 
 def load_variant_data(variant_key):
