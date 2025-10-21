@@ -1,6 +1,6 @@
 # Anchored in Time - Development TODO
 
-**Last Updated:** October 19, 2025
+**Last Updated:** October 21, 2025
 
 **Status Legend:**
 - 🔴 Not Started
@@ -503,6 +503,125 @@ Quarterfinals,2,The Centurion,Neon Flash,6,4,The Centurion
   - [ ] Implement character modifiers in game logic (Character class)
   - [ ] Add character display to UI
   - [ ] Test balance through automated simulation (see Testing & Balance section)
+
+---
+
+## High Priority - NEW (Era System & Lore Integration)
+
+### 🔴 Era-Based Class System & Time Fragment Lore
+
+**Purpose:** Add thematic depth, strategic character selection, and narrative coherence
+
+**Design Goals:**
+- Give all characters from the same era shared class attributes/bonuses
+- Create era vs era interactions (advantages/disadvantages like rock-paper-scissors)
+- Provide lore justification: WHY can these refugees time travel?
+- Integrate story into gameplay mechanics
+
+#### Phase 1: Lore Foundation 🔴 NOT STARTED
+- **Design Spec:** Create new `/designs/lore/TIME_FRAGMENT_EVENT.md`
+- [ ] Write the catastrophic event that scattered Time Fragments
+  - What happened? (The Great Temporal Shatter? Time Machine explosion?)
+  - Why did it pull people from different eras?
+  - Why are only these 29 people affected?
+  - How do fragments enable time travel?
+- [ ] Establish era classifications
+  - **Prehistoric** (Ice Age - 40,000 BCE to 10,000 BCE)
+  - **Ancient** (10,000 BCE to 500 CE)
+  - **Classical** (500 BCE to 500 CE)
+  - **Medieval** (500 CE to 1400 CE)
+  - **Renaissance** (1400 CE to 1700 CE)
+  - **Industrial** (1700 CE to 1900 CE)
+  - **Modern** (1900 CE to 2000 CE)
+  - **Near Future** (2000 CE to 2100 CE)
+  - **Far Future** (2100 CE to 3000+ CE)
+- [ ] Define thematic identity for each era
+  - What does Prehistoric "feel like"? (Primal, survival, instinct)
+  - What does Industrial "feel like"? (Efficiency, engines, progress)
+  - What does Far Future "feel like"? (Transcendence, chaos, evolution)
+- [ ] Document in `/CLAUDE.md` and `/RULEBOOK.md`
+
+#### Phase 2: Era Attributes Design 🔴 NOT STARTED
+- **Design Spec:** Create `/designs/characters/ERA_ATTRIBUTES.md`
+- [ ] Design shared bonuses for each era (all chars in era get this)
+  - Examples:
+    - **Prehistoric:** "Primal Instinct" - Immune to first negative card each game
+    - **Industrial:** "Mass Production" - Gain 1 extra wormhole at game start
+    - **Far Future:** "Quantum Adaptation" - Can reroll dice once per game
+- [ ] Balance era bonuses (should be ~2-3 power rating equivalent)
+- [ ] Ensure bonuses feel thematic (not just generic stat boosts)
+- [ ] Test that bonuses don't create overpowered combinations with individual character abilities
+
+#### Phase 3: Era vs Era Interactions 🔴 NOT STARTED
+- **Design Spec:** Add to `/designs/characters/ERA_ATTRIBUTES.md`
+- [ ] Design advantage/disadvantage matrix
+  - Example: Industrial +1 credit when landing on Medieval character?
+  - Example: Prehistoric +1 dice against Classical, -1 dice against Future?
+  - Rock-paper-scissors style or more nuanced?
+- [ ] Determine trigger conditions
+  - When landing on same position as character from X era?
+  - When removing FP placed by character from X era?
+  - Passive effect (always active)?
+- [ ] Balance to avoid hard counters (no 100% unwinnable matchups)
+- [ ] Playtest with tournament system to validate balance
+
+#### Phase 4: Implementation in Code 🔴 NOT STARTED
+- **Code Location:** `/demo/classes/character.js`, `/demo/test/index.js`
+- [ ] Add `era` property to all Character objects
+- [ ] Create `EraAttributes` class/data structure
+- [ ] Implement era bonus application in game initialization
+- [ ] Implement era vs era interaction checks during gameplay
+  - Hook into landing events
+  - Hook into FP removal events
+  - Add to movement/dice roll calculations as needed
+- [ ] Update AI strategy to account for era bonuses and matchups
+- [ ] Add era information to UI displays (character cards, player stats)
+
+#### Phase 5: Headless Testing Integration 🔴 NOT STARTED
+- **Code Location:** `/demo/test/headless-tournament.js`, `/demo/test/headless-gauntlet.js`
+- [ ] Ensure era attributes work in headless mode
+- [ ] Add era filtering to tournament system (test all Prehistoric vs all Medieval)
+- [ ] Update CSV export to include era information
+- [ ] Create era-specific analysis scripts
+  - Win rates by era
+  - Era matchup matrices (which eras beat which)
+- [ ] Run full 29-character tournament with era system enabled
+- [ ] Analyze and balance based on data
+
+#### Phase 6: Visual/UI Integration 🔴 NOT STARTED
+- **Code Location:** `/demo/test/test-harness.html`, `/RULEBOOK.md`
+- [ ] Add era icons/colors to character cards
+- [ ] Display era bonuses in character selection screen
+- [ ] Show era vs era advantages/disadvantages in UI
+- [ ] Update rulebook with era system section
+- [ ] Create era lore flavor text for each character card
+- [ ] Add "Story Mode" explanation to demo UI (optional lore reading)
+
+#### Phase 7: Lore Integration into Cards/Events 🔴 NOT STARTED
+- **Design Spec:** Create `/designs/cards/ERA_SPECIFIC_CARDS.md`
+- [ ] Design era-specific event cards (optional expansion)
+  - "Prehistoric Storm" - affects only Prehistoric characters
+  - "Industrial Revolution" - bonus for Industrial, penalty for Prehistoric
+- [ ] Integrate Time Fragment lore into fragment pickup events
+  - Flavor text when collecting: "The fragment pulses with ancient energy..."
+  - Lore explanation in rulebook
+- [ ] Consider win condition flavor (claiming timeline = "anchoring yourself in history")
+
+---
+
+**Priority Rationale:**
+This system adds significant thematic depth and creates more strategic character selection. The lore provides narrative justification for mechanics, making the game feel cohesive. Era vs era interactions add another layer of strategy without significantly complicating core gameplay.
+
+**Risk Assessment:**
+- **Complexity Creep:** Era bonuses + individual abilities could overwhelm new players
+  - Mitigation: Make era bonuses simple, intuitive, thematic
+- **Balance Nightmare:** More interactions = more things to balance
+  - Mitigation: Use automated tournament testing extensively
+- **Implementation Scope:** Large feature touching many systems
+  - Mitigation: Implement in phases, test each phase independently
+
+**Testing Priority:**
+After Phase 4 implementation, run full gauntlet tests on ALL 29 characters to ensure era system doesn't break existing balance.
 
 ---
 
