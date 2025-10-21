@@ -17,6 +17,8 @@ import numpy as np
 from pathlib import Path
 import sys
 import re
+import subprocess
+import json
 
 def discover_variants(results_dir='results/runs'):
     """
@@ -733,48 +735,130 @@ def plot_win_progression(variants_data, output_dir):
     print(f"  ✓ Saved 05_win_progression.png")
     plt.close()
 
+def get_character_info(character_name="Imhotep's Heir"):
+    """Fetch character data from character.js file."""
+    try:
+        # Call Node.js to get character data
+        # Use single quotes in JS and escape any single quotes in the name
+        safe_name = character_name.replace("'", "\\'")
+        cmd = f"""node -e "const {{ CHARACTERS }} = require('../classes/character.js'); const char = CHARACTERS.find(c => c.name === '{safe_name}'); console.log(JSON.stringify(char, null, 2));" """
+        result = subprocess.run(cmd, shell=True, capture_output=True, text=True, cwd=Path(__file__).parent)
+
+        if result.returncode == 0 and result.stdout.strip():
+            char_data = json.loads(result.stdout)
+            return char_data
+        else:
+            return None
+    except Exception as e:
+        print(f"⚠️  Could not load character info: {e}")
+        return None
+
+def format_ability_html(ability, ability_type):
+    """Format an ability as HTML."""
+    if not ability:
+        return f"<strong>{ability_type}:</strong> None"
+
+    desc = ability.get('description', 'No description')
+    return f"<strong>{ability_type}:</strong> {desc}"
+
 def generate_html_viewer(output_dir):
     """Generate simple HTML viewer for the charts."""
-    html = """<!DOCTYPE html>
+    # Get character info
+    char_info = get_character_info("Imhotep's Heir")
+
+    # Build character info HTML
+    if char_info:
+        char_html = f"""
+    <div class="character-info">
+        <h2>👤 Character: {char_info['name']}</h2>
+        <p><strong>Era:</strong> {char_info['era']}</p>
+        <div class="abilities">
+            <div class="ability strength">
+                {format_ability_html(char_info.get('strength'), '💪 Strength')}
+            </div>
+            <div class="ability weakness">
+                {format_ability_html(char_info.get('weakness'), '⚠️ Weakness')}
+            </div>
+            <div class="ability special">
+                {format_ability_html(char_info.get('special'), '✨ Special')}
+            </div>
+        </div>
+    </div>
+"""
+    else:
+        char_html = ""
+
+    html = f"""<!DOCTYPE html>
 <html>
 <head>
     <title>Imhotep Variant Comparison</title>
     <style>
-        body {
+        body {{
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             max-width: 1400px;
             margin: 40px auto;
             padding: 20px;
             background: #1a1a1a;
             color: #e0e0e0;
-        }
-        h1 {
+        }}
+        h1 {{
             color: #4fc3f7;
             border-bottom: 3px solid #4fc3f7;
             padding-bottom: 10px;
-        }
-        .chart {
+        }}
+        .chart {{
             margin: 30px 0;
             background: #2a2a2a;
             padding: 20px;
             border-radius: 8px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-        }
-        img {
+        }}
+        img {{
             max-width: 100%;
             border-radius: 4px;
-        }
-        .summary {
+        }}
+        .summary {{
             background: #2a2a2a;
             padding: 20px;
             border-radius: 8px;
             margin-bottom: 30px;
             border-left: 4px solid #4fc3f7;
-        }
+        }}
+        .character-info {{
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #ffa726;
+        }}
+        .character-info h2 {{
+            color: #ffa726;
+            margin-top: 0;
+        }}
+        .abilities {{
+            margin-top: 15px;
+        }}
+        .ability {{
+            margin: 10px 0;
+            padding: 10px;
+            background: #1a1a1a;
+            border-radius: 4px;
+        }}
+        .ability.strength {{
+            border-left: 3px solid #4caf50;
+        }}
+        .ability.weakness {{
+            border-left: 3px solid #f44336;
+        }}
+        .ability.special {{
+            border-left: 3px solid #9c27b0;
+        }}
     </style>
 </head>
 <body>
     <h1>🎮 Imhotep Variant Comparison Analysis</h1>
+
+    {char_html}
 
     <div class="summary">
         <h2>📊 Overview</h2>

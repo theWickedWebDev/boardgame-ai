@@ -40,6 +40,8 @@ from compare_variants import (
     plot_avg_wormholes,
     plot_final_fp_progress,
     plot_opponent_wins,
+    get_character_info,
+    format_ability_html,
 )
 
 # Auto-discover ALL variants, then filter to weakness + baseline only
@@ -56,46 +58,102 @@ for key in sorted(VARIANTS.keys(), key=lambda k: VARIANTS[k]['order']):
 
 def generate_weakness_html_viewer(output_dir):
     """Generate simple HTML viewer for the weakness charts."""
-    html = """<!DOCTYPE html>
+    # Get character info
+    char_info = get_character_info("Imhotep's Heir")
+
+    # Build character info HTML
+    if char_info:
+        char_html = f"""
+    <div class="character-info">
+        <h2>👤 Character: {char_info['name']}</h2>
+        <p><strong>Era:</strong> {char_info['era']}</p>
+        <div class="abilities">
+            <div class="ability strength">
+                {format_ability_html(char_info.get('strength'), '💪 Strength')}
+            </div>
+            <div class="ability weakness">
+                {format_ability_html(char_info.get('weakness'), '⚠️ Weakness')}
+            </div>
+            <div class="ability special">
+                {format_ability_html(char_info.get('special'), '✨ Special')}
+            </div>
+        </div>
+    </div>
+"""
+    else:
+        char_html = ""
+
+    html = f"""<!DOCTYPE html>
 <html>
 <head>
     <title>Imhotep Weakness Variant Comparison</title>
     <style>
-        body {
+        body {{
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             max-width: 1400px;
             margin: 40px auto;
             padding: 20px;
             background: #1a1a1a;
             color: #e0e0e0;
-        }
-        h1 {
+        }}
+        h1 {{
             color: #f57c00;
             border-bottom: 3px solid #f57c00;
             padding-bottom: 10px;
-        }
-        .chart {
+        }}
+        .chart {{
             margin: 30px 0;
             background: #2a2a2a;
             padding: 20px;
             border-radius: 8px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-        }
-        img {
+        }}
+        img {{
             max-width: 100%;
             border-radius: 4px;
-        }
-        .summary {
+        }}
+        .summary {{
             background: #2a2a2a;
             padding: 20px;
             border-radius: 8px;
             margin-bottom: 30px;
             border-left: 4px solid #f57c00;
-        }
+        }}
+        .character-info {{
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #ffa726;
+        }}
+        .character-info h2 {{
+            color: #ffa726;
+            margin-top: 0;
+        }}
+        .abilities {{
+            margin-top: 15px;
+        }}
+        .ability {{
+            margin: 10px 0;
+            padding: 10px;
+            background: #1a1a1a;
+            border-radius: 4px;
+        }}
+        .ability.strength {{
+            border-left: 3px solid #4caf50;
+        }}
+        .ability.weakness {{
+            border-left: 3px solid #f44336;
+        }}
+        .ability.special {{
+            border-left: 3px solid #9c27b0;
+        }}
     </style>
 </head>
 <body>
     <h1>🎮 Imhotep Weakness Variant Comparison</h1>
+
+    {char_html}
 
     <div class="summary">
         <h2>📊 Overview</h2>

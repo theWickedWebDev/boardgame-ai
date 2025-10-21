@@ -1,0 +1,36 @@
+Gauntlet Results
+================
+
+Champion: Imhotep's Heir
+Total Matchups: 28
+
+Imhotep's Heir vs Grok the Swift: 3-2 ✓
+Imhotep's Heir vs Merchant of Time: 2-1 ✓
+Imhotep's Heir vs Centurion Maximus: 2-0 ✓
+Imhotep's Heir vs Paradox Weaver: 3-0 ✓
+Imhotep's Heir vs Steam Baroness: 3-0 ✓
+Imhotep's Heir vs Erik the Timewalker: 1-1
+Imhotep's Heir vs Leonardo's Apprentice: 4-1 ✓
+Imhotep's Heir vs Neon Flash: 4-1 ✓
+Imhotep's Heir vs Quick Draw Quinn: 2-2
+Imhotep's Heir vs Pythia the Seer: 3-1 ✓
+Imhotep's Heir vs Wandering Blade: 3-0 ✓
+Imhotep's Heir vs Nova Pioneer: 2-2
+Imhotep's Heir vs Sun Caller: 3-1 ✓
+Imhotep's Heir vs The Transmuter: 1-0 ✓
+Imhotep's Heir vs The Physician: 5-0 ✓
+Imhotep's Heir vs Stranded Voyager: 6-0 ✓
+Imhotep's Heir vs Liberator: 2-2
+Imhotep's Heir vs The Ascetic: 1-1
+Imhotep's Heir vs Inspector Paradox: 2-0 ✓
+Imhotep's Heir vs The First Artist: 2-0 ✓
+Imhotep's Heir vs Ice Stalker: 4-0 ✓
+Imhotep's Heir vs First Harvester: 2-0 ✓
+Imhotep's Heir vs Keeper of Records: 3-1 ✓
+Imhotep's Heir vs The Astronomer: 3-1 ✓
+Imhotep's Heir vs Quantum Chorus: 2-0 ✓
+Imhotep's Heir vs Stellar Shepherd: 3-1 ✓
+Imhotep's Heir vs The Fire Keeper: 1-1
+Imhotep's Heir vs The Stone Shaper: 2-0 ✓
+
+Overall: 74/93 games won (79.6%)
