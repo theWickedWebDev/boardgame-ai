@@ -324,7 +324,7 @@ function executeHeadlessAITurn(game) {
 
   if (!player) {
     console.error('ERROR: getCurrentPlayer() returned undefined');
-    return false;
+    return { won: false, diceRoll: 0, cardDrawn: 'Error: no player' };
   }
 
   // Check if player can draw cards (character ability)
@@ -376,7 +376,7 @@ function executeHeadlessAITurn(game) {
   if (player._skipTurn) {
     player._skipTurn = false;
     game.nextPlayer();
-    return false;
+    return { won: false, diceRoll: 0, cardDrawn: drawnCardName };
   }
 
   // Award turn income
