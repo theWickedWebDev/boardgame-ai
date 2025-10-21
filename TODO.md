@@ -451,6 +451,71 @@ Quarterfinals,2,The Centurion,Neon Flash,6,4,The Centurion
 
 ## High Priority (Next Session)
 
+### 🔴 Game Replay/Playback System - CRITICAL
+- **Purpose:** Visually recreate games from headless CSV data with full playback controls
+- **Code Location:** New file `/demo/test/replay-viewer.html` (to implement)
+- **Data Source:** Tournament/gauntlet CSV files with complete board state snapshots
+- **Priority:** HIGH - Essential for debugging game balance issues and understanding AI behavior
+
+**Required Features:**
+- [ ] **Load CSV game data** - Parse tournament/gauntlet CSV files
+  - Read complete board state per turn (boardWormholes, boardFixedPoints, timeMachineLocation)
+  - Reconstruct game state at any turn from CSV data
+  - Support filtering by gameId (select which game to replay)
+
+- [ ] **Visual playback controls:**
+  - [ ] Play/Pause button
+  - [ ] Speed control (0.25x, 0.5x, 1x, 2x, 4x, 10x)
+  - [ ] Turn slider (scrub to any turn)
+  - [ ] Step forward/backward (single turn)
+  - [ ] Jump to turn (input box: "Go to turn 45")
+  - [ ] Auto-pause on events (FP placement, loop completion, win)
+
+- [ ] **Board visualization:**
+  - [ ] Reuse existing board rendering from test-harness.html
+  - [ ] Show player positions, wormholes, FPs, Time Machine
+  - [ ] Highlight current player's turn
+  - [ ] Display turn number and current player
+
+- [ ] **Game state panel:**
+  - [ ] Show all players' resources (credits, wormholes, FPs, fragments)
+  - [ ] Display current turn's card drawn
+  - [ ] Show dice roll result
+  - [ ] Movement actions taken this turn
+  - [ ] Abilities activated this turn
+
+- [ ] **Event log:**
+  - [ ] Auto-scroll to current turn
+  - [ ] Highlight important events (loop completion, FP placed, win)
+  - [ ] Click event to jump to that turn
+
+- [ ] **Game selection:**
+  - [ ] Load CSV file picker
+  - [ ] List all games in CSV (gameId dropdown)
+  - [ ] Show game summary (characters, winner, turns)
+  - [ ] Filter games (by character, by winner, by turn count)
+
+**Technical Implementation:**
+- **File Location:** `/demo/test/replay-viewer.html`
+- **Dependencies:** Reuse Board, Player, Game classes from `/demo/classes/`
+- **CSV Columns Used:** All 27 columns including boardWormholes, boardFixedPoints, timeMachineLocation
+- **State Reconstruction:** Build complete game state object per turn from CSV row
+- **UI Framework:** Vanilla JS + existing board rendering CSS
+
+**Use Cases:**
+1. **Debug balance issues:** Watch why Imhotep variant won/lost
+2. **Analyze AI strategy:** See decision-making patterns
+3. **Verify game mechanics:** Ensure rules working correctly
+4. **Share interesting games:** Replay notable matches
+5. **Training tool:** Learn optimal strategies by watching replays
+
+**Reference Implementation:**
+- Board rendering: `/demo/test/test-harness.html` lines 577-615 (renderBoard function)
+- CSV parsing: `/demo/test/headless-gauntlet.js` lines 1229-1237 (CSV generation - reverse this)
+- Game state: `/demo/classes/game.js` (Game class with toJSON/fromJSON)
+
+---
+
 ### New Mechanics to Implement
 
 - 🟢 **Rewrite History** - Backward time travel clears wormholes
