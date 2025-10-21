@@ -48,16 +48,16 @@ node headless-gauntlet.js --champion "Imhotep's Heir" --strength=0 --games 11 --
 
 # # Visualize each variant (suppress browser auto-open)
 # export DISPLAY=""  # Prevent browser windows from opening
-# ./setup_and_run.sh results/imhotep_str_minus3/imhotep_str_minus3_games.csv --all 2>/dev/null
-# ./setup_and_run.sh results/imhotep_str_minus2/imhotep_str_minus2_games.csv --all 2>/dev/null
-# ./setup_and_run.sh results/imhotep_str_minus1/imhotep_str_minus1_games.csv --all 2>/dev/null
-# ./setup_and_run.sh results/imhotep_baseline/imhotep_baseline_games.csv --all 2>/dev/null
-# ./setup_and_run.sh results/imhotep_str_plus1/imhotep_str_plus1_games.csv --all 2>/dev/null
-# ./setup_and_run.sh results/imhotep_weak_disabled/imhotep_weak_disabled_games.csv --all 2>/dev/null
-# ./setup_and_run.sh results/imhotep_spec_disabled/imhotep_spec_disabled_games.csv --all 2>/dev/null
-# ./setup_and_run.sh results/imhotep_str_weak_combo1/imhotep_str_weak_combo1_games.csv --all 2>/dev/null
-# ./setup_and_run.sh results/imhotep_str_weak_combo2/imhotep_str_weak_combo2_games.csv --all 2>/dev/null
-# ./setup_and_run.sh results/imhotep_str_disabled/imhotep_str_disabled_games.csv --all 2>/dev/null
+# ./setup_and_run.sh results/runs/imhotep_str_minus3/imhotep_str_minus3_games.csv --all 2>/dev/null
+# ./setup_and_run.sh results/runs/imhotep_str_minus2/imhotep_str_minus2_games.csv --all 2>/dev/null
+# ./setup_and_run.sh results/runs/imhotep_str_minus1/imhotep_str_minus1_games.csv --all 2>/dev/null
+# ./setup_and_run.sh results/runs/imhotep_baseline/imhotep_baseline_games.csv --all 2>/dev/null
+# ./setup_and_run.sh results/runs/imhotep_str_plus1/imhotep_str_plus1_games.csv --all 2>/dev/null
+# ./setup_and_run.sh results/runs/imhotep_weak_disabled/imhotep_weak_disabled_games.csv --all 2>/dev/null
+# ./setup_and_run.sh results/runs/imhotep_spec_disabled/imhotep_spec_disabled_games.csv --all 2>/dev/null
+# ./setup_and_run.sh results/runs/imhotep_str_weak_combo1/imhotep_str_weak_combo1_games.csv --all 2>/dev/null
+# ./setup_and_run.sh results/runs/imhotep_str_weak_combo2/imhotep_str_weak_combo2_games.csv --all 2>/dev/null
+# ./setup_and_run.sh results/runs/imhotep_str_disabled/imhotep_str_disabled_games.csv --all 2>/dev/null
 
 echo ""
 echo "================================================================"
@@ -74,7 +74,7 @@ echo "COMPLETE!"
 echo "================================================================"
 echo ""
 echo "Browse visualizations for any variant:"
-echo "  firefox results/imhotep_baseline/view_charts.html"
+echo "  firefox results/runs/imhotep_baseline/view_charts.html"
 echo ""
-echo "All results are in results/ (each variant has its own directory)"
+echo "All results are in results/runs/ (each variant has its own directory)"
 echo ""

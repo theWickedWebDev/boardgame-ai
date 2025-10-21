@@ -1135,7 +1135,7 @@ function main() {
   const { allMetrics, matchupResults } = runGauntlet(championChar, opponents, config.games, config.output);
 
   // Save results in subdirectory
-  const outputDir = path.join(__dirname, 'results', config.output);
+  const outputDir = path.join(__dirname, 'results', 'runs', config.output);
   const csvPath = path.join(outputDir, `${config.output}_games.csv`);
   const summaryPath = path.join(outputDir, `${config.output}_summary.txt`);
 
